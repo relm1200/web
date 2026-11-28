@@ -17,17 +17,22 @@
   };
 
   /* ------------------------------------------------------------ tabs */
-  const tabs = Array.from(document.querySelectorAll('nav [data-tab]'));
+  const VIEWS = ['learn', 'calc', 'practice', 'candles', 'structure', 'quiz'];
+  const tabs = Array.from(document.querySelectorAll('.nav [data-tab]'));
   function showTab(name) {
+    if (!VIEWS.includes(name)) name = 'learn';
     tabs.forEach((b) => {
       const on = b.dataset.tab === name;
-      b.setAttribute('aria-selected', String(on));
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
       $('tab-' + b.dataset.tab).hidden = !on;
     });
     store.set('tab', name);
     if (name === 'practice' && !current) newQuestion();
+    document.dispatchEvent(new CustomEvent('fx:show', { detail: name }));
+    if (window.scrollY > 0) window.scrollTo(0, 0);
   }
-  tabs.forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+  window.FXApp = { store, el, $, kpi: (k, v, c) => kpi(k, v, c), showTab };
 
   /* ----------------------------------------------------- learn table */
   (function refTable() {
@@ -39,7 +44,16 @@
       tb.appendChild(el('tr', null, [
         el('td', { text: pair }), el('td', { cls: 'num', text: P.fmtPrice(pair, price) }),
         el('td', { cls: 'num', text: String(P.pipSize(pair)) }), el('td', { cls: 'num', text: '$' + P.fmtNum(pv, 2) }),
+        el('td', { cls: 'num', text: '$' + P.fmtNum(pv / 10, 2) }), el('td', { cls: 'num', text: '$' + P.fmtNum(pv / 100, 3) }),
       ]));
+    });
+  })();
+
+  (function ribbon() {
+    const r = $('ribbon');
+    ['EUR/USD', 'GBP/USD', 'USD/JPY', 'AUD/USD', 'USD/CAD', 'EUR/GBP', 'GBP/JPY'].forEach((pair) => {
+      const price = P.crossPrice(pair, P.REF_USD_PER);
+      r.appendChild(el('span', { cls: 'tick' }, [el('b', { text: pair }), P.fmtPrice(pair, price) + ' · pip ' + P.pipSize(pair)]));
     });
   })();
 
@@ -158,14 +172,14 @@
     const ns = 'http://www.w3.org/2000/svg';
     const lo = Math.min(d.entry, d.sl, d.tp), hi = Math.max(d.entry, d.sl, d.tp);
     const span = hi - lo || P.pipSize(d.pair);
-    const y = (v) => 14 + (hi - v) / span * 122;
+    const y = (v) => 30 + (hi - v) / span * 200;
     [['TP', d.tp, 'var(--tp)'], ['Entry', d.entry, 'var(--entry)'], ['SL', d.sl, 'var(--sl)']].forEach(([name, v, col]) => {
       const line = document.createElementNS(ns, 'line');
-      line.setAttribute('x1', '90'); line.setAttribute('x2', '310'); line.setAttribute('y1', y(v)); line.setAttribute('y2', y(v));
+      line.setAttribute('x1', '20'); line.setAttribute('x2', '340'); line.setAttribute('y1', y(v)); line.setAttribute('y2', y(v));
       line.setAttribute('stroke', col); line.setAttribute('stroke-width', '2');
       if (name === 'Entry') line.setAttribute('stroke-dasharray', '5 4');
       const t = document.createElementNS(ns, 'text');
-      t.setAttribute('x', '4'); t.setAttribute('y', y(v) + 4); t.setAttribute('fill', col);
+      t.setAttribute('x', '24'); t.setAttribute('y', y(v) - 8); t.setAttribute('fill', col);
       t.textContent = name + ' ' + P.fmtPrice(d.pair, v);
       svg.append(line, t);
     });
@@ -306,6 +320,6 @@
   $('p-reset').addEventListener('click', () => { stats = blankStats(); store.set('stats', stats); renderStats(); });
   renderStats();
 
-  const saved = store.get('tab', 'learn');
-  showTab(['learn', 'calc', 'practice'].includes(saved) ? saved : 'learn');
+  const fromHash = location.hash.slice(1);
+  showTab(VIEWS.includes(fromHash) ? fromHash : store.get('tab', 'learn'));
 })();

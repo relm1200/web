@@ -2,6 +2,14 @@
 
 A self-contained practice tool for Forex pip maths. Open `index.html` in any browser; no build step or server needed.
 
+Sections (sidebar on desktop, tab strip on phones): Pip Basics, Trade Calculator, Pip Drills, Candlesticks, Market Structure, Study Quiz.
+
+**Candlesticks**: library of 22 patterns (single, two- and three-candle), each drawn after the trend it needs, with how to spot it, what it means and how to confirm it; plus an identify quiz (name the pattern / what it signals).
+
+**Market Structure**: swing points (HH/HL/LH/LL), BOS, CHoCH, support/resistance, retracements and multiple time frames, with generated example charts and a quiz (identify the structure / label the swing).
+
+**Study Quiz**: 32 multiple-choice questions written from the FMI Forex Study Guide (quotes, bid/ask and spread; pips and lots; macroeconomics; technical analysis), with explanations, source references, topic filters and a review of missed questions.
+
 **Learn**: pips and pipettes, lot sizes, pip value (quote / base / cross conversion), SL/TP placement, position sizing, risk:reward, and margin, with a pip-value reference table.
 
 **Calculator**: enter the pair, account currency, direction, entry, stop-loss, take-profit, balance, risk % and leverage. It shows SL/TP distance in pips, reward:risk, pip value, position size (rounded down to 0.01 lots), loss at SL, profit at TP, margin, the break-even win rate, a price ladder, and every calculation step.

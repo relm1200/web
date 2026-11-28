@@ -1,267 +1,571 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Forex Pip Trainer</title>
-<meta name="description" content="Learn, calculate and practise Forex pips, lot sizes, pip value, entry, stop-loss, take-profit, risk:reward and position sizing.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Learn and practise Forex pips, lot size, stop-loss and take-profit maths, candlestick patterns, market structure and study-guide quizzes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
+  /* Layout: trading-desk shell — fixed ink sidebar (navigation) + wide fluid workspace up to 1560px.
+     Palette: navy ink + brass accent; bull/bear candles carry the semantic colour. */
   :root {
-    --bg: #f6f7f9; --surface: #ffffff; --surface-2: #eef1f5; --text: #15191f; --muted: #5b6575;
-    --border: #d9dee6; --accent: #2457d6; --accent-ink: #ffffff; --good: #127a45; --good-bg: #e3f5ea;
-    --bad: #b42318; --bad-bg: #fdecea; --warn: #8a5a00; --warn-bg: #fff4d6; --tp: #16a34a; --sl: #dc2626; --entry: #2457d6;
-    --radius: 10px; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --bg: #edf1f6; --panel: #ffffff; --panel-2: #f4f7fb; --ink: #0d1b2e; --muted: #55657b; --line: #d8e0ea;
+    --accent: #a8620a; --accent-soft: #fbefdc; --accent-ink: #ffffff;
+    --bull: #0f9a72; --bull-soft: #ddf4ec; --bear: #d43c4b; --bear-soft: #fde6e8; --warn: #8a5a00; --warn-soft: #fff3d4;
+    --side-bg: #0d1b2e; --side-ink: #eef3fa; --side-muted: #93a3ba; --side-hover: #18304f; --side-active: #f0b44c;
+    --hl: rgba(168, 98, 10, 0.10); --grid: #e3e9f1; --shadow: 0 1px 2px rgba(13,27,46,.06), 0 8px 24px rgba(13,27,46,.06);
+    --f-display: "Sora", "Segoe UI", system-ui, sans-serif; --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --f-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --r: 14px; --r-sm: 10px;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0f1216; --surface: #171b21; --surface-2: #1f252d; --text: #e7ebf0; --muted: #9aa5b4;
-      --border: #2c333d; --accent: #6d95ff; --accent-ink: #0b0e12; --good: #4ade80; --good-bg: #12301f;
-      --bad: #f87171; --bad-bg: #3a1716; --warn: #fbbf24; --warn-bg: #352a0c; --tp: #4ade80; --sl: #f87171; --entry: #6d95ff;
+      --bg: #081120; --panel: #0f1a2c; --panel-2: #142238; --ink: #e9eff7; --muted: #9aabc2; --line: #22324a;
+      --accent: #f0b44c; --accent-soft: #3a2a0e; --accent-ink: #1a1203;
+      --bull: #34d399; --bull-soft: #0f2f27; --bear: #fb7185; --bear-soft: #3a1720; --warn: #fbbf24; --warn-soft: #33270b;
+      --side-bg: #050c18; --side-ink: #e9eff7; --side-muted: #8193ab; --side-hover: #12223a; --side-active: #f0b44c;
+      --hl: rgba(240, 180, 76, 0.10); --grid: #1a2940; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+      color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0f1216; --surface: #171b21; --surface-2: #1f252d; --text: #e7ebf0; --muted: #9aa5b4;
-    --border: #2c333d; --accent: #6d95ff; --accent-ink: #0b0e12; --good: #4ade80; --good-bg: #12301f;
-    --bad: #f87171; --bad-bg: #3a1716; --warn: #fbbf24; --warn-bg: #352a0c; --tp: #4ade80; --sl: #f87171; --entry: #6d95ff;
+    --bg: #081120; --panel: #0f1a2c; --panel-2: #142238; --ink: #e9eff7; --muted: #9aabc2; --line: #22324a;
+    --accent: #f0b44c; --accent-soft: #3a2a0e; --accent-ink: #1a1203;
+    --bull: #34d399; --bull-soft: #0f2f27; --bear: #fb7185; --bear-soft: #3a1720; --warn: #fbbf24; --warn-soft: #33270b;
+    --side-bg: #050c18; --side-ink: #e9eff7; --side-muted: #8193ab; --side-hover: #12223a; --side-active: #f0b44c;
+    --hl: rgba(240, 180, 76, 0.10); --grid: #1a2940; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  header { max-width: 1040px; margin: 0 auto; padding: 20px 16px 8px; display: flex; flex-wrap: wrap;
-    align-items: center; justify-content: space-between; gap: 12px; }
-  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
-  h1 small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
-  nav { display: flex; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 999px; }
-  nav button { border: 0; background: transparent; color: var(--muted); padding: 7px 14px; border-radius: 999px;
-    font: inherit; font-weight: 600; cursor: pointer; }
-  nav button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
-  main { max-width: 1040px; margin: 0 auto; padding: 8px 16px 40px; }
-  section[hidden] { display: none; }
-  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; min-width: 0; }
-  .card h2 { font-size: 16px; margin: 0 0 10px; }
-  .card h3 { font-size: 14px; margin: 14px 0 6px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--f-body); }
+  h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; letter-spacing: -0.015em; margin: 0; }
+  code, .mono { font-family: var(--f-mono); font-size: .92em; }
+  a { color: var(--accent); }
+  button { font: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- shell */
+  .shell { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; }
+  .side { background: var(--side-bg); color: var(--side-ink); position: sticky; top: env(safe-area-inset-top, 0px); height: 100vh;
+    display: flex; flex-direction: column; gap: 28px; padding-block: 28px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: 20px; overflow-y: auto; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand svg { flex: none; }
+  .brand b { font-family: var(--f-display); font-size: 19px; display: block; line-height: 1.2; }
+  .brand span { font-size: 12.5px; color: var(--side-muted); }
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-label { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--side-muted); margin: 10px 12px 6px; font-weight: 600; }
+  .nav a { display: grid; grid-template-columns: 22px 1fr; gap: 2px 12px; align-items: center; padding: 10px 12px; border-radius: 12px;
+    color: var(--side-ink); text-decoration: none; transition: background .15s; }
+  .nav a:hover { background: var(--side-hover); }
+  .nav a[aria-current="page"] { background: var(--side-hover); box-shadow: inset 3px 0 0 var(--side-active); }
+  .nav a[aria-current="page"] svg { color: var(--side-active); }
+  .nav a svg { grid-row: span 2; color: var(--side-muted); }
+  .nav a b { font-weight: 600; font-size: 15px; line-height: 1.3; }
+  .nav a small { font-size: 12px; color: var(--side-muted); line-height: 1.3; }
+  .side-foot { margin-top: auto; font-size: 12px; color: var(--side-muted); line-height: 1.5; }
+  .side-strip { width: 100%; height: 64px; display: block; opacity: .9; }
+
+  .work { min-width: 0; padding-block: 28px 56px; padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); }
+  .work-inner { max-width: 1560px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+  .ribbon { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tick { font-family: var(--f-mono); font-size: 12.5px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px;
+    color: var(--muted); white-space: nowrap; }
+  .tick b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+
+  .page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; }
+  .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+  .page-head h1 { font-size: clamp(28px, 3vw, 40px); line-height: 1.15; margin-top: 6px; }
+  .lead { color: var(--muted); max-width: 70ch; margin: 8px 0 0; font-size: 17px; }
+
+  /* ---------- building blocks */
+  .cols { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+  .cols-3 { display: grid; gap: 24px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .split { display: grid; gap: 24px; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 26px; box-shadow: var(--shadow); min-width: 0; }
+  .panel h2 { font-size: 20px; margin-bottom: 12px; }
+  .panel h3 { font-size: 15px; margin: 18px 0 8px; }
+  .panel p { margin: 0 0 12px; }
+  .panel p:last-child { margin-bottom: 0; }
   .muted { color: var(--muted); }
-  .formula { font-family: var(--mono); font-size: 13px; background: var(--surface-2); padding: 8px 10px;
-    border-radius: 8px; overflow-x: auto; white-space: nowrap; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .formula { font-family: var(--f-mono); font-size: 13.5px; background: var(--panel-2); border: 1px solid var(--line); padding: 10px 14px;
+    border-radius: var(--r-sm); overflow-x: auto; white-space: nowrap; margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--f-mono); font-size: 14px; }
   .table-wrap { overflow-x: auto; }
-  form.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
-  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 600; min-width: 0; }
-  input, select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0; }
-  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  ul.clean { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+
+  label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); font-weight: 600; min-width: 0; }
+  input, select { font: 500 15px var(--f-body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--r-sm); padding: 11px 12px; width: 100%; min-width: 0; }
+  input { font-family: var(--f-mono); }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+  form.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .full { grid-column: 1 / -1; }
-  .seg { display: flex; gap: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  .row > label { flex: 1 1 200px; }
+  .seg { display: flex; gap: 10px; }
   .seg button { flex: 1; }
-  .btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 14px;
-    border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 11px 18px; border-radius: var(--r-sm);
+    font-weight: 600; cursor: pointer; transition: transform .08s, background .15s, border-color .15s; }
+  .btn:hover { border-color: var(--accent); }
+  .btn:active { transform: translateY(1px); }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .btn[aria-pressed="true"].buy { background: var(--good-bg); border-color: var(--good); color: var(--good); }
-  .btn[aria-pressed="true"].sell { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
-  .btn:disabled { opacity: .5; cursor: not-allowed; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
-  .kpi { background: var(--surface-2); border-radius: 8px; padding: 10px; min-width: 0; }
-  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 600; }
-  .kpi .v { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .kpi .v.pos { color: var(--good); } .kpi .v.neg { color: var(--bad); }
-  ol.steps { margin: 8px 0 0; padding-left: 20px; }
-  ol.steps li { margin: 4px 0; }
-  .note { border-radius: 8px; padding: 8px 10px; font-size: 14px; margin-top: 10px; }
-  .note.warn { background: var(--warn-bg); color: var(--warn); }
-  .note.good { background: var(--good-bg); color: var(--good); }
-  .note.bad { background: var(--bad-bg); color: var(--bad); }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
-  .row > label { flex: 1 1 160px; }
-  .question { font-size: 18px; font-weight: 600; margin: 6px 0 10px; }
-  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
-    background: var(--surface-2); color: var(--muted); margin-right: 6px; }
-  ul.given { margin: 0 0 12px; padding-left: 18px; color: var(--muted); font-size: 14px; }
-  .answer-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .answer-row input { flex: 1 1 180px; font-size: 18px; font-family: var(--mono); }
-  svg text { font-family: var(--mono); font-size: 11px; }
-  .history li { font-size: 13px; margin: 2px 0; }
-  .pgrid { display: grid; gap: 16px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-  @media (max-width: 820px) { .pgrid { grid-template-columns: minmax(0, 1fr); } }
-  footer { max-width: 1040px; margin: 0 auto; padding: 0 16px 32px; font-size: 12px; color: var(--muted); }
-  @media (max-width: 520px) { form.fields { grid-template-columns: 1fr; } nav button { padding: 7px 10px; } }
+  .page-head .seg { min-width: 0; }
+  .page-head .seg .btn { white-space: nowrap; }
+  .seg .btn[aria-pressed="true"]:not(.buy):not(.sell) { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  .btn[aria-pressed="true"].buy { background: var(--bull-soft); border-color: var(--bull); color: var(--bull); }
+  .btn[aria-pressed="true"].sell { background: var(--bear-soft); border-color: var(--bear); color: var(--bear); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .kpi { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 14px 16px; min-width: 0; }
+  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .kpi .v { font: 600 21px/1.3 var(--f-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; margin-top: 4px; }
+  .kpi .v.pos { color: var(--bull); } .kpi .v.neg { color: var(--bear); }
+  ol.steps { margin: 4px 0 0; padding-left: 22px; display: grid; gap: 8px; }
+  ol.steps li { padding-left: 4px; }
+  .note { border-radius: var(--r-sm); padding: 10px 14px; font-size: 15px; margin-top: 12px; }
+  .note.warn { background: var(--warn-soft); color: var(--warn); }
+  .note.good { background: var(--bull-soft); color: var(--bull); }
+  .note.bad { background: var(--bear-soft); color: var(--bear); }
+  .tag { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); }
+  .tag.bullRev, .tag.bullCont, .tag.up { background: var(--bull-soft); color: var(--bull); border-color: transparent; }
+  .tag.bearRev, .tag.bearCont, .tag.down { background: var(--bear-soft); color: var(--bear); border-color: transparent; }
+  .tag.indecision { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* ---------- charts */
+  .chart { width: 100%; height: auto; display: block; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-sm); }
+  .fx-grid { stroke: var(--grid); stroke-width: 1; }
+  .fx-hl { fill: var(--hl); stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 4 4; }
+  .fx-wick { stroke-width: 1.6; }
+  .fx-wick.fx-bull { stroke: var(--bull); } .fx-wick.fx-bear { stroke: var(--bear); }
+  .fx-body.fx-bull { fill: var(--bull); } .fx-body.fx-bear { fill: var(--bear); }
+  .fx-level { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .fx-level.up { stroke: var(--bull); } .fx-level.down { stroke: var(--bear); }
+  .fx-level-text { font: 600 11px var(--f-mono); fill: var(--muted); }
+  .fx-level-text.up { fill: var(--bull); } .fx-level-text.down { fill: var(--bear); }
+  .fx-label { font: 700 12px var(--f-mono); fill: var(--ink); }
+  .fx-label.up { fill: var(--bull); } .fx-label.down { fill: var(--bear); }
+  .fx-label.ask { fill: var(--accent); font-size: 15px; }
+  .ladder text { font: 600 12px var(--f-mono); }
+
+  /* ---------- pattern gallery */
+  .gallery { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+  .pcard { display: flex; flex-direction: column; gap: 12px; }
+  .pcard header { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+  .pcard h3 { font-size: 17px; margin: 0; }
+  .pcard dl { margin: 0; display: grid; gap: 8px; font-size: 14.5px; }
+  .pcard dt { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+  .pcard dd { margin: 0; }
+
+  /* ---------- quiz */
+  .quiz-card { display: flex; flex-direction: column; gap: 16px; }
+  .q-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .q-text { font: 600 clamp(19px, 1.6vw, 23px)/1.4 var(--f-display); letter-spacing: -0.01em; }
+  .mcq { display: grid; gap: 10px; }
+  .mcq-opt { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; font-size: 16px; transition: border-color .15s, background .15s, transform .08s; }
+  .mcq-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--panel-2); }
+  .mcq-opt:active:not(:disabled) { transform: translateY(1px); }
+  .mcq-key { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font: 700 13px var(--f-mono);
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); }
+  .mcq-opt.is-correct { border-color: var(--bull); background: var(--bull-soft); }
+  .mcq-opt.is-correct .mcq-key { background: var(--bull); color: var(--panel); border-color: var(--bull); }
+  .mcq-opt.is-wrong { border-color: var(--bear); background: var(--bear-soft); }
+  .mcq-opt.is-wrong .mcq-key { background: var(--bear); color: var(--panel); border-color: var(--bear); }
+  .mcq-opt.is-dim { opacity: .55; }
+  .mcq-opt:disabled { cursor: default; }
+  .mcq-feedback:empty { display: none; }
+  .mcq-feedback { display: grid; gap: 6px; margin-top: 4px; }
+  .mcq-verdict { font-weight: 700; } .mcq-verdict.good { color: var(--bull); } .mcq-verdict.bad { color: var(--bear); }
+  .mcq-explain { color: var(--muted); }
+  .src { font-size: 12.5px; color: var(--muted); font-family: var(--f-mono); }
+  .progress { height: 8px; background: var(--panel-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+  .progress > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .score-big { font: 700 56px/1 var(--f-display); letter-spacing: -0.03em; }
+  .review { display: grid; gap: 12px; }
+  .review-item { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--panel-2); }
+  .review-item b { display: block; margin-bottom: 4px; }
+
+  .question { font: 600 clamp(19px, 1.6vw, 23px)/1.45 var(--f-display); margin: 4px 0; }
+  ul.given { margin: 0; padding-left: 18px; color: var(--muted); }
+  .answer-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .answer-row input { flex: 1 1 220px; font-size: 20px; padding: 13px 14px; }
+  .history { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; }
+  .history li { padding: 8px 12px; border-radius: 8px; background: var(--panel-2); }
+
+  footer { color: var(--muted); font-size: 13px; max-width: 90ch; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  @media (max-width: 1280px) { .cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1100px) { .split { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 960px) {
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    .side { position: sticky; top: env(safe-area-inset-top, 0px); height: auto; z-index: 5; flex-direction: row; align-items: center; gap: 16px;
+      padding-block: 10px; padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); overflow-x: auto; overflow-y: hidden; }
+    body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--side-bg); }
+    .brand span, .nav-label, .side-foot, .nav a small { display: none; }
+    .brand b { font-size: 15px; white-space: nowrap; }
+    .nav { flex-direction: row; gap: 4px; }
+    .nav a { grid-template-columns: auto auto; padding: 8px 12px; white-space: nowrap; }
+    .nav a svg { grid-row: auto; }
+    .nav a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--side-active); }
+    .work { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+    .cols-3 { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 960px) { .ribbon { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } }
+  @media (max-width: 560px) { form.fields { grid-template-columns: 1fr; } .panel { padding: 18px; } }
 </style>
-</head>
-<body>
-<header>
-  <h1>Forex Pip Trainer<small>Pips · lot size · entry / exit · stop-loss · take-profit · risk</small></h1>
-  <nav role="tablist" aria-label="Sections">
-    <button role="tab" data-tab="learn" aria-selected="false">Learn</button>
-    <button role="tab" data-tab="calc" aria-selected="false">Calculator</button>
-    <button role="tab" data-tab="practice" aria-selected="false">Practice</button>
-  </nav>
-</header>
 
-<main>
-  <!-- ============================ LEARN ============================ -->
-  <section id="tab-learn" role="tabpanel" hidden>
-    <div class="grid">
-      <div class="card">
-        <h2>1. What is a pip?</h2>
-        <p>A <b>pip</b> is the standard unit of price movement. For most pairs it is the 4th decimal
-          (<code>0.0001</code>). When the <b>quote</b> currency is JPY it is the 2nd decimal (<code>0.01</code>).
-          Brokers quote one more digit, the <b>pipette</b> (1/10 pip).</p>
-        <div class="formula">EUR/USD 1.0850<b>5</b> → 1.0855<b>0</b> = +4.5 pips</div>
-        <div class="formula" style="margin-top:6px">USD/JPY 150.25<b>0</b> → 149.80<b>0</b> = −45 pips</div>
-        <h3>Formula</h3>
-        <div class="formula">pips = (exit − entry) ÷ pip size   (× −1 for a sell)</div>
-      </div>
-      <div class="card">
-        <h2>2. Lot sizes</h2>
-        <div class="table-wrap"><table>
-          <thead><tr><th>Lot</th><th class="num">Units</th><th class="num">Pip value*</th></tr></thead>
-          <tbody>
-            <tr><td>Standard (1.00)</td><td class="num">100,000</td><td class="num">$10.00</td></tr>
-            <tr><td>Mini (0.10)</td><td class="num">10,000</td><td class="num">$1.00</td></tr>
-            <tr><td>Micro (0.01)</td><td class="num">1,000</td><td class="num">$0.10</td></tr>
-            <tr><td>Nano (0.001)</td><td class="num">100</td><td class="num">$0.01</td></tr>
-          </tbody>
-        </table></div>
-        <p class="muted">*For any XXX/USD pair with a USD account.</p>
-      </div>
-      <div class="card">
-        <h2>3. Pip value</h2>
-        <p>A pip is earned in the <b>quote</b> currency, then converted to your account currency.</p>
-        <div class="formula">pip value = pip size × units × (quote → account rate)</div>
-        <ul>
-          <li><b>Quote = account</b> (EUR/USD, USD acct): rate = 1 → $10/lot.</li>
-          <li><b>Base = account</b> (USD/JPY, USD acct): divide by the pair price → 1000 ÷ 150 = $6.67/lot.</li>
-          <li><b>Cross</b> (EUR/GBP, USD acct): use GBP/USD → 10 GBP × 1.27 = $12.70/lot.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h2>4. Entry, stop-loss, take-profit</h2>
-        <div class="table-wrap"><table>
-          <thead><tr><th></th><th>Stop-loss</th><th>Take-profit</th></tr></thead>
-          <tbody>
-            <tr><td><b>Buy</b></td><td>below entry</td><td>above entry</td></tr>
-            <tr><td><b>Sell</b></td><td>above entry</td><td>below entry</td></tr>
-          </tbody>
-        </table></div>
-        <div class="formula" style="margin-top:8px">SL (buy) = entry − pips × pip size</div>
-        <div class="formula" style="margin-top:6px">TP (buy) = entry + pips × pip size</div>
-        <div class="formula" style="margin-top:6px">profit/loss = pips × pip value</div>
-      </div>
-      <div class="card">
-        <h2>5. Position size (risk %)</h2>
-        <p>Choose the lot size so a stop-out loses a fixed % of the account.</p>
-        <div class="formula">risk $ = balance × risk %</div>
-        <div class="formula" style="margin-top:6px">lots = risk $ ÷ (SL pips × pip value per lot)</div>
-        <p>Example: $10,000 × 1% = $100. 50-pip stop on EUR/USD → 100 ÷ (50 × 10) = <b>0.20 lots</b>.
-          Always round <b>down</b> to the broker's lot step (usually 0.01).</p>
-      </div>
-      <div class="card">
-        <h2>6. Risk : reward and margin</h2>
-        <div class="formula">R = TP pips ÷ SL pips   (1:2 → R = 2)</div>
-        <p>Break-even win rate for a given R is <code>1 ÷ (1 + R)</code>: at 1:2 you need to win 33.3% of trades to break even, before spread and commission.</p>
-        <div class="formula">margin = units × (base → account rate) ÷ leverage</div>
-      </div>
-      <div class="card full">
-        <h2>Pip value per standard lot at reference rates (USD account)</h2>
-        <p class="muted">Practice rates only. Use your broker's live prices for real trading.</p>
-        <div class="table-wrap"><table id="ref-table"><thead><tr><th>Pair</th><th class="num">Price</th><th class="num">Pip size</th><th class="num">Pip value / lot</th></tr></thead><tbody></tbody></table></div>
-      </div>
+<div class="shell">
+  <aside class="side" aria-label="Sections">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect width="34" height="34" rx="9" fill="var(--side-hover)"/>
+        <line x1="10" y1="7" x2="10" y2="25" stroke="var(--bear)" stroke-width="1.6"/><rect x="7" y="11" width="6" height="9" rx="1" fill="var(--bear)"/>
+        <line x1="17" y1="9" x2="17" y2="28" stroke="var(--bull)" stroke-width="1.6"/><rect x="14" y="14" width="6" height="10" rx="1" fill="var(--bull)"/>
+        <line x1="24" y1="5" x2="24" y2="21" stroke="var(--side-active)" stroke-width="1.6"/><rect x="21" y="8" width="6" height="9" rx="1" fill="var(--side-active)"/>
+      </svg>
+      <div><b>Forex Pip Trainer</b><span>Study · calculate · practise</span></div>
     </div>
-  </section>
+    <nav class="nav">
+      <div class="nav-label">Pip maths</div>
+      <a href="#learn" data-tab="learn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h11a4 4 0 0 1 4 4v10H8a4 4 0 0 1-4-4z"/><path d="M8 9h7M8 13h5"/></svg><b>Pip Basics</b><small>Pips, lots, pip value</small></a>
+      <a href="#calc" data-tab="calc"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2"/></svg><b>Trade Calculator</b><small>Entry, SL, TP, lot size</small></a>
+      <a href="#practice" data-tab="practice"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><b>Pip Drills</b><small>Generated maths questions</small></a>
+      <div class="nav-label">Charts</div>
+      <a href="#candles" data-tab="candles"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3v18M17 3v18"/><rect x="4.5" y="7" width="5" height="8" rx="1"/><rect x="14.5" y="10" width="5" height="6" rx="1"/></svg><b>Candlesticks</b><small>22 patterns + identify quiz</small></a>
+      <a href="#structure" data-tab="structure"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 18l5-6 4 3 4-7 5 4"/><path d="M3 21h18"/></svg><b>Market Structure</b><small>Trends, ranges, CHoCH</small></a>
+      <div class="nav-label">Study guide</div>
+      <a href="#quiz" data-tab="quiz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4h10v16H5V8z"/><path d="M9 4v4H5"/><path d="M9 13l2 2 4-4"/></svg><b>Study Quiz</b><small>FMI guide, multiple choice</small></a>
+    </nav>
+    <div class="side-foot">
+      <svg class="side-strip" id="side-strip" aria-hidden="true"></svg>
+      For education only. Practice prices are not live quotes. Not financial advice.
+    </div>
+  </aside>
 
-  <!-- ========================== CALCULATOR ========================== -->
-  <section id="tab-calc" role="tabpanel" hidden>
-    <div class="grid">
-      <div class="card">
-        <h2>Trade setup</h2>
-        <form class="fields" id="calc-form" autocomplete="off" onsubmit="return false">
-          <label>Pair <select id="c-pair"></select></label>
-          <label>Account currency <select id="c-acct"></select></label>
-          <div class="full">
-            <div class="seg" role="group" aria-label="Direction">
-              <button type="button" class="btn buy" id="c-buy" aria-pressed="true">Buy / Long</button>
-              <button type="button" class="btn sell" id="c-sell" aria-pressed="false">Sell / Short</button>
+  <main class="work">
+    <div class="work-inner">
+      <div class="ribbon" id="ribbon" aria-label="Reference practice prices"></div>
+
+      <!-- ============================ LEARN ============================ -->
+      <section id="tab-learn" data-view hidden>
+        <div class="work-inner">
+          <div class="page-head"><div><div class="eyebrow">Pip maths · Learn</div><h1>Pip basics</h1>
+            <p class="lead">Everything you need to turn a price move into pips, pips into money, and money into the right lot size.</p></div></div>
+          <div class="cols-3">
+            <div class="panel">
+              <h2>What is a pip?</h2>
+              <p>A <b>pip</b> ("percentage in point") is the standard unit of price movement: the <b>4th decimal</b> (<code>0.0001</code>) for most pairs and the <b>2nd decimal</b> (<code>0.01</code>) when the quote currency is JPY.</p>
+              <p>Brokers show one more digit, the <b>pipette</b> (1/10 pip). In <code>1.08525</code> the final 5 is half a pip.</p>
+              <div class="formula">pips = (exit − entry) ÷ pip size    (× −1 for a sell)</div>
+              <div class="formula">EUR/USD 1.08505 → 1.08550 = +4.5 pips</div>
+              <div class="formula">USD/JPY 150.250 → 149.800 = −45 pips</div>
+            </div>
+            <div class="panel">
+              <h2>Base, quote, bid, ask</h2>
+              <p>In <code>GBP/JPY</code>, GBP is the <b>base</b> (one unit) and JPY is the <b>quote</b>. The price is how much quote currency buys one unit of base.</p>
+              <p>You <b>buy at the ask</b> (higher) and <b>sell at the bid</b> (lower). The gap is the <b>spread</b>, charged as soon as you enter.</p>
+              <p class="muted">Charts usually plot only the bid. Longs fill at the hidden ask, and a short's stop-loss (a buy order) triggers at the ask.</p>
+            </div>
+            <div class="panel">
+              <h2>Lot sizes</h2>
+              <div class="table-wrap"><table>
+                <thead><tr><th>Lot</th><th class="num">Units</th><th class="num">Pip value*</th></tr></thead>
+                <tbody>
+                  <tr><td>Standard 1.00</td><td class="num">100,000</td><td class="num">$10.00</td></tr>
+                  <tr><td>Mini 0.10</td><td class="num">10,000</td><td class="num">$1.00</td></tr>
+                  <tr><td>Micro 0.01</td><td class="num">1,000</td><td class="num">$0.10</td></tr>
+                  <tr><td>Nano 0.001</td><td class="num">100</td><td class="num">$0.01</td></tr>
+                </tbody>
+              </table></div>
+              <p class="muted" style="margin-top:10px">*Any XXX/USD pair with a USD account.</p>
+            </div>
+            <div class="panel">
+              <h2>Pip value</h2>
+              <p>A pip is earned in the <b>quote</b> currency, then converted to your account currency.</p>
+              <div class="formula">pip value = pip size × units × (quote → account)</div>
+              <ul class="clean">
+                <li><b>Quote = account</b> (EUR/USD, USD account): $10 per lot.</li>
+                <li><b>Base = account</b> (USD/JPY at 150): 1,000 ÷ 150 = $6.67 per lot.</li>
+                <li><b>Cross</b> (EUR/GBP, GBP/USD 1.27): 10 × 1.27 = $12.70 per lot.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h2>Stop-loss & take-profit</h2>
+              <div class="table-wrap"><table>
+                <thead><tr><th></th><th>Stop-loss</th><th>Take-profit</th></tr></thead>
+                <tbody>
+                  <tr><td><b>Buy</b></td><td>below entry</td><td>above entry</td></tr>
+                  <tr><td><b>Sell</b></td><td>above entry</td><td>below entry</td></tr>
+                </tbody>
+              </table></div>
+              <div class="formula">SL (buy) = entry − pips × pip size</div>
+              <div class="formula">profit / loss = pips × pip value</div>
+            </div>
+            <div class="panel">
+              <h2>Position size & reward:risk</h2>
+              <div class="formula">risk $ = balance × risk %</div>
+              <div class="formula">lots = risk $ ÷ (SL pips × pip value per lot)</div>
+              <p>$10,000 × 1% = $100. A 50-pip EUR/USD stop gives 100 ÷ (50 × 10) = <b>0.20 lots</b>. Always round <b>down</b>.</p>
+              <div class="formula">R = TP pips ÷ SL pips    break-even win rate = 1 ÷ (1 + R)</div>
             </div>
           </div>
-          <label>Entry price <input id="c-entry" inputmode="decimal"></label>
-          <label>Stop-loss price <input id="c-sl" inputmode="decimal"></label>
-          <label>Take-profit price <input id="c-tp" inputmode="decimal"></label>
-          <label>Account balance <input id="c-bal" inputmode="decimal" value="10000"></label>
-          <label>Risk per trade (%) <input id="c-risk" inputmode="decimal" value="1"></label>
-          <label>Leverage (x:1) <input id="c-lev" inputmode="decimal" value="30"></label>
-          <label class="full" id="c-conv-wrap" hidden><span id="c-conv-label">Conversion rate</span>
-            <input id="c-conv" inputmode="decimal"></label>
-          <div class="full row">
-            <button type="button" class="btn" id="c-fill-pips">Set SL/TP from pips…</button>
-            <button type="button" class="btn" id="c-reset">Reset example</button>
+          <div class="panel">
+            <h2>Pip value per standard lot at reference rates</h2>
+            <p class="muted">USD account. Practice rates only; use your broker's live prices for real trades.</p>
+            <div class="table-wrap"><table id="ref-table"><thead><tr><th>Pair</th><th class="num">Price</th><th class="num">Pip size</th><th class="num">Pip value / lot</th><th class="num">Mini</th><th class="num">Micro</th></tr></thead><tbody></tbody></table></div>
           </div>
-          <div class="full row" id="c-pips-row" hidden>
-            <label>SL pips <input id="c-slp" inputmode="decimal" value="30"></label>
-            <label>TP pips <input id="c-tpp" inputmode="decimal" value="60"></label>
-            <button type="button" class="btn primary" id="c-apply-pips">Apply</button>
-          </div>
-        </form>
-      </div>
-      <div class="card">
-        <h2>Results</h2>
-        <div class="kpis" id="c-kpis"></div>
-        <div id="c-warn"></div>
-        <svg id="c-ladder" viewBox="0 0 320 150" width="100%" height="150" role="img" aria-label="Price levels"></svg>
-      </div>
-      <div class="card full">
-        <h2>Step-by-step working</h2>
-        <ol class="steps" id="c-steps"></ol>
-      </div>
-    </div>
-  </section>
+        </div>
+      </section>
 
-  <!-- =========================== PRACTICE =========================== -->
-  <section id="tab-practice" role="tabpanel" hidden>
-    <div class="pgrid">
-      <div class="card full">
-        <div class="row">
-          <label>Question type <select id="p-type"></select></label>
-          <label>Difficulty
-            <select id="p-level">
-              <option value="easy">Easy: XXX/USD, whole lots</option>
-              <option value="medium">Medium: JPY & USD-base pairs, mini/micro lots</option>
-              <option value="hard">Hard: crosses, EUR/GBP accounts, fractional pips</option>
-            </select>
-          </label>
-          <button class="btn primary" id="p-new">New question</button>
+      <!-- ========================== CALCULATOR ========================== -->
+      <section id="tab-calc" data-view hidden>
+        <div class="work-inner">
+          <div class="page-head"><div><div class="eyebrow">Pip maths · Tool</div><h1>Trade calculator</h1>
+            <p class="lead">Plan a trade from entry, stop-loss and take-profit. Every number shows its working.</p></div></div>
+          <div class="cols-3">
+            <div class="panel">
+              <h2>Trade setup</h2>
+              <form class="fields" id="calc-form" autocomplete="off" onsubmit="return false">
+                <label>Pair <select id="c-pair"></select></label>
+                <label>Account currency <select id="c-acct"></select></label>
+                <div class="full seg" role="group" aria-label="Direction">
+                  <button type="button" class="btn buy" id="c-buy" aria-pressed="true">Buy / Long</button>
+                  <button type="button" class="btn sell" id="c-sell" aria-pressed="false">Sell / Short</button>
+                </div>
+                <label class="full">Entry price <input id="c-entry" inputmode="decimal"></label>
+                <label>Stop-loss price <input id="c-sl" inputmode="decimal"></label>
+                <label>Take-profit price <input id="c-tp" inputmode="decimal"></label>
+                <label>Account balance <input id="c-bal" inputmode="decimal" value="10000"></label>
+                <label>Risk per trade % <input id="c-risk" inputmode="decimal" value="1"></label>
+                <label class="full">Leverage (x:1) <input id="c-lev" inputmode="decimal" value="30"></label>
+                <label class="full" id="c-conv-wrap" hidden><span id="c-conv-label">Conversion rate</span><input id="c-conv" inputmode="decimal"></label>
+                <div class="full row">
+                  <button type="button" class="btn" id="c-fill-pips">Set SL/TP from pips</button>
+                  <button type="button" class="btn" id="c-reset">Reset example</button>
+                </div>
+                <div class="full row" id="c-pips-row" hidden>
+                  <label>SL pips <input id="c-slp" inputmode="decimal" value="30"></label>
+                  <label>TP pips <input id="c-tpp" inputmode="decimal" value="60"></label>
+                  <button type="button" class="btn primary" id="c-apply-pips">Apply</button>
+                </div>
+              </form>
+            </div>
+            <div class="panel">
+              <h2>Results</h2>
+              <div class="kpis" id="c-kpis"></div>
+              <div id="c-warn"></div>
+            </div>
+            <div class="panel">
+              <h2>Price levels</h2>
+              <svg id="c-ladder" class="chart ladder" viewBox="0 0 360 260" role="img" aria-label="Entry, stop-loss and take-profit levels"></svg>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>Step-by-step working</h2>
+            <ol class="steps" id="c-steps"></ol>
+          </div>
         </div>
-      </div>
-      <div class="card" id="p-card">
-        <div><span class="tag" id="p-tag"></span><span class="tag" id="p-lvl"></span></div>
-        <div class="question" id="p-q"></div>
-        <ul class="given" id="p-given"></ul>
-        <div class="answer-row">
-          <input id="p-ans" inputmode="decimal" placeholder="Your answer" aria-label="Your answer">
-          <button class="btn primary" id="p-check">Check</button>
-          <button class="btn" id="p-show">Show solution</button>
+      </section>
+
+      <!-- =========================== PRACTICE =========================== -->
+      <section id="tab-practice" data-view hidden>
+        <div class="work-inner">
+          <div class="page-head"><div><div class="eyebrow">Pip maths · Practice</div><h1>Pip drills</h1>
+            <p class="lead">Endless generated questions. Type your answer, press Enter, and see the full working.</p></div></div>
+          <div class="panel">
+            <div class="row">
+              <label>Question type <select id="p-type"></select></label>
+              <label>Difficulty
+                <select id="p-level">
+                  <option value="easy">Easy: XXX/USD pairs, whole lots</option>
+                  <option value="medium">Medium: JPY & USD-base pairs, mini/micro lots</option>
+                  <option value="hard">Hard: crosses, EUR/GBP accounts, fractional pips</option>
+                </select>
+              </label>
+              <button class="btn primary" id="p-new">New question</button>
+            </div>
+          </div>
+          <div class="split">
+            <div class="panel quiz-card" id="p-card">
+              <div class="tags"><span class="tag" id="p-tag"></span><span class="tag" id="p-lvl"></span></div>
+              <div class="question" id="p-q"></div>
+              <ul class="given" id="p-given"></ul>
+              <div class="answer-row">
+                <input id="p-ans" inputmode="decimal" placeholder="Your answer" aria-label="Your answer">
+                <button class="btn primary" id="p-check">Check</button>
+                <button class="btn" id="p-show">Show solution</button>
+              </div>
+              <div id="p-feedback" aria-live="polite"></div>
+              <ol class="steps" id="p-steps" hidden></ol>
+            </div>
+            <div class="panel">
+              <h2>Your progress</h2>
+              <div class="kpis" id="p-stats"></div>
+              <h3>By topic</h3>
+              <div class="table-wrap"><table id="p-bytype"><thead><tr><th>Topic</th><th class="num">Score</th></tr></thead><tbody></tbody></table></div>
+              <h3>Recent</h3>
+              <ul class="history" id="p-history"></ul>
+              <button class="btn" id="p-reset" style="margin-top:14px">Reset progress</button>
+            </div>
+          </div>
         </div>
-        <div id="p-feedback" aria-live="polite"></div>
-        <ol class="steps" id="p-steps" hidden></ol>
-      </div>
-      <div class="card">
-        <h2>Your progress</h2>
-        <div class="kpis" id="p-stats"></div>
-        <h3>By topic</h3>
-        <div class="table-wrap"><table id="p-bytype"><thead><tr><th>Topic</th><th class="num">Score</th></tr></thead><tbody></tbody></table></div>
-        <h3>Recent</h3>
-        <ul class="history" id="p-history"></ul>
-        <button class="btn" id="p-reset" style="margin-top:8px">Reset progress</button>
-      </div>
+      </section>
+
+      <!-- ========================== CANDLESTICKS ========================== -->
+      <section id="tab-candles" data-view hidden>
+        <div class="work-inner">
+          <div class="page-head">
+            <div><div class="eyebrow">Charts · Candlesticks</div><h1>Candlestick patterns</h1>
+              <p class="lead">Each pattern is drawn after the trend it needs. The dashed box marks the pattern. Context matters: a hammer and a hanging man look the same but mean opposite things.</p></div>
+            <div class="seg" role="group" aria-label="Mode" >
+              <button type="button" class="btn" id="cd-mode-learn" aria-pressed="true">Pattern library</button>
+              <button type="button" class="btn" id="cd-mode-quiz" aria-pressed="false">Identify quiz</button>
+            </div>
+          </div>
+          <div class="panel" style="display:grid;gap:14px">
+            <div class="cols" style="gap:16px">
+              <div><h2 style="font-size:16px;margin-bottom:6px">Anatomy</h2><p class="muted" style="margin:0">The <b>body</b> spans open to close; <b>wicks</b> mark the high and low. Green closes above its open, red below.</p></div>
+              <div><h2 style="font-size:16px;margin-bottom:6px">Context first</h2><p class="muted" style="margin:0">Reversal patterns need a trend to reverse, and they are strongest at support or resistance.</p></div>
+              <div><h2 style="font-size:16px;margin-bottom:6px">Wait for confirmation</h2><p class="muted" style="margin:0">A pattern is a clue, not a signal. Act on the next candle's close in the expected direction.</p></div>
+            </div>
+          </div>
+          <div id="cd-learn">
+            <div class="chips" id="cd-filter" role="group" aria-label="Filter patterns" style="margin-bottom:20px"></div>
+            <div class="gallery" id="cd-gallery"></div>
+          </div>
+          <div id="cd-quiz" hidden>
+            <div class="split">
+              <div class="panel quiz-card">
+                <div class="q-meta"><span class="tag" id="cdq-kind"></span><button class="btn" id="cdq-next">Next chart →</button></div>
+                <div class="q-text" id="cdq-q"></div>
+                <svg class="chart" id="cdq-chart" role="img" aria-label="Candlestick chart for the question"></svg>
+                <div id="cdq-opts"></div>
+              </div>
+              <div class="panel">
+                <h2>Pattern score</h2>
+                <div class="kpis" id="cdq-stats"></div>
+                <h3>Tips</h3>
+                <ul class="clean muted">
+                  <li>Check the trend before the box first: up, down or sideways?</li>
+                  <li>Count the candles in the box: one, two or three.</li>
+                  <li>Compare wick length with body length.</li>
+                  <li>For two-candle patterns, does the second body engulf, sit inside, or pierce half-way?</li>
+                </ul>
+                <button class="btn" id="cdq-reset" style="margin-top:14px">Reset score</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= MARKET STRUCTURE ======================= -->
+      <section id="tab-structure" data-view hidden>
+        <div class="work-inner">
+          <div class="page-head">
+            <div><div class="eyebrow">Charts · Market structure</div><h1>Market structure</h1>
+              <p class="lead">Read the swing highs and lows to know whose territory you are in: buyers', sellers', or neither. Use multiple time frames: find structure on the higher timeframe, then time entries on the lower one.</p></div>
+            <div class="seg" role="group" aria-label="Mode" >
+              <button type="button" class="btn" id="ms-mode-learn" aria-pressed="true">Examples</button>
+              <button type="button" class="btn" id="ms-mode-quiz" aria-pressed="false">Identify quiz</button>
+            </div>
+          </div>
+          <div id="ms-learn" class="work-inner">
+            <div class="cols-3">
+              <div class="panel"><h2>Swing points</h2><p>A <b>swing high</b> is a peak with lower highs either side; a <b>swing low</b> is a trough with higher lows either side. Label each one against the previous swing of the same kind.</p>
+                <div class="tags"><span class="tag up">HH higher high</span><span class="tag up">HL higher low</span><span class="tag down">LH lower high</span><span class="tag down">LL lower low</span></div></div>
+              <div class="panel"><h2>Break of structure</h2><p>In a trend, a <b>break of structure (BOS)</b> is price taking out the last swing in the trend's direction, e.g. a new HH in an uptrend. It confirms the trend is continuing.</p></div>
+              <div class="panel"><h2>Change of character</h2><p>A <b>CHoCH</b> is the first break <i>against</i> the trend: an uptrend closing below its last higher low, or a downtrend closing above its last lower high. It is an early warning of reversal.</p></div>
+              <div class="panel"><h2>Support & resistance</h2><p>Support is the floor where buyers keep stepping in; resistance is the ceiling where sellers do. A broken level often flips role: old resistance becomes new support.</p></div>
+              <div class="panel"><h2>Retracements</h2><p>A retracement is a temporary move against the trend. In an uptrend, the pullback that forms a higher low is where buyers usually look to enter.</p></div>
+              <div class="panel"><h2>Multiple time frames</h2><p>Start high (daily or 4-hour) to mark the trend and key levels, then drop to a lower timeframe (1-hour or 15-minute) to find entries in the same direction.</p></div>
+            </div>
+            <div class="gallery" id="ms-gallery"></div>
+          </div>
+          <div id="ms-quiz" hidden>
+            <div class="split">
+              <div class="panel quiz-card">
+                <div class="q-meta"><span class="tag" id="msq-kind"></span><button class="btn" id="msq-next">Next chart →</button></div>
+                <div class="q-text" id="msq-q"></div>
+                <svg class="chart" id="msq-chart" role="img" aria-label="Price chart for the question"></svg>
+                <div id="msq-opts"></div>
+              </div>
+              <div class="panel">
+                <h2>Structure score</h2>
+                <div class="kpis" id="msq-stats"></div>
+                <h3>How to read it</h3>
+                <ul class="clean muted">
+                  <li>Find the peaks and troughs. Ignore the small candles in between.</li>
+                  <li>Compare each high with the previous high, and each low with the previous low.</li>
+                  <li>HH + HL = uptrend. LH + LL = downtrend. Equal highs and lows = range.</li>
+                  <li>Watch the last move: did it break the opposite swing? That is a change of character.</li>
+                </ul>
+                <button class="btn" id="msq-reset" style="margin-top:14px">Reset score</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================= QUIZ ============================= -->
+      <section id="tab-quiz" data-view hidden>
+        <div class="work-inner">
+          <div class="page-head"><div><div class="eyebrow">Study guide · Quiz</div><h1>Study quiz</h1>
+            <p class="lead">Multiple-choice questions from the FMI Forex Study Guide: market mechanics, pips, macroeconomics and technical analysis. Use keys A–D to answer and Enter for the next question.</p></div></div>
+          <div class="panel">
+            <div class="row" style="align-items:center">
+              <div class="chips" id="qz-topics" role="group" aria-label="Topics" style="flex:1 1 400px"></div>
+              <label style="flex:0 1 170px">Questions <select id="qz-len"><option value="10">10</option><option value="20">20</option><option value="all">All</option></select></label>
+              <button class="btn primary" id="qz-start">Start new quiz</button>
+            </div>
+          </div>
+          <div class="split">
+            <div class="panel quiz-card" id="qz-card">
+              <div class="q-meta"><span class="tag" id="qz-topic"></span><span class="src" id="qz-count"></span></div>
+              <div class="progress" aria-hidden="true"><i id="qz-bar"></i></div>
+              <div class="q-text" id="qz-q"></div>
+              <div id="qz-opts"></div>
+              <div class="src" id="qz-src"></div>
+              <div class="row"><button class="btn primary" id="qz-next" disabled>Next question →</button></div>
+            </div>
+            <div class="panel quiz-card" id="qz-result" hidden>
+              <div class="eyebrow">Quiz complete</div>
+              <div class="score-big" id="qz-score"></div>
+              <p class="muted" id="qz-verdict"></p>
+              <div class="row"><button class="btn primary" id="qz-again">Try another quiz</button><button class="btn" id="qz-retry-missed">Retry missed questions</button></div>
+              <h3>Review</h3>
+              <div class="review" id="qz-review"></div>
+            </div>
+            <div class="panel">
+              <h2>Your record</h2>
+              <div class="kpis" id="qz-stats"></div>
+              <h3>By topic</h3>
+              <div class="table-wrap"><table id="qz-bytopic"><thead><tr><th>Topic</th><th class="num">Correct</th></tr></thead><tbody></tbody></table></div>
+              <button class="btn" id="qz-reset" style="margin-top:14px">Reset record</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>For education and practice only. Practice prices are randomised and are not live quotes. Real trading also involves spread, commission, swap and slippage. Candlestick and structure charts are illustrations, not trade signals. This is not financial advice.</footer>
     </div>
-  </section>
-</main>
-<footer>For education and practice only. Practice rates are randomised and are not live market prices. Real trading also involves spread, commission, swap and slippage. This is not financial advice.</footer>
+  </main>
+</div>
 
 <script src="pipmath.js"></script>
+<script src="visuals.js"></script>
+<script src="quizbank.js"></script>
 <script src="app.js"></script>
-</body>
-</html>
+<script src="modules.js"></script>
