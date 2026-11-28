@@ -1,0 +1,34 @@
+# Forex Pip Trainer
+
+A self-contained practice tool for Forex pip maths. Open `index.html` in any browser; no build step or server needed.
+
+**Learn**: pips and pipettes, lot sizes, pip value (quote / base / cross conversion), SL/TP placement, position sizing, risk:reward, and margin, with a pip-value reference table.
+
+**Calculator**: enter the pair, account currency, direction, entry, stop-loss, take-profit, balance, risk % and leverage. It shows SL/TP distance in pips, reward:risk, pip value, position size (rounded down to 0.01 lots), loss at SL, profit at TP, margin, the break-even win rate, a price ladder, and every calculation step.
+
+**Practice**: endless generated questions in 6 topics and 3 difficulty levels:
+
+| Topic | Example |
+|---|---|
+| Count pips | Sell USD/JPY 150.250 → 149.800 = ? pips |
+| Pip value | 0.5 lots EUR/GBP, USD account = ? per pip |
+| Profit / loss | Buy 2 lots GBP/USD 1.27100 → 1.26850 = ? |
+| Position size | $10,000, 1% risk, 35-pip stop = ? lots |
+| SL / TP price | Buy EUR/USD 1.08500, 40-pip stop = ? |
+| Risk : reward | Entry, SL, TP prices → R = ? |
+
+Answers are checked with sensible tolerances. Wrong answers get targeted hints (wrong sign, off by a factor of 10), and every question has a worked solution. Progress is kept in your browser's local storage.
+
+## Conventions
+- Pip = 0.0001, or 0.01 when the quote currency is JPY. Prices are shown to the pipette.
+- 1 standard lot = 100,000 units, mini = 10,000, micro = 1,000.
+- Pip value is earned in the quote currency, then converted to the account currency. Practice questions give the conversion rate you need. P/L converts at the exit price.
+- Position size is always rounded **down** so the trade never risks more than the target.
+
+## Tests
+```
+node --test forex-pip-trainer/pipmath.test.js
+```
+All maths lives in `pipmath.js` (no DOM). Tests cover textbook values plus fuzzing thousands of generated questions for consistency.
+
+Practice rates are randomised and are not live prices. The tool ignores spread, commission, swap and slippage. It is for education only and is not financial advice.

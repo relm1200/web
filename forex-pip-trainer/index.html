@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forex Pip Trainer</title>
+<meta name="description" content="Learn, calculate and practise Forex pips, lot sizes, pip value, entry, stop-loss, take-profit, risk:reward and position sizing.">
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --surface-2: #eef1f5; --text: #15191f; --muted: #5b6575;
+    --border: #d9dee6; --accent: #2457d6; --accent-ink: #ffffff; --good: #127a45; --good-bg: #e3f5ea;
+    --bad: #b42318; --bad-bg: #fdecea; --warn: #8a5a00; --warn-bg: #fff4d6; --tp: #16a34a; --sl: #dc2626; --entry: #2457d6;
+    --radius: 10px; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1216; --surface: #171b21; --surface-2: #1f252d; --text: #e7ebf0; --muted: #9aa5b4;
+      --border: #2c333d; --accent: #6d95ff; --accent-ink: #0b0e12; --good: #4ade80; --good-bg: #12301f;
+      --bad: #f87171; --bad-bg: #3a1716; --warn: #fbbf24; --warn-bg: #352a0c; --tp: #4ade80; --sl: #f87171; --entry: #6d95ff;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1216; --surface: #171b21; --surface-2: #1f252d; --text: #e7ebf0; --muted: #9aa5b4;
+    --border: #2c333d; --accent: #6d95ff; --accent-ink: #0b0e12; --good: #4ade80; --good-bg: #12301f;
+    --bad: #f87171; --bad-bg: #3a1716; --warn: #fbbf24; --warn-bg: #352a0c; --tp: #4ade80; --sl: #f87171; --entry: #6d95ff;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { max-width: 1040px; margin: 0 auto; padding: 20px 16px 8px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  h1 small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+  nav { display: flex; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 999px; }
+  nav button { border: 0; background: transparent; color: var(--muted); padding: 7px 14px; border-radius: 999px;
+    font: inherit; font-weight: 600; cursor: pointer; }
+  nav button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  main { max-width: 1040px; margin: 0 auto; padding: 8px 16px 40px; }
+  section[hidden] { display: none; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; min-width: 0; }
+  .card h2 { font-size: 16px; margin: 0 0 10px; }
+  .card h3 { font-size: 14px; margin: 14px 0 6px; }
+  .muted { color: var(--muted); }
+  .formula { font-family: var(--mono); font-size: 13px; background: var(--surface-2); padding: 8px 10px;
+    border-radius: 8px; overflow-x: auto; white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .table-wrap { overflow-x: auto; }
+  form.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 600; min-width: 0; }
+  input, select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0; }
+  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .full { grid-column: 1 / -1; }
+  .seg { display: flex; gap: 6px; }
+  .seg button { flex: 1; }
+  .btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 14px;
+    border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn[aria-pressed="true"].buy { background: var(--good-bg); border-color: var(--good); color: var(--good); }
+  .btn[aria-pressed="true"].sell { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .kpi { background: var(--surface-2); border-radius: 8px; padding: 10px; min-width: 0; }
+  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .v { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .kpi .v.pos { color: var(--good); } .kpi .v.neg { color: var(--bad); }
+  ol.steps { margin: 8px 0 0; padding-left: 20px; }
+  ol.steps li { margin: 4px 0; }
+  .note { border-radius: 8px; padding: 8px 10px; font-size: 14px; margin-top: 10px; }
+  .note.warn { background: var(--warn-bg); color: var(--warn); }
+  .note.good { background: var(--good-bg); color: var(--good); }
+  .note.bad { background: var(--bad-bg); color: var(--bad); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+  .row > label { flex: 1 1 160px; }
+  .question { font-size: 18px; font-weight: 600; margin: 6px 0 10px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--surface-2); color: var(--muted); margin-right: 6px; }
+  ul.given { margin: 0 0 12px; padding-left: 18px; color: var(--muted); font-size: 14px; }
+  .answer-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .answer-row input { flex: 1 1 180px; font-size: 18px; font-family: var(--mono); }
+  svg text { font-family: var(--mono); font-size: 11px; }
+  .history li { font-size: 13px; margin: 2px 0; }
+  .pgrid { display: grid; gap: 16px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  @media (max-width: 820px) { .pgrid { grid-template-columns: minmax(0, 1fr); } }
+  footer { max-width: 1040px; margin: 0 auto; padding: 0 16px 32px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 520px) { form.fields { grid-template-columns: 1fr; } nav button { padding: 7px 10px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Forex Pip Trainer<small>Pips · lot size · entry / exit · stop-loss · take-profit · risk</small></h1>
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="learn" aria-selected="false">Learn</button>
+    <button role="tab" data-tab="calc" aria-selected="false">Calculator</button>
+    <button role="tab" data-tab="practice" aria-selected="false">Practice</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============================ LEARN ============================ -->
+  <section id="tab-learn" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2>1. What is a pip?</h2>
+        <p>A <b>pip</b> is the standard unit of price movement. For most pairs it is the 4th decimal
+          (<code>0.0001</code>). When the <b>quote</b> currency is JPY it is the 2nd decimal (<code>0.01</code>).
+          Brokers quote one more digit, the <b>pipette</b> (1/10 pip).</p>
+        <div class="formula">EUR/USD 1.0850<b>5</b> → 1.0855<b>0</b> = +4.5 pips</div>
+        <div class="formula" style="margin-top:6px">USD/JPY 150.25<b>0</b> → 149.80<b>0</b> = −45 pips</div>
+        <h3>Formula</h3>
+        <div class="formula">pips = (exit − entry) ÷ pip size   (× −1 for a sell)</div>
+      </div>
+      <div class="card">
+        <h2>2. Lot sizes</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Lot</th><th class="num">Units</th><th class="num">Pip value*</th></tr></thead>
+          <tbody>
+            <tr><td>Standard (1.00)</td><td class="num">100,000</td><td class="num">$10.00</td></tr>
+            <tr><td>Mini (0.10)</td><td class="num">10,000</td><td class="num">$1.00</td></tr>
+            <tr><td>Micro (0.01)</td><td class="num">1,000</td><td class="num">$0.10</td></tr>
+            <tr><td>Nano (0.001)</td><td class="num">100</td><td class="num">$0.01</td></tr>
+          </tbody>
+        </table></div>
+        <p class="muted">*For any XXX/USD pair with a USD account.</p>
+      </div>
+      <div class="card">
+        <h2>3. Pip value</h2>
+        <p>A pip is earned in the <b>quote</b> currency, then converted to your account currency.</p>
+        <div class="formula">pip value = pip size × units × (quote → account rate)</div>
+        <ul>
+          <li><b>Quote = account</b> (EUR/USD, USD acct): rate = 1 → $10/lot.</li>
+          <li><b>Base = account</b> (USD/JPY, USD acct): divide by the pair price → 1000 ÷ 150 = $6.67/lot.</li>
+          <li><b>Cross</b> (EUR/GBP, USD acct): use GBP/USD → 10 GBP × 1.27 = $12.70/lot.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>4. Entry, stop-loss, take-profit</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th></th><th>Stop-loss</th><th>Take-profit</th></tr></thead>
+          <tbody>
+            <tr><td><b>Buy</b></td><td>below entry</td><td>above entry</td></tr>
+            <tr><td><b>Sell</b></td><td>above entry</td><td>below entry</td></tr>
+          </tbody>
+        </table></div>
+        <div class="formula" style="margin-top:8px">SL (buy) = entry − pips × pip size</div>
+        <div class="formula" style="margin-top:6px">TP (buy) = entry + pips × pip size</div>
+        <div class="formula" style="margin-top:6px">profit/loss = pips × pip value</div>
+      </div>
+      <div class="card">
+        <h2>5. Position size (risk %)</h2>
+        <p>Choose the lot size so a stop-out loses a fixed % of the account.</p>
+        <div class="formula">risk $ = balance × risk %</div>
+        <div class="formula" style="margin-top:6px">lots = risk $ ÷ (SL pips × pip value per lot)</div>
+        <p>Example: $10,000 × 1% = $100. 50-pip stop on EUR/USD → 100 ÷ (50 × 10) = <b>0.20 lots</b>.
+          Always round <b>down</b> to the broker's lot step (usually 0.01).</p>
+      </div>
+      <div class="card">
+        <h2>6. Risk : reward and margin</h2>
+        <div class="formula">R = TP pips ÷ SL pips   (1:2 → R = 2)</div>
+        <p>Break-even win rate for a given R is <code>1 ÷ (1 + R)</code>: at 1:2 you need to win 33.3% of trades to break even, before spread and commission.</p>
+        <div class="formula">margin = units × (base → account rate) ÷ leverage</div>
+      </div>
+      <div class="card full">
+        <h2>Pip value per standard lot at reference rates (USD account)</h2>
+        <p class="muted">Practice rates only. Use your broker's live prices for real trading.</p>
+        <div class="table-wrap"><table id="ref-table"><thead><tr><th>Pair</th><th class="num">Price</th><th class="num">Pip size</th><th class="num">Pip value / lot</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================== CALCULATOR ========================== -->
+  <section id="tab-calc" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2>Trade setup</h2>
+        <form class="fields" id="calc-form" autocomplete="off" onsubmit="return false">
+          <label>Pair <select id="c-pair"></select></label>
+          <label>Account currency <select id="c-acct"></select></label>
+          <div class="full">
+            <div class="seg" role="group" aria-label="Direction">
+              <button type="button" class="btn buy" id="c-buy" aria-pressed="true">Buy / Long</button>
+              <button type="button" class="btn sell" id="c-sell" aria-pressed="false">Sell / Short</button>
+            </div>
+          </div>
+          <label>Entry price <input id="c-entry" inputmode="decimal"></label>
+          <label>Stop-loss price <input id="c-sl" inputmode="decimal"></label>
+          <label>Take-profit price <input id="c-tp" inputmode="decimal"></label>
+          <label>Account balance <input id="c-bal" inputmode="decimal" value="10000"></label>
+          <label>Risk per trade (%) <input id="c-risk" inputmode="decimal" value="1"></label>
+          <label>Leverage (x:1) <input id="c-lev" inputmode="decimal" value="30"></label>
+          <label class="full" id="c-conv-wrap" hidden><span id="c-conv-label">Conversion rate</span>
+            <input id="c-conv" inputmode="decimal"></label>
+          <div class="full row">
+            <button type="button" class="btn" id="c-fill-pips">Set SL/TP from pips…</button>
+            <button type="button" class="btn" id="c-reset">Reset example</button>
+          </div>
+          <div class="full row" id="c-pips-row" hidden>
+            <label>SL pips <input id="c-slp" inputmode="decimal" value="30"></label>
+            <label>TP pips <input id="c-tpp" inputmode="decimal" value="60"></label>
+            <button type="button" class="btn primary" id="c-apply-pips">Apply</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Results</h2>
+        <div class="kpis" id="c-kpis"></div>
+        <div id="c-warn"></div>
+        <svg id="c-ladder" viewBox="0 0 320 150" width="100%" height="150" role="img" aria-label="Price levels"></svg>
+      </div>
+      <div class="card full">
+        <h2>Step-by-step working</h2>
+        <ol class="steps" id="c-steps"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================== PRACTICE =========================== -->
+  <section id="tab-practice" role="tabpanel" hidden>
+    <div class="pgrid">
+      <div class="card full">
+        <div class="row">
+          <label>Question type <select id="p-type"></select></label>
+          <label>Difficulty
+            <select id="p-level">
+              <option value="easy">Easy: XXX/USD, whole lots</option>
+              <option value="medium">Medium: JPY & USD-base pairs, mini/micro lots</option>
+              <option value="hard">Hard: crosses, EUR/GBP accounts, fractional pips</option>
+            </select>
+          </label>
+          <button class="btn primary" id="p-new">New question</button>
+        </div>
+      </div>
+      <div class="card" id="p-card">
+        <div><span class="tag" id="p-tag"></span><span class="tag" id="p-lvl"></span></div>
+        <div class="question" id="p-q"></div>
+        <ul class="given" id="p-given"></ul>
+        <div class="answer-row">
+          <input id="p-ans" inputmode="decimal" placeholder="Your answer" aria-label="Your answer">
+          <button class="btn primary" id="p-check">Check</button>
+          <button class="btn" id="p-show">Show solution</button>
+        </div>
+        <div id="p-feedback" aria-live="polite"></div>
+        <ol class="steps" id="p-steps" hidden></ol>
+      </div>
+      <div class="card">
+        <h2>Your progress</h2>
+        <div class="kpis" id="p-stats"></div>
+        <h3>By topic</h3>
+        <div class="table-wrap"><table id="p-bytype"><thead><tr><th>Topic</th><th class="num">Score</th></tr></thead><tbody></tbody></table></div>
+        <h3>Recent</h3>
+        <ul class="history" id="p-history"></ul>
+        <button class="btn" id="p-reset" style="margin-top:8px">Reset progress</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>For education and practice only. Practice rates are randomised and are not live market prices. Real trading also involves spread, commission, swap and slippage. This is not financial advice.</footer>
+
+<script src="pipmath.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
