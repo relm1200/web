@@ -8,7 +8,7 @@ Sections (sidebar on desktop, tab strip on phones): Pip Basics, Trade Calculator
 
 **Market Structure**: swing points (HH/HL/LH/LL), BOS, CHoCH, support/resistance, retracements and multiple time frames, with generated example charts and a quiz (identify the structure / label the swing).
 
-**Study Quiz**: 32 multiple-choice questions written from the FMI Forex Study Guide (quotes, bid/ask and spread; pips and lots; macroeconomics; technical analysis), with explanations, source references, topic filters and a review of missed questions.
+**Study Quiz**: 90 multiple-choice questions written from two guides: the FMI Forex Study Guide (quotes, bid/ask and spread; pips and lots; macroeconomics; technical analysis) and the Level G guide to institutional structure (market participants; central banks, funds and carry trades; SHAM roles; brokers, execution and the London Fix), with explanations, source references, topic filters and a review of missed questions.
 
 **Learn**: pips and pipettes, lot sizes, pip value (quote / base / cross conversion), SL/TP placement, position sizing, risk:reward, and margin, with a pip-value reference table.
 

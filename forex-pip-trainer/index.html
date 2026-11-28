@@ -247,7 +247,7 @@
       <a href="#candles" data-tab="candles"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3v18M17 3v18"/><rect x="4.5" y="7" width="5" height="8" rx="1"/><rect x="14.5" y="10" width="5" height="6" rx="1"/></svg><b>Candlesticks</b><small>22 patterns + identify quiz</small></a>
       <a href="#structure" data-tab="structure"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 18l5-6 4 3 4-7 5 4"/><path d="M3 21h18"/></svg><b>Market Structure</b><small>Trends, ranges, CHoCH</small></a>
       <div class="nav-label">Study guide</div>
-      <a href="#quiz" data-tab="quiz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4h10v16H5V8z"/><path d="M9 4v4H5"/><path d="M9 13l2 2 4-4"/></svg><b>Study Quiz</b><small>FMI guide, multiple choice</small></a>
+      <a href="#quiz" data-tab="quiz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4h10v16H5V8z"/><path d="M9 4v4H5"/><path d="M9 13l2 2 4-4"/></svg><b>Study Quiz</b><small>FMI + Level G guides</small></a>
     </nav>
     <div class="side-foot">
       <svg class="side-strip" id="side-strip" aria-hidden="true"></svg>
@@ -523,10 +523,10 @@
       <section id="tab-quiz" data-view hidden>
         <div class="work-inner">
           <div class="page-head"><div><div class="eyebrow">Study guide · Quiz</div><h1>Study quiz</h1>
-            <p class="lead">Multiple-choice questions from the FMI Forex Study Guide: market mechanics, pips, macroeconomics and technical analysis. Use keys A–D to answer and Enter for the next question.</p></div></div>
+            <p class="lead">Multiple-choice questions from your two study guides: the FMI Forex Study Guide (market mechanics, pips, macro, technical analysis) and the Level G guide to institutional structure (participants, central banks, SHAM roles, brokers and execution). Use keys A–D to answer and Enter for the next question.</p></div></div>
           <div class="panel">
             <div class="row" style="align-items:center">
-              <div class="chips" id="qz-topics" role="group" aria-label="Topics" style="flex:1 1 400px"></div>
+              <div id="qz-topics" role="group" aria-label="Topics" style="flex:1 1 400px;display:grid;gap:10px"></div>
               <label style="flex:0 1 170px">Questions <select id="qz-len"><option value="10">10</option><option value="20">20</option><option value="all">All</option></select></label>
               <button class="btn primary" id="qz-start">Start new quiz</button>
             </div>

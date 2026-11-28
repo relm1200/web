@@ -181,17 +181,35 @@
   /* =============================================================== QUIZ */
   (function studyQuiz() {
     const topicsEl = $('qz-topics');
-    let selected = new Set(store.get('qzTopics', Object.keys(QB.TOPICS)));
-    Object.keys(QB.TOPICS).forEach((t) => {
-      const n = QB.BANK.filter((q) => q.topic === t).length;
-      const b = el('button', { cls: 'chip', type: 'button', text: QB.TOPICS[t] + ' · ' + n }); b.dataset.t = t;
+    const allTopics = Object.keys(QB.TOPICS);
+    const guideOf = (t) => (QB.BANK.find((q) => q.topic === t) || {}).guide;
+    let selected = new Set(store.get('qzTopics2', allTopics).filter((t) => QB.TOPICS[t]));
+    if (!selected.size) selected = new Set(allTopics);
+    const presets = el('div', { cls: 'chips' });
+    [['all', 'Both guides'], ['fmi', QB.GUIDES.fmi], ['levelg', QB.GUIDES.levelg]].forEach(([g, label]) => {
+      const b = el('button', { cls: 'btn', type: 'button', text: label });
       b.addEventListener('click', () => {
-        if (selected.has(t) && selected.size > 1) selected.delete(t); else selected.add(t);
-        syncChips(); store.set('qzTopics', Array.from(selected));
+        selected = new Set(allTopics.filter((t) => g === 'all' || guideOf(t) === g));
+        syncChips(); store.set('qzTopics2', Array.from(selected));
       });
-      topicsEl.appendChild(b);
+      presets.appendChild(b);
     });
-    function syncChips() { Array.from(topicsEl.children).forEach((b) => b.setAttribute('aria-pressed', String(selected.has(b.dataset.t)))); }
+    topicsEl.appendChild(presets);
+    Object.keys(QB.GUIDES).forEach((g) => {
+      const row = el('div', { cls: 'chips' });
+      row.appendChild(el('span', { cls: 'src', text: QB.GUIDES[g] + ':', style: 'align-self:center;margin-right:4px' }));
+      allTopics.filter((t) => guideOf(t) === g).forEach((t) => {
+        const n = QB.BANK.filter((q) => q.topic === t).length;
+        const b = el('button', { cls: 'chip', type: 'button', text: QB.TOPICS[t] + ' · ' + n }); b.dataset.t = t;
+        b.addEventListener('click', () => {
+          if (selected.has(t) && selected.size > 1) selected.delete(t); else selected.add(t);
+          syncChips(); store.set('qzTopics2', Array.from(selected));
+        });
+        row.appendChild(b);
+      });
+      topicsEl.appendChild(row);
+    });
+    function syncChips() { topicsEl.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(selected.has(b.dataset.t)))); }
     syncChips();
     $('qz-len').value = store.get('qzLen', '10');
 
@@ -221,7 +239,7 @@
       const q = session.qs[session.i];
       const order = V.shuffle(q.options.map((_, i) => i), Math.random);
       const options = order.map((i) => q.options[i]);
-      $('qz-topic').textContent = QB.TOPICS[q.topic];
+      $('qz-topic').textContent = QB.TOPICS[q.topic] + ' · ' + (q.guide === 'levelg' ? 'Level G' : 'FMI');
       $('qz-count').textContent = 'Question ' + (session.i + 1) + ' of ' + session.qs.length;
       $('qz-bar').style.width = (session.i / session.qs.length * 100) + '%';
       $('qz-q').textContent = q.q;
