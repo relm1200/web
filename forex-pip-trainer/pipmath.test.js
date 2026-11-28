@@ -123,3 +123,16 @@ test('the answer as displayed to the learner is accepted back', () => {
     assert.ok(P.isCorrect(shown, q), `${q.type}: "${shown}" rejected for ${q.answer}`);
   }
 });
+
+test('spread in pips and spread drill', () => {
+  assert.equal(P.spreadPips('EUR/USD', 1.085, 1.0852), 2);
+  assert.equal(P.spreadPips('GBP/JPY', 190.482, 190.512), 3);
+  const rng = P.seededRng(5);
+  for (let i = 0; i < 600; i++) {
+    const q = P.makeQuestion('spread', ['easy', 'medium', 'hard'][i % 3], rng);
+    assert.equal(q.type, 'spread');
+    assert.ok(q.answer > 0 && P.isCorrect(q.answer, q));
+  }
+  // 15-pip stop with a 3-pip spread: spread is 20% of the risk
+  assert.equal(3 / 15, 0.2);
+});

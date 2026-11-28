@@ -8,7 +8,9 @@ Sections (sidebar on desktop, tab strip on phones): Pip Basics, Trade Calculator
 
 **Market Structure**: swing points (HH/HL/LH/LL), BOS, CHoCH, support/resistance, retracements and multiple time frames, with generated example charts and a quiz (identify the structure / label the swing).
 
-**Study Quiz**: 132 multiple-choice questions from three sources: a participants set (for-profit vs not-for-profit, grey areas, and market data from the BIS 2025 Triennial Survey, Japan MoF interventions, World Bank remittances and the FX Global Code), plus the FMI Forex Study Guide (quotes, bid/ask and spread; pips and lots; macroeconomics; technical analysis) and the Level G guide to institutional structure (market participants; central banks, funds and carry trades; SHAM roles; brokers, execution and the London Fix), with explanations, source references, topic filters and a review of missed questions.
+**Quotes & Spread**: base vs quote, bid vs ask (who fills where), the spread and its cost, a live quote ticket, a bid-only chart showing the hidden ask, and a spread cost calculator (spread, commission, break-even, cost as % of stop risk).
+
+**Study Quiz**: 178 multiple-choice questions from four sources: a quotes set (base/quote, bid/ask, spread, Behind the Curtain infographic), a participants set (for-profit vs not-for-profit, grey areas, and market data from the BIS 2025 Triennial Survey, Japan MoF interventions, World Bank remittances and the FX Global Code), plus the FMI Forex Study Guide (quotes, bid/ask and spread; pips and lots; macroeconomics; technical analysis) and the Level G guide to institutional structure (market participants; central banks, funds and carry trades; SHAM roles; brokers, execution and the London Fix), with explanations, source references, topic filters and a review of missed questions.
 
 **Learn**: pips and pipettes, lot sizes, pip value (quote / base / cross conversion), SL/TP placement, position sizing, risk:reward, and margin, with a pip-value reference table.
 

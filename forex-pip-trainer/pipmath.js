@@ -397,6 +397,50 @@
     },
   };
 
+  /** Spread in pips between bid and ask. */
+  function spreadPips(pair, bid, ask) { return round((ask - bid) / pipSize(pair), 1); }
+
+  GENERATORS.spread = {
+    label: 'Bid / ask spread & its cost',
+    make: function (rng, level) {
+      const c = contextFor(rng, level);
+      const sp = level === 'easy' ? rngInt(rng, 1, 3) : level === 'medium' ? round(rngInt(rng, 6, 45) / 10, 1) : round(rngInt(rng, 12, 80) / 10, 1);
+      const bid = c.price;
+      const ask = round(bid + sp * pipSize(c.pair), priceDecimals(c.pair));
+      const pips = spreadPips(c.pair, bid, ask);
+      const askCost = rng() < 0.5;
+      if (!askCost) {
+        return {
+          prompt: c.pair + ' is quoted ' + fmtPrice(c.pair, bid) + ' / ' + fmtPrice(c.pair, ask) + ' (bid / ask). What is the spread in pips?',
+          given: ['Pip size for ' + c.pair + ' = ' + pipSize(c.pair)],
+          answer: pips, unit: 'pips', tolerance: { abs: 0.1 },
+          steps: [
+            'Spread = ask − bid = ' + fmtPrice(c.pair, ask) + ' − ' + fmtPrice(c.pair, bid) + ' = ' + fmtNum(ask - bid, priceDecimals(c.pair)) + '.',
+            'In pips: ' + fmtNum(ask - bid, priceDecimals(c.pair)) + ' ÷ ' + pipSize(c.pair) + ' = ' + fmtNum(pips, 1) + ' pips.',
+            'A long opens at the ask and is valued at the bid, so it starts ' + fmtNum(pips, 1) + ' pips in the red.',
+          ],
+        };
+      }
+      const lots = pickLots(rng, level);
+      const units = lots * LOT_UNITS.standard;
+      const conv = quoteToAccount(c.pair, bid, c.account, c.market);
+      const pv = pipValue(c.pair, units, conv.rate);
+      const cost = pips * pv;
+      return {
+        prompt: 'You open ' + lots + ' lot(s) of ' + c.pair + ' quoted ' + fmtPrice(c.pair, bid) + ' / ' + fmtPrice(c.pair, ask) +
+          '. How much does the spread cost you, in ' + c.account + '?',
+        given: ['1 standard lot = 100,000 units'].concat(conversionGiven(conv)),
+        answer: cost, unit: c.account, tolerance: { rel: 0.015, abs: c.account === 'JPY' ? 5 : 0.05 },
+        steps: [
+          'Spread = (' + fmtPrice(c.pair, ask) + ' − ' + fmtPrice(c.pair, bid) + ') ÷ ' + pipSize(c.pair) + ' = ' + fmtNum(pips, 1) + ' pips.',
+          'Pip value: ' + pipSize(c.pair) + ' × ' + fmtNum(units, 0) + ' = ' + fmtNum(pipSize(c.pair) * units, 2) + ' ' +
+            parsePair(c.pair).quote + '. ' + conversionText(c.pair, conv, c.account) + ' → ' + fmtMoney(pv, c.account) + ' per pip.',
+          'Spread cost = ' + fmtNum(pips, 1) + ' × ' + fmtNum(pv, 4) + ' = ' + fmtMoney(cost, c.account) + ', paid the moment the trade opens.',
+        ],
+      };
+    },
+  };
+
   function makeQuestion(type, level, rng) {
     rng = rng || Math.random;
     level = PAIRS[level] ? level : 'easy';
@@ -412,7 +456,7 @@
   return {
     LOT_UNITS, REF_USD_PER, PAIRS, ALL_PAIRS, ACCOUNT_CURRENCIES, GENERATORS,
     round, floorTo, parsePair, pipSize, priceDecimals, marketPairName, crossPrice,
-    pipsBetween, tradePips, priceFromPips, quoteToAccount, quoteToAccountManual,
+    pipsBetween, tradePips, priceFromPips, spreadPips, quoteToAccount, quoteToAccountManual,
     pipValue, profitLoss, positionSize, riskReward, margin, baseToAccount,
     parseAnswer, isCorrect, makeQuestion, seededRng, fmtNum, fmtPrice, fmtMoney,
   };

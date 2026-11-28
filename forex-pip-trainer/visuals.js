@@ -46,7 +46,7 @@
     svg.replaceChildren();
     if (opts.title) svg.appendChild(svgEl('title', {}, opts.title));
     let lo = Infinity, hi = -Infinity;
-    candles.forEach((k) => { lo = Math.min(lo, k.l); hi = Math.max(hi, k.h); });
+    candles.forEach((k) => { lo = Math.min(lo, k.l); hi = Math.max(hi, k.h + (opts.ghost || 0)); });
     (opts.lines || []).forEach((ln) => { lo = Math.min(lo, ln.v); hi = Math.max(hi, ln.v); });
     const span = (hi - lo) || 1;
     const y = (v) => padT + (hi - v) / span * (H - padT - padB);
@@ -75,6 +75,12 @@
       svg.appendChild(svgEl('line', { x1: x(i), x2: x(i), y1: y(k.h), y2: y(k.l), class: 'fx-wick ' + cls }));
       svg.appendChild(svgEl('rect', { x: x(i) - bw / 2, y: top, width: bw, height: Math.max(1.5, bot - top), rx: Math.min(2, bw / 6), class: 'fx-body ' + cls }));
     });
+    if (opts.ghost) { // hidden ask: bid + spread above each candle's high
+      candles.forEach((k, i) => {
+        svg.appendChild(svgEl('line', { x1: x(i) - bw / 2, x2: x(i) + bw / 2, y1: y(k.h + opts.ghost), y2: y(k.h + opts.ghost), class: 'fx-ask' }));
+        svg.appendChild(svgEl('line', { x1: x(i), x2: x(i), y1: y(k.h), y2: y(k.h + opts.ghost), class: 'fx-ask fx-ask-dash' }));
+      });
+    }
     (opts.labels || []).forEach((lb) => {
       const above = lb.pos !== 'below';
       const ly = above ? y(lb.v) - 10 : y(lb.v) + 19;

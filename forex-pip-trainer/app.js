@@ -17,7 +17,7 @@
   };
 
   /* ------------------------------------------------------------ tabs */
-  const VIEWS = ['learn', 'calc', 'practice', 'candles', 'structure', 'quiz'];
+  const VIEWS = ['learn', 'quotes', 'calc', 'practice', 'candles', 'structure', 'quiz'];
   const tabs = Array.from(document.querySelectorAll('.nav [data-tab]'));
   function showTab(name) {
     if (!VIEWS.includes(name)) name = 'learn';

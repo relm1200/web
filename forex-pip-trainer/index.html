@@ -157,6 +157,24 @@
   .fx-label { font: 700 12px var(--f-mono); fill: var(--ink); }
   .fx-label.up { fill: var(--bull); } .fx-label.down { fill: var(--bear); }
   .fx-label.ask { fill: var(--accent); font-size: 15px; }
+  .fx-ask { stroke: var(--accent); stroke-width: 2; }
+  .fx-ask-dash { stroke-width: 1; stroke-dasharray: 2 2; }
+  .ticket { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; }
+  .tside { border-radius: 14px; padding: 16px 18px; display: grid; gap: 4px; border: 1px solid var(--line); text-align: left; }
+  .tside.sell { background: var(--bear-soft); } .tside.buy { background: var(--bull-soft); }
+  .tside .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+  .tside.sell .lbl { color: var(--bear); } .tside.buy .lbl { color: var(--bull); }
+  .tside .px { font: 600 clamp(22px, 2.2vw, 30px)/1.1 var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .tside .px b { font-size: 1.35em; } .tside .px sup { font-size: .6em; }
+  .tside .what { font-size: 13px; color: var(--muted); }
+  .tmid { display: grid; place-items: center; text-align: center; font: 700 13px var(--f-mono); color: var(--muted); padding: 0 4px; }
+  .tmid b { display: block; font-size: 20px; color: var(--accent); }
+  .pairhead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pairhead .cur { font: 700 28px var(--f-display); }
+  .pairhead .cur small { display: block; font: 600 11px var(--f-body); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .seesaw { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .seesaw > div { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--panel-2); }
+  @media (max-width: 560px) { .ticket { grid-template-columns: 1fr; } .tmid { padding: 4px; } .seesaw { grid-template-columns: 1fr; } }
   .ladder text { font: 600 12px var(--f-mono); }
 
   /* ---------- pattern gallery */
@@ -241,6 +259,7 @@
     <nav class="nav">
       <div class="nav-label">Pip maths</div>
       <a href="#learn" data-tab="learn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h11a4 4 0 0 1 4 4v10H8a4 4 0 0 1-4-4z"/><path d="M8 9h7M8 13h5"/></svg><b>Pip Basics</b><small>Pips, lots, pip value</small></a>
+      <a href="#quotes" data-tab="quotes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h16M4 16h16"/><path d="M8 5l-3 3 3 3M16 13l3 3-3 3"/></svg><b>Quotes & Spread</b><small>Base/quote, bid/ask, spread</small></a>
       <a href="#calc" data-tab="calc"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2"/></svg><b>Trade Calculator</b><small>Entry, SL, TP, lot size</small></a>
       <a href="#practice" data-tab="practice"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><b>Pip Drills</b><small>Generated maths questions</small></a>
       <div class="nav-label">Charts</div>
@@ -326,6 +345,105 @@
             <h2>Pip value per standard lot at reference rates</h2>
             <p class="muted">USD account. Practice rates only; use your broker's live prices for real trades.</p>
             <div class="table-wrap"><table id="ref-table"><thead><tr><th>Pair</th><th class="num">Price</th><th class="num">Pip size</th><th class="num">Pip value / lot</th><th class="num">Mini</th><th class="num">Micro</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== QUOTES & SPREAD ======================== -->
+      <section id="tab-quotes" data-view hidden>
+        <div class="work-inner">
+          <div class="page-head"><div><div class="eyebrow">Pip maths · Learn</div><h1>Quotes, bid/ask & spread</h1>
+            <p class="lead">Every forex quote is a relative bet between two currencies, shown as two prices. Learn to read it the way the market does, and to price the spread before you trade.</p></div></div>
+
+          <div class="split">
+            <div class="panel">
+              <h2>Reading a live quote</h2>
+              <div class="row" style="margin-bottom:16px">
+                <label>Pair <select id="q-pair"></select></label>
+                <button class="btn" id="q-tick" type="button">Next tick</button>
+              </div>
+              <div class="pairhead" id="q-head"></div>
+              <div class="ticket">
+                <div class="tside sell"><span class="lbl">Sell · Bid</span><span class="px" id="q-bid"></span><span class="what">The market <b>bids</b> (buys) from you here. Shorts open and longs close at this price.</span></div>
+                <div class="tmid"><span>Spread<b id="q-spread"></b>pips</span></div>
+                <div class="tside buy"><span class="lbl">Buy · Ask</span><span class="px" id="q-ask"></span><span class="what">The market <b>asks</b> (sells to you) here. Longs open and shorts close at this price.</span></div>
+              </div>
+              <p class="muted" style="margin-top:14px" id="q-explain"></p>
+            </div>
+            <div class="panel">
+              <h2>Your chart shows only the bid</h2>
+              <svg class="chart" id="q-chart" role="img" aria-label="Bid candles with the hidden ask above each high"></svg>
+              <p class="muted" style="margin-top:12px">Gold ticks mark the hidden <b>ask</b> (bid + spread) above each candle. A short's stop-loss is a <b>buy</b> order, so it triggers when the ask touches it, even if the visible candle never does.</p>
+            </div>
+          </div>
+
+          <div class="cols-3">
+            <div class="panel">
+              <h2>Base vs quote</h2>
+              <p>In <code>GBP/JPY 190.500</code>, <b>GBP is the base</b> and always counts as one unit. <b>JPY is the quote</b>. The price is what one pound costs in yen.</p>
+              <div class="seesaw">
+                <div><b>Buy GBP/JPY</b><br><span class="muted">Long GBP, short JPY. Profits if the pound strengthens or the yen weakens.</span></div>
+                <div><b>Sell GBP/JPY</b><br><span class="muted">Short GBP, long JPY. Profits if the pound weakens or the yen strengthens.</span></div>
+              </div>
+              <ul class="clean" style="margin-top:12px">
+                <li>Pair rises → base strengthens against the quote.</li>
+                <li>Pip value is always in the <b>quote</b> currency, so your dollar risk on GBP/JPY drifts as USD/JPY moves.</li>
+                <li>Inverse: EUR/USD 1.2500 means USD/EUR = 1 ÷ 1.25 = 0.8000.</li>
+                <li>Convention orders bases EUR, GBP, AUD, NZD, USD, CAD, CHF, JPY: so EUR/USD, GBP/JPY, USD/CAD.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h2>Bid vs ask: who fills where</h2>
+              <p class="muted">The names come from the market's point of view: it <b>bids</b> to buy from you and <b>asks</b> to sell to you.</p>
+              <div class="table-wrap"><table>
+                <thead><tr><th>Action</th><th>Fills / triggers at</th></tr></thead>
+                <tbody>
+                  <tr><td>Open a long (buy)</td><td><span class="tag bullRev">Ask</span></td></tr>
+                  <tr><td>Close a long (sell)</td><td><span class="tag bearRev">Bid</span></td></tr>
+                  <tr><td>Open a short (sell)</td><td><span class="tag bearRev">Bid</span></td></tr>
+                  <tr><td>Close a short (buy)</td><td><span class="tag bullRev">Ask</span></td></tr>
+                  <tr><td>Long stop-loss / take-profit</td><td><span class="tag bearRev">Bid</span></td></tr>
+                  <tr><td>Short stop-loss / take-profit</td><td><span class="tag bullRev">Ask</span></td></tr>
+                </tbody>
+              </table></div>
+              <p class="muted" style="margin-top:10px">Rule of thumb: you always buy at the higher price and sell at the lower one.</p>
+            </div>
+            <div class="panel">
+              <h2>The spread</h2>
+              <div class="formula">spread (pips) = (ask − bid) ÷ pip size</div>
+              <div class="formula">spread cost = spread pips × pip value × lots</div>
+              <ul class="clean">
+                <li>It is the broker's or dealer's fee, charged <b>instantly</b>: every new trade starts in the red by the spread.</li>
+                <li><b>Mid price</b> = (bid + ask) ÷ 2. Many reference rates use the mid.</li>
+                <li>Widens at the <b>5:00 PM ET rollover</b>, around <b>high-impact news</b>, on <b>bank holidays</b> and in thin sessions, e.g. AUD/JPY outside Tokyo hours.</li>
+                <li><b>Dealing desk</b> (B-Book): usually fixed spreads. <b>ECN/STP</b> (A-Book): raw variable spreads plus a commission.</li>
+                <li>Tight stops and targets feel it most: a 3-pip spread is <b>20%</b> of a 15-pip stop.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="cols-3">
+            <div class="panel">
+              <h2>Spread cost calculator</h2>
+              <form class="fields" autocomplete="off" onsubmit="return false">
+                <label>Pair <select id="s-pair"></select></label>
+                <label>Account currency <select id="s-acct"></select></label>
+                <label>Bid <input id="s-bid" inputmode="decimal"></label>
+                <label>Ask <input id="s-ask" inputmode="decimal"></label>
+                <label>Lots <input id="s-lots" inputmode="decimal" value="1"></label>
+                <label>Stop-loss (pips) <input id="s-stop" inputmode="decimal" value="15"></label>
+                <label class="full">Commission per lot, round turn (account currency) <input id="s-comm" inputmode="decimal" value="0"></label>
+              </form>
+            </div>
+            <div class="panel">
+              <h2>What the spread costs you</h2>
+              <div class="kpis" id="s-kpis"></div>
+              <div id="s-warn"></div>
+            </div>
+            <div class="panel">
+              <h2>Working</h2>
+              <ol class="steps" id="s-steps"></ol>
+            </div>
           </div>
         </div>
       </section>
@@ -597,3 +715,4 @@
 <script src="quizbank.js"></script>
 <script src="app.js"></script>
 <script src="modules.js"></script>
+<script src="quotes.js"></script>
