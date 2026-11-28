@@ -186,7 +186,7 @@
     let selected = new Set(store.get('qzTopics2', allTopics).filter((t) => QB.TOPICS[t]));
     if (!selected.size) selected = new Set(allTopics);
     const presets = el('div', { cls: 'chips' });
-    [['all', 'Both guides'], ['fmi', QB.GUIDES.fmi], ['levelg', QB.GUIDES.levelg]].forEach(([g, label]) => {
+    [['all', 'All sources']].concat(Object.keys(QB.GUIDES).map((g) => [g, QB.GUIDES[g]])).forEach(([g, label]) => {
       const b = el('button', { cls: 'btn', type: 'button', text: label });
       b.addEventListener('click', () => {
         selected = new Set(allTopics.filter((t) => g === 'all' || guideOf(t) === g));
@@ -239,7 +239,7 @@
       const q = session.qs[session.i];
       const order = V.shuffle(q.options.map((_, i) => i), Math.random);
       const options = order.map((i) => q.options[i]);
-      $('qz-topic').textContent = QB.TOPICS[q.topic] + ' · ' + (q.guide === 'levelg' ? 'Level G' : 'FMI');
+      $('qz-topic').textContent = QB.TOPICS[q.topic] + ' · ' + ({ fmi: 'FMI', levelg: 'Level G', research: 'Participants' })[q.guide];
       $('qz-count').textContent = 'Question ' + (session.i + 1) + ' of ' + session.qs.length;
       $('qz-bar').style.width = (session.i / session.qs.length * 100) + '%';
       $('qz-q').textContent = q.q;

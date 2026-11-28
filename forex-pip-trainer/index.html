@@ -247,7 +247,7 @@
       <a href="#candles" data-tab="candles"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3v18M17 3v18"/><rect x="4.5" y="7" width="5" height="8" rx="1"/><rect x="14.5" y="10" width="5" height="6" rx="1"/></svg><b>Candlesticks</b><small>22 patterns + identify quiz</small></a>
       <a href="#structure" data-tab="structure"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 18l5-6 4 3 4-7 5 4"/><path d="M3 21h18"/></svg><b>Market Structure</b><small>Trends, ranges, CHoCH</small></a>
       <div class="nav-label">Study guide</div>
-      <a href="#quiz" data-tab="quiz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4h10v16H5V8z"/><path d="M9 4v4H5"/><path d="M9 13l2 2 4-4"/></svg><b>Study Quiz</b><small>FMI + Level G guides</small></a>
+      <a href="#quiz" data-tab="quiz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4h10v16H5V8z"/><path d="M9 4v4H5"/><path d="M9 13l2 2 4-4"/></svg><b>Study Quiz</b><small>Guides + participants</small></a>
     </nav>
     <div class="side-foot">
       <svg class="side-strip" id="side-strip" aria-hidden="true"></svg>
@@ -523,7 +523,35 @@
       <section id="tab-quiz" data-view hidden>
         <div class="work-inner">
           <div class="page-head"><div><div class="eyebrow">Study guide · Quiz</div><h1>Study quiz</h1>
-            <p class="lead">Multiple-choice questions from your two study guides: the FMI Forex Study Guide (market mechanics, pips, macro, technical analysis) and the Level G guide to institutional structure (participants, central banks, SHAM roles, brokers and execution). Use keys A–D to answer and Enter for the next question.</p></div></div>
+            <p class="lead">Multiple-choice questions from three sources: the FMI Forex Study Guide, the Level G guide to institutional structure, and a participants set built from the speculators-vs-operational infographic plus BIS, Japan MoF, World Bank and FX Global Code data. Use keys A–D to answer and Enter for the next question.</p></div></div>
+          <details class="panel" id="qz-ref">
+            <summary style="cursor:pointer"><h2 style="display:inline">Who trades for profit, and who doesn't?</h2> <span class="muted">Quick reference</span></summary>
+            <div class="cols" style="margin-top:16px">
+              <div>
+                <h3 style="margin-top:0"><span class="tag bullRev">For-profit · speculators</span></h3>
+                <p class="muted">Trade to earn returns from exchange-rate moves.</p>
+                <ul class="clean">
+                  <li><b>Commercial & investment banks</b>: about 40–50% of volume. Market making for the spread, plus proprietary positions.</li>
+                  <li><b>Hedge funds & institutional funds</b>: macro bets, carry trades, algorithms. They drive trend momentum.</li>
+                  <li><b>CTAs & proprietary firms</b>: trend-following and statistical arbitrage.</li>
+                  <li><b>Retail traders</b>: about 5–7%. Their clustered stop-losses become liquidity pools.</li>
+                </ul>
+                <p><b>Price sensitivity:</b> high. <b>Impact:</b> liquidity, short-term spikes, trend continuation.</p>
+              </div>
+              <div>
+                <h3 style="margin-top:0"><span class="tag indecision">Not-for-profit · operational & policy</span></h3>
+                <p class="muted">Exchange currency as a means to an end.</p>
+                <ul class="clean">
+                  <li><b>Central banks & governments</b>: monetary policy, inflation control, currency stability, debt service.</li>
+                  <li><b>Multinational corporations</b>: convert revenue, pay suppliers, hedge balance sheets.</li>
+                  <li><b>IMF & multilaterals</b>: loans and development funding.</li>
+                  <li><b>Tourists & remitters</b>: travel money and family transfers ($685bn to developing countries in 2024).</li>
+                </ul>
+                <p><b>Price sensitivity:</b> low. <b>Impact:</b> structural moves, macro trends, sudden sweeps.</p>
+              </div>
+            </div>
+            <p class="muted" style="margin-top:12px">Grey areas: the label follows the purpose of each trade. A profit-making company hedging is still operational, a sovereign wealth fund's conversions serve its portfolio, and one bank can speculate and hedge on the same day. BIS 2025: $9.6 trillion a day; dealers 46%, other financial institutions 50%, non-financial customers 5%.</p>
+          </details>
           <div class="panel">
             <div class="row" style="align-items:center">
               <div id="qz-topics" role="group" aria-label="Topics" style="flex:1 1 400px;display:grid;gap:10px"></div>
