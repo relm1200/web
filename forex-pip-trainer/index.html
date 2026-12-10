@@ -18,6 +18,7 @@
     --f-display: "Sora", "Segoe UI", system-ui, sans-serif; --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --f-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --r: 14px; --r-sm: 10px;
+    --s1: #2563eb; --s2: #0f9a72; --s3: #d43c4b; --s4: #a8620a; --s5: #7c3aed; --s6: #0891b2; --s7: #db2777; --s8: #64748b;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -26,6 +27,7 @@
       --bull: #34d399; --bull-soft: #0f2f27; --bear: #fb7185; --bear-soft: #3a1720; --warn: #fbbf24; --warn-soft: #33270b;
       --side-bg: #050c18; --side-ink: #e9eff7; --side-muted: #8193ab; --side-hover: #12223a; --side-active: #f0b44c;
       --hl: rgba(240, 180, 76, 0.10); --grid: #1a2940; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+      --s1: #7aa2ff; --s2: #34d399; --s3: #fb7185; --s4: #f0b44c; --s5: #b794f6; --s6: #22d3ee; --s7: #f472b6; --s8: #94a3b8;
       color-scheme: dark;
     }
   }
@@ -35,6 +37,7 @@
     --bull: #34d399; --bull-soft: #0f2f27; --bear: #fb7185; --bear-soft: #3a1720; --warn: #fbbf24; --warn-soft: #33270b;
     --side-bg: #050c18; --side-ink: #e9eff7; --side-muted: #8193ab; --side-hover: #12223a; --side-active: #f0b44c;
     --hl: rgba(240, 180, 76, 0.10); --grid: #1a2940; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+      --s1: #7aa2ff; --s2: #34d399; --s3: #fb7185; --s4: #f0b44c; --s5: #b794f6; --s6: #22d3ee; --s7: #f472b6; --s8: #94a3b8;
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
@@ -175,6 +178,29 @@
   .seesaw { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .seesaw > div { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--panel-2); }
   @media (max-width: 560px) { .ticket { grid-template-columns: 1fr; } .tmid { padding: 4px; } .seesaw { grid-template-columns: 1fr; } }
+  .bars { display: grid; gap: 8px; }
+  .bar { display: grid; grid-template-columns: 52px 1fr 72px; gap: 10px; align-items: center; font-family: var(--f-mono); font-size: 14px; }
+  .bar .track { position: relative; height: 26px; background: var(--panel-2); border-radius: 6px; border: 1px solid var(--line); }
+  .bar .track::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed var(--muted); opacity: .5; }
+  .bar .fill { position: absolute; top: 3px; bottom: 3px; border-radius: 4px; }
+  .bar .fill.pos { background: var(--bull); left: 50%; } .bar .fill.neg { background: var(--bear); right: 50%; }
+  .bar .v { text-align: right; font-weight: 600; }
+  .bar .v.pos { color: var(--bull); } .bar .v.neg { color: var(--bear); }
+  .pick { display: grid; gap: 6px; padding: 16px 18px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line); }
+  .pick .big { font: 700 30px/1.1 var(--f-display); }
+  .heat td.cell { text-align: center; font: 600 13px var(--f-mono); border-radius: 0; }
+  .matrix { border-collapse: separate; border-spacing: 3px; width: auto; }
+  .matrix th, .matrix td { border: 0; padding: 0; text-align: center; }
+  .matrix th { font: 700 12px var(--f-mono); color: var(--muted); padding: 4px; letter-spacing: 0; text-transform: none; }
+  .matrix button { width: 56px; height: 40px; border: 1px solid var(--line); border-radius: 8px; font: 600 12px var(--f-mono); cursor: pointer; color: var(--ink); }
+  .matrix button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .legend button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 4px 10px; font: 600 12px var(--f-mono); cursor: pointer; }
+  .legend button[aria-pressed="false"] { opacity: .4; }
+  .legend i { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+  .sline { fill: none; stroke-width: 2.2; stroke-linejoin: round; } .sline.dim { opacity: .12; }
+  .saxis { font: 500 11px var(--f-mono); fill: var(--muted); }
+  .szero { stroke: var(--muted); stroke-dasharray: 4 4; opacity: .6; }
   .ladder text { font: 600 12px var(--f-mono); }
 
   /* ---------- pattern gallery */
@@ -265,6 +291,7 @@
       <div class="nav-label">Charts</div>
       <a href="#candles" data-tab="candles"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3v18M17 3v18"/><rect x="4.5" y="7" width="5" height="8" rx="1"/><rect x="14.5" y="10" width="5" height="6" rx="1"/></svg><b>Candlesticks</b><small>22 patterns + identify quiz</small></a>
       <a href="#structure" data-tab="structure"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 18l5-6 4 3 4-7 5 4"/><path d="M3 21h18"/></svg><b>Market Structure</b><small>Trends, ranges, CHoCH</small></a>
+      <a href="#strength" data-tab="strength"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>Currency Strength</b><small>Strongest vs weakest pairs</small></a>
       <div class="nav-label">Study guide</div>
       <a href="#quiz" data-tab="quiz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4h10v16H5V8z"/><path d="M9 4v4H5"/><path d="M9 13l2 2 4-4"/></svg><b>Study Quiz</b><small>Guides + participants</small></a>
     </nav>
@@ -637,6 +664,99 @@
         </div>
       </section>
 
+      <!-- ======================== CURRENCY STRENGTH ======================== -->
+      <section id="tab-strength" data-view hidden>
+        <div class="work-inner">
+          <div class="page-head">
+            <div><div class="eyebrow">Charts · Currency strength</div><h1>Strongest vs weakest</h1>
+              <p class="lead">Rank the eight major currencies by how much each gained or lost against the other seven, then pair the strongest with the weakest. Data: official ECB reference rates, as of <span id="st-asof"></span>.</p></div>
+            <div class="chips" id="st-tf" role="group" aria-label="Timeframe"></div>
+          </div>
+
+          <div class="split">
+            <div class="panel">
+              <h2 id="st-rank-title">Strength ranking</h2>
+              <p class="muted" style="margin-bottom:14px">Average % change against the other seven majors. Right of the centre line = strengthened.</p>
+              <div class="bars" id="st-bars"></div>
+            </div>
+            <div class="panel" style="display:grid;gap:14px">
+              <h2 style="margin:0">Strongest vs weakest</h2>
+              <div class="pick" id="st-pick"></div>
+              <h3 style="margin:4px 0 0">Next-best combinations</h3>
+              <div class="table-wrap"><table id="st-top"><thead><tr><th>Pair</th><th>Trade</th><th class="num">Gap</th><th class="num">Pair moved</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="panel">
+              <h2>Consistency across timeframes</h2>
+              <p class="muted">A currency that ranks high (or low) on every timeframe is a steadier candidate than one that only spiked this week. Score = average rank over 1M, 3M, 6M and 1Y (1 = strongest).</p>
+              <div class="table-wrap"><table class="heat" id="st-heat"></table></div>
+            </div>
+            <div class="panel">
+              <h2>Combination matrix</h2>
+              <p class="muted">Row currency's strength minus column currency's strength for the selected timeframe. Pick a cell to see the pair and direction.</p>
+              <div class="table-wrap"><table class="matrix" id="st-matrix"></table></div>
+              <div class="note" id="st-cell" style="background:var(--panel-2)"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Strength path, month by month</h2>
+            <p class="muted">Cumulative strength since 31 Dec 2025. Tap a currency to show or hide it.</p>
+            <svg class="chart" id="st-chart" role="img" aria-label="Monthly currency strength lines"></svg>
+            <div class="legend" id="st-legend"></div>
+          </div>
+
+          <div class="cols-3">
+            <div class="panel">
+              <h2>What is "commonly" strong or weak?</h2>
+              <p>There is no permanent strongest or weakest currency. It depends on the market mood and on interest rates:</p>
+              <ul class="clean">
+                <li><b>Risk-on</b> (stocks rising, calm markets): commodity and higher-yield currencies such as <b>AUD, NZD, CAD</b> tend to strengthen; <b>JPY and CHF</b> tend to weaken.</li>
+                <li><b>Risk-off</b> (fear, crashes): safe havens <b>USD, JPY, CHF</b> tend to strengthen; <b>AUD and NZD</b> tend to weaken.</li>
+                <li><b>Rate gaps</b>: the currency whose central bank is more hawkish usually attracts capital; a dovish one tends to weaken.</li>
+                <li><b>Interventions</b> can flip a weak currency fast, as Japan's yen-buying did.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h2>How to run the experiment</h2>
+              <ol class="steps">
+                <li>Pick a timeframe that matches how long you hold trades.</li>
+                <li>Pair a <b>consistently</b> strong currency with a <b>consistently</b> weak one.</li>
+                <li>Check the pair's market structure (HH/HL for a buy, LH/LL for a sell) on the higher timeframe.</li>
+                <li>Wait for an entry on a pullback; size it with the Trade Calculator and budget the spread.</li>
+                <li>Log the result and compare against a random pair over 20+ trades.</li>
+              </ol>
+            </div>
+            <div class="panel">
+              <h2>Before you trade it</h2>
+              <ul class="clean">
+                <li><b>Past strength is not a forecast.</b> Trends reverse, often at news or interventions.</li>
+                <li><b>Avoid stacking</b>: selling EUR/USD, NZD/USD and AUD/USD together is one big USD bet.</li>
+                <li>Over a week, rankings are mostly noise; 1–6 months says more about trend.</li>
+                <li>Cross pairs (e.g. GBP/NZD) often have wider spreads.</li>
+                <li>These ECB rates are a once-a-day snapshot (about 2:15 PM Frankfurt), not live prices.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="panel quiz-card">
+              <div class="q-meta"><span class="tag">Pick the trade</span><button class="btn" id="stq-next">Next scenario →</button></div>
+              <div class="q-text" id="stq-q"></div>
+              <div class="bars" id="stq-bars"></div>
+              <div id="stq-opts"></div>
+            </div>
+            <div class="panel">
+              <h2>Drill score</h2>
+              <div class="kpis" id="stq-stats"></div>
+              <p class="muted" style="margin-top:12px">Scenarios use made-up rankings so you practise the logic: buy the pair when the strong currency is the base, sell it when the strong currency is the quote.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- ============================= QUIZ ============================= -->
       <section id="tab-quiz" data-view hidden>
         <div class="work-inner">
@@ -716,3 +836,5 @@
 <script src="app.js"></script>
 <script src="modules.js"></script>
 <script src="quotes.js"></script>
+<script src="strength-data.js"></script>
+<script src="strength.js"></script>
