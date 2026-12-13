@@ -457,6 +457,45 @@
       options: ['Ethics', 'Maximum leverage', 'Guaranteed profits', 'Fixed spreads'],
       why: 'The six principles: Ethics; Governance; Execution; Information Sharing; Risk Management & Compliance; Confirmation & Settlement.', src: 'GFXC: FX Global Code' },
   ];
+  // ------------------------------------------------ the three-group model
+  TOPICS.groups = 'The three participant groups';
+  const G1 = 'Group 1: Not-for-profit (central banks, governments, IMF, World Bank)';
+  const G2 = 'Group 2: For-profit institutions (banks, hedge funds, professional speculators)';
+  const G3 = 'Group 3: For-profit retail traders';
+  const G0 = 'None: it does not take part in the FX market';
+  const grp = (who, g, why) => ({ topic: 'groups', q: 'Which group does this participant belong to? ' + who,
+    options: [[G1, G2, G3, G0][g - 1]].concat([G1, G2, G3, G0].filter((_, i) => i !== g - 1)), why, src: 'Three-group model · Level G §1–§3' });
+  RESEARCH.push(
+    { topic: 'groups', q: 'What two questions sort market participants into the three groups?',
+      options: ['Why they trade (profit or necessity) and how big they are (institution or individual)', 'Which pairs they trade and at what time', 'Whether they use stop-losses and take-profits', 'Which broker and platform they use'],
+      why: 'Motive splits not-for-profit from for-profit; size splits for-profit institutions from retail traders.', src: 'Three-group model' },
+    grp('The Federal Reserve raising interest rates', 1, 'Central banks act on legal mandates (inflation, employment, stability), not trading profit.'),
+    grp('Japan\'s Ministry of Finance ordering yen-buying intervention', 1, 'Governments and finance ministries trade currency as a policy tool.'),
+    grp('The IMF lending to a country in a currency crisis', 1, 'The International Monetary Fund lends to restore balance-of-payments stability, not to profit from exchange rates.'),
+    grp('The World Bank paying out a development loan in local currency', 1, 'The World Bank converts currency to fund projects; the conversion serves development, not speculation.'),
+    grp('JPMorgan\'s FX desk quoting bid/ask prices to clients', 2, 'Banks earn the spread as market makers and trade their own positions: for-profit, institutional scale.'),
+    grp('A macro hedge fund running a JPY carry trade', 2, 'Hedge funds speculate for return with large, leveraged institutional capital.'),
+    grp('A high-frequency trading firm arbitraging price gaps', 2, 'Professional speculators such as HFT firms trade for profit at institutional scale.'),
+    grp('A person day-trading EUR/USD from home through a broker', 3, 'Retail traders seek profit too, but trade small amounts through brokers as price takers.'),
+    { topic: 'groups', q: 'Retail traders and hedge funds both trade for profit. Why are retail traders a separate group?',
+      options: ['They trade small amounts through brokers as price takers, with no power to move the market', 'Retail traders are not allowed to make a profit', 'Retail traders only trade for operational needs', 'Retail traders set the interbank price'],
+      why: 'Same motive, very different size and access: about 5–7% of volume, broker prices and clustered stops.', src: 'Three-group model · Level G §3.6' },
+    { topic: 'groups', q: 'Which group sets the bid/ask prices that everyone else trades on?',
+      options: ['Group 2: the big banks (Tier 1 market makers)', 'Group 1: the IMF', 'Group 3: retail traders', 'The World Bank'],
+      why: 'Tier 1 banks quote two-way prices on EBS and Refinitiv; those prices cascade down to retail brokers.', src: 'Level G §1 · §3.1' },
+    { topic: 'groups', q: 'Which group\'s orders are LEAST sensitive to price, often pushing straight through chart levels?',
+      options: ['Group 1: not-for-profit (central banks, governments, IMF, World Bank)', 'Group 2: hedge funds and banks\' trading desks', 'Group 3: retail traders', 'All three are equally price-sensitive'],
+      why: 'Policy and operational flows must happen whatever the rate, so they can break technical levels.', src: 'Infographic · Level G §2' },
+    { topic: 'groups', q: 'Which group\'s clustered stop-losses become liquidity pools for institutions?',
+      options: ['Group 3: retail traders', 'Group 1: central banks', 'Group 2: Tier 1 banks', 'The World Bank'],
+      why: 'Retail stops gather beyond obvious highs, lows and round numbers, where institutions can fill large orders.', src: 'Level G §3.6' },
+    { topic: 'groups', q: 'Which of these does NOT belong in the not-for-profit group?',
+      options: ['A hedge fund', 'A central bank', 'The IMF', 'The World Bank'],
+      why: 'Hedge funds trade purely for return; the others act on policy or development mandates.', src: 'Three-group model' },
+    { topic: 'groups', q: 'What do the IMF and the World Bank have in common as FX participants?',
+      options: ['Both are multilateral institutions whose currency flows serve stability and development, not profit', 'Both are hedge funds', 'Both set daily exchange rates', 'Both are retail brokers'],
+      why: 'The IMF focuses on crisis lending and stability; the World Bank on development finance. Neither speculates on rates.', src: 'Level G §3.5' },
+  );
   RESEARCH.forEach((q) => { q.guide = 'research'; BANK.push(q); });
 
   /* ------------------------------------------------------------------
