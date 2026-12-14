@@ -136,3 +136,18 @@ test('spread in pips and spread drill', () => {
   // 15-pip stop with a 3-pip spread: spread is 20% of the risk
   assert.equal(3 / 15, 0.2);
 });
+
+test('EMA: SMA seed, first-price seed and crossovers', () => {
+  const v = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const e4 = P.ema(v, 4);
+  assert.deepEqual(e4.slice(0, 3), [null, null, null]);
+  near(e4[3], 2.5);            // SMA of 1..4
+  near(e4[4], 3.5);            // 5*0.4 + 2.5*0.6
+  near(e4[9], 8.5);            // on a straight line the EMA lags by (N-1)/2 = 1.5
+  near(P.ema([10, 20], 3, 'first')[1], 15); // k = 0.5
+  assert.deepEqual(P.ema([1, 2], 5), [null, null]); // not enough data
+  // A falling-then-rising series makes the fast EMA cross above the slow one
+  const s = [10, 9, 8, 7, 6, 5, 6, 7, 8, 9, 10, 11];
+  const x = P.crossovers(P.ema(s, 2, 'first'), P.ema(s, 5, 'first'));
+  assert.ok(x.some((c) => c.dir === 'up'));
+});

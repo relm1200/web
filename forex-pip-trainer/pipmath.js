@@ -397,6 +397,40 @@
     },
   };
 
+  /**
+   * Exponential moving average. k = 2 / (period + 1).
+   * seed 'sma' (classic): first value is the simple average of the first `period` prices.
+   * seed 'first' (TradingView ta.ema style): starts from the first price.
+   * Returns an array aligned with `values`; entries before the EMA exists are null.
+   */
+  function ema(values, period, seed) {
+    const out = new Array(values.length).fill(null);
+    period = Math.floor(period);
+    if (!(period >= 1) || !values.length) return out;
+    const k = 2 / (period + 1);
+    let prev, start;
+    if (seed === 'first') { prev = values[0]; out[0] = prev; start = 1; }
+    else {
+      if (values.length < period) return out;
+      let sum = 0; for (let i = 0; i < period; i++) sum += values[i];
+      prev = sum / period; out[period - 1] = prev; start = period;
+    }
+    for (let i = start; i < values.length; i++) { prev = values[i] * k + prev * (1 - k); out[i] = prev; }
+    return out;
+  }
+
+  /** Bars where `fast` crosses `slow`: [{ i, dir: 'up' | 'down' }]. */
+  function crossovers(fast, slow) {
+    const res = [];
+    for (let i = 1; i < fast.length; i++) {
+      if (fast[i] == null || slow[i] == null || fast[i - 1] == null || slow[i - 1] == null) continue;
+      const a = fast[i - 1] - slow[i - 1], b = fast[i] - slow[i];
+      if (a <= 0 && b > 0) res.push({ i, dir: 'up' });
+      else if (a >= 0 && b < 0) res.push({ i, dir: 'down' });
+    }
+    return res;
+  }
+
   /** Spread in pips between bid and ask. */
   function spreadPips(pair, bid, ask) { return round((ask - bid) / pipSize(pair), 1); }
 
@@ -456,7 +490,7 @@
   return {
     LOT_UNITS, REF_USD_PER, PAIRS, ALL_PAIRS, ACCOUNT_CURRENCIES, GENERATORS,
     round, floorTo, parsePair, pipSize, priceDecimals, marketPairName, crossPrice,
-    pipsBetween, tradePips, priceFromPips, spreadPips, quoteToAccount, quoteToAccountManual,
+    pipsBetween, tradePips, priceFromPips, spreadPips, ema, crossovers, quoteToAccount, quoteToAccountManual,
     pipValue, profitLoss, positionSize, riskReward, margin, baseToAccount,
     parseAnswer, isCorrect, makeQuestion, seededRng, fmtNum, fmtPrice, fmtMoney,
   };

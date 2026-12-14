@@ -201,6 +201,17 @@
   .sline { fill: none; stroke-width: 2.2; stroke-linejoin: round; } .sline.dim { opacity: .12; }
   .saxis { font: 500 11px var(--f-mono); fill: var(--muted); }
   .szero { stroke: var(--muted); stroke-dasharray: 4 4; opacity: .6; }
+  textarea { font: 500 13px/1.5 var(--f-mono); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px; width: 100%; min-height: 150px; resize: vertical; }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+  .stack { display: grid; gap: 4px; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line); }
+  .stack.bull { background: var(--bull-soft); } .stack.bear { background: var(--bear-soft); } .stack.mixed { background: var(--accent-soft); }
+  .stack .big { font: 700 26px/1.15 var(--f-display); }
+  .stack.bull .big { color: var(--bull); } .stack.bear .big { color: var(--bear); } .stack.mixed .big { color: var(--accent); }
+  .ema-key { display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--f-mono); }
+  .ema-key i { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+  .eline { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+  .pline { fill: none; stroke: var(--muted); stroke-width: 1.4; opacity: .8; }
+  .xmark { stroke-width: 1.5; } .xmark.up { fill: var(--bull); stroke: var(--panel); } .xmark.down { fill: var(--bear); stroke: var(--panel); }
   .ladder text { font: 600 12px var(--f-mono); }
 
   /* ---------- pattern gallery */
@@ -291,6 +302,7 @@
       <div class="nav-label">Charts</div>
       <a href="#candles" data-tab="candles"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3v18M17 3v18"/><rect x="4.5" y="7" width="5" height="8" rx="1"/><rect x="14.5" y="10" width="5" height="6" rx="1"/></svg><b>Candlesticks</b><small>22 patterns + identify quiz</small></a>
       <a href="#structure" data-tab="structure"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 18l5-6 4 3 4-7 5 4"/><path d="M3 21h18"/></svg><b>Market Structure</b><small>Trends, ranges, CHoCH</small></a>
+      <a href="#ema" data-tab="ema"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 17c4-1 5-8 9-8s5 5 9 3"/><path d="M3 20c5-1 7-6 11-6s5 2 7 2" opacity=".55"/></svg><b>EMA Calculator</b><small>Compare 4, 20 &amp; 50 EMA</small></a>
       <a href="#strength" data-tab="strength"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>Currency Strength</b><small>Strongest vs weakest pairs</small></a>
       <div class="nav-label">Study guide</div>
       <a href="#quiz" data-tab="quiz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4h10v16H5V8z"/><path d="M9 4v4H5"/><path d="M9 13l2 2 4-4"/></svg><b>Study Quiz</b><small>Guides + participants</small></a>
@@ -664,6 +676,93 @@
         </div>
       </section>
 
+      <!-- ========================== EMA CALCULATOR ========================== -->
+      <section id="tab-ema" data-view hidden>
+        <div class="work-inner">
+          <div class="page-head"><div><div class="eyebrow">Charts · Moving averages</div><h1>EMA calculator: 4 vs 20 vs 50</h1>
+            <p class="lead">Paste closing prices, or load a sample, to calculate the 4, 20 and 50 exponential moving averages side by side: how they are stacked, how far apart they are in pips, which way they slope, and where they crossed.</p></div></div>
+
+          <div class="split">
+            <div class="panel">
+              <h2>Price data</h2>
+              <form class="fields" autocomplete="off" onsubmit="return false">
+                <label>Pair (sets pip size) <select id="e-pair"></select></label>
+                <label>EMA start method
+                  <select id="e-seed"><option value="sma">Classic: first value = SMA</option><option value="first">TradingView style: start at first close</option></select>
+                </label>
+                <label>Fast EMA <input id="e-p1" inputmode="numeric" value="4"></label>
+                <label>Medium EMA <input id="e-p2" inputmode="numeric" value="20"></label>
+                <label class="full">Slow EMA <input id="e-p3" inputmode="numeric" value="50"></label>
+                <label class="full">Closing prices, oldest first (one per line, commas or spaces; a CSV with a "close" column also works)
+                  <textarea id="e-data" spellcheck="false"></textarea></label>
+                <div class="full row">
+                  <button type="button" class="btn" data-sample="up">Sample: uptrend</button>
+                  <button type="button" class="btn" data-sample="down">Sample: downtrend</button>
+                  <button type="button" class="btn" data-sample="range">Sample: range</button>
+                  <button type="button" class="btn" id="e-clear">Clear</button>
+                </div>
+              </form>
+              <p class="muted" id="e-info" style="margin-top:12px"></p>
+            </div>
+            <div class="panel" style="display:grid;gap:14px">
+              <h2 style="margin:0">Comparison</h2>
+              <div class="stack" id="e-stack"></div>
+              <div class="kpis" id="e-kpis"></div>
+              <div class="table-wrap"><table id="e-gaps"><thead><tr><th>Measure</th><th class="num">Pips</th><th>Reading</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Price and the three EMAs</h2>
+            <div class="row" style="gap:16px;margin-bottom:10px" id="e-keys"></div>
+            <svg class="chart" id="e-chart" role="img" aria-label="Closing prices with the three EMAs"></svg>
+            <p class="muted" style="margin-top:8px">Dots mark crossovers of the fast EMA over the medium EMA (green = crossed above, red = crossed below). Showing the last 150 bars.</p>
+          </div>
+
+          <div class="cols-3">
+            <div class="panel">
+              <h2>Crossovers</h2>
+              <div class="table-wrap"><table id="e-cross"><thead><tr><th>Cross</th><th>Direction</th><th class="num">Bars ago</th></tr></thead><tbody></tbody></table></div>
+            </div>
+            <div class="panel">
+              <h2>Next-bar update</h2>
+              <p class="muted">Type the next close to see how each EMA moves. Each EMA only needs its previous value:</p>
+              <div class="formula">EMA = close × k + previous EMA × (1 − k),   k = 2 ÷ (N + 1)</div>
+              <label>Next close <input id="e-next" inputmode="decimal"></label>
+              <ol class="steps" id="e-next-steps" style="margin-top:12px"></ol>
+            </div>
+            <div class="panel">
+              <h2>How to read the three</h2>
+              <ul class="clean">
+                <li><b>4 EMA</b>: very fast; tracks momentum and works as an entry trigger.</li>
+                <li><b>20 EMA</b>: the short-term trend; in a healthy trend, pullbacks often pause near it.</li>
+                <li><b>50 EMA</b>: the medium-term trend bias; price above it favours buys, below it favours sells.</li>
+                <li><b>Bullish stack</b>: price &gt; 4 &gt; 20 &gt; 50. <b>Bearish stack</b>: price &lt; 4 &lt; 20 &lt; 50.</li>
+                <li>A widening gap between the 20 and 50 means the trend is strengthening; a narrowing gap or tangled lines means a range.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="panel">
+              <h2>Last 15 bars</h2>
+              <div class="table-wrap"><table id="e-table"></table></div>
+            </div>
+            <div class="panel">
+              <h2>Limits</h2>
+              <ul class="clean">
+                <li><b>EMAs lag.</b> They describe what price has done, not what it will do.</li>
+                <li>In ranges the lines cross back and forth and give false signals.</li>
+                <li>A 50 EMA needs roughly 150+ bars to settle; with less data, early values depend on the start method.</li>
+                <li>Your platform's numbers can differ slightly if it uses a different start method or a different close (bid vs mid).</li>
+                <li>Confirm with market structure, support/resistance and the higher timeframe before trading.</li>
+              </ul>
+              <p class="muted">To get real data from TradingView: open the chart, choose <b>Export chart data</b>, then paste the CSV here.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- ======================== CURRENCY STRENGTH ======================== -->
       <section id="tab-strength" data-view hidden>
         <div class="work-inner">
@@ -850,3 +949,4 @@
 <script src="quotes.js"></script>
 <script src="strength-data.js"></script>
 <script src="strength.js"></script>
+<script src="ema.js"></script>

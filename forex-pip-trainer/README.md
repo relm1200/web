@@ -10,6 +10,8 @@ Sections (sidebar on desktop, tab strip on phones): Pip Basics, Trade Calculator
 
 **Quotes & Spread**: base vs quote, bid vs ask (who fills where), the spread and its cost, a live quote ticket, a bid-only chart showing the hidden ask, and a spread cost calculator (spread, commission, break-even, cost as % of stop risk).
 
+**EMA Calculator**: paste closing prices (or a TradingView CSV export) or load a sample, and compare a fast, medium and slow EMA (default 4, 20, 50): stack (bullish/bearish/mixed), gaps and slopes in pips, crossovers, a chart, a next-bar update with the formula, and the last 15 bars. Classic SMA start or TradingView-style first-close start.
+
 **Currency Strength**: ranks the eight majors by average % change against the other seven over 1W, 1M, 3M, 6M, YTD and 1Y (ECB reference rates to 10 Dec 2026, in `strength-data.js`), names the strongest-vs-weakest pair and direction, shows consistency across timeframes, a combination matrix, a monthly strength chart and a pick-the-trade drill.
 
 **Study Quiz**: 193 multiple-choice questions from four sources: a quotes set (base/quote, bid/ask, spread, Behind the Curtain infographic), a participants set (for-profit vs not-for-profit, grey areas, and market data from the BIS 2025 Triennial Survey, Japan MoF interventions, World Bank remittances and the FX Global Code), plus the FMI Forex Study Guide (quotes, bid/ask and spread; pips and lots; macroeconomics; technical analysis) and the Level G guide to institutional structure (market participants; central banks, funds and carry trades; SHAM roles; brokers, execution and the London Fix), with explanations, source references, topic filters and a review of missed questions.
