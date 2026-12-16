@@ -496,6 +496,34 @@
       options: ['Both are multilateral institutions whose currency flows serve stability and development, not profit', 'Both are hedge funds', 'Both set daily exchange rates', 'Both are retail brokers'],
       why: 'The IMF focuses on crisis lending and stability; the World Bank on development finance. Neither speculates on rates.', src: 'Level G §3.5' },
   );
+  // ---------------------------- "Forex Market Players" infographic
+  const MP = 'Forex Market Players infographic';
+  RESEARCH.push(
+    { topic: 'groups', q: 'The "Forex Market Players" infographic labels the non-profit group\'s focus as…',
+      options: ['Stability and policy', 'Institutional volume', 'Individual retail', 'Short-term speculation'],
+      why: 'Central banks, governments, the IMF and the World Bank act to keep economies and currencies stable.', src: MP },
+    { topic: 'groups', q: 'According to the infographic, what share of global FX volume do the major interbank banks handle?',
+      options: ['40%–70%', 'About 5.5%', 'About 1%', '90%–100%'],
+      why: 'The infographic gives 40–70%. Other sources are narrower: Level G says 40–50%, and BIS 2025 measured inter-dealer trading at 46%.', src: MP + ' · Level G · BIS 2025' },
+    { topic: 'groups', q: 'According to the infographic, about what share of total daily volume comes from retail traders?',
+      options: ['About 5.5%', 'About 40%', 'About 25%', 'About 70%'],
+      why: 'The infographic says about 5.5%, inside the Level G guide\'s 5–7% range.', src: MP + ' · Level G §3.6' },
+    { topic: 'groups', q: 'Which participant "provides emergency financing during currency crises"?',
+      options: ['The International Monetary Fund (IMF)', 'The World Bank', 'A hedge fund', 'A retail trader'],
+      why: 'The IMF lends in crises; the World Bank funds long-term development.', src: MP },
+    { topic: 'groups', q: 'Which participant "funds long-term economic development and reform"?',
+      options: ['The World Bank', 'The IMF', 'A central bank', 'An institutional speculator'],
+      why: 'The World Bank finances development projects and reforms over years, not crisis rescues.', src: MP },
+    { topic: 'groups', q: 'Per the infographic, what do governments do in the currency market?',
+      options: ['Manage fiscal policies and national foreign reserves', 'Quote bid/ask prices to retail brokers', 'Take short-term speculative trades', 'Provide emergency loans to other countries'],
+      why: 'Governments handle budgets, debt and reserves; central banks set rates and intervene.', src: MP },
+    { topic: 'groups', q: 'How does the infographic tell hedge funds apart from institutional speculators?',
+      options: ['Hedge funds take massive macro positions on global trends; institutional speculators profit from short-term fluctuations', 'Hedge funds are non-profit; speculators are for-profit', 'Hedge funds only trade retail accounts', 'There is no difference'],
+      why: 'Both are for-profit institutions; they differ by holding horizon and style.', src: MP },
+    { topic: 'groups', q: 'How do central banks "shape currency values", according to the infographic?',
+      options: ['Through interest rates and intervention', 'Through retail stop-loss orders', 'By charging spreads', 'By running hedge funds'],
+      why: 'Rate decisions move capital flows; interventions buy or sell currency directly.', src: MP },
+  );
   RESEARCH.forEach((q) => { q.guide = 'research'; BANK.push(q); });
 
   /* ------------------------------------------------------------------
