@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://upload.wikimedia.org; frame-src https://www.youtube-nocookie.com https://open.spotify.com; connect-src 'self' https://en.wikipedia.org; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://upload.wikimedia.org; frame-src https://www.youtube-nocookie.com https://open.spotify.com; connect-src 'self' https://en.wikipedia.org https://api.github.com https://gist.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Second Brain</title>
   <link rel="stylesheet" href="styles.css">
@@ -33,6 +33,7 @@
     </nav>
     <div class="sidebar-foot">
       <span id="clock" class="clock" aria-label="Current time"></span>
+      <button id="sync-btn" class="tool sync-btn" type="button" data-state="off" title="Sync between devices" aria-label="Sync between devices">⇅</button>
       <button id="theme-toggle" class="tool" type="button" title="Switch theme" aria-label="Switch theme">☀</button>
       <button id="export-btn" class="tool" type="button" title="Export backup" aria-label="Export backup">⤓</button>
       <button id="import-btn" class="tool" type="button" title="Import backup" aria-label="Import backup">⤒</button>
@@ -57,6 +58,7 @@
     </header>
 
     <div class="mobile-tools">
+      <button class="ghost" type="button" data-proxy="sync-btn">Sync</button>
       <button class="ghost" type="button" data-proxy="theme-toggle">Theme</button>
       <button class="ghost" type="button" data-proxy="export-btn">Export</button>
       <button class="ghost" type="button" data-proxy="import-btn">Import</button>
@@ -390,6 +392,45 @@
       <span class="grow"></span>
       <button id="te-cancel" class="ghost" type="button">Cancel</button>
       <button class="primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="sync-dialog" aria-labelledby="sync-dialog-title">
+  <form id="sync-form" class="dialog-form" autocomplete="off">
+    <h3 id="sync-dialog-title">Sync between your devices</h3>
+    <p class="muted small">Keeps your PC and tablet up to date with each other automatically. Your data is
+      <strong>encrypted on this device</strong> with your passphrase, then stored in a private (secret) GitHub Gist,
+      so GitHub can&rsquo;t read it.</p>
+
+    <div id="sync-connected" hidden>
+      <p id="sync-status" class="sync-status"></p>
+      <p class="muted small">Syncs a few seconds after each change, every minute while open, and whenever you come back to the app.
+        To add another device, open the dashboard there, press Sync, and enter a token and the <strong>same passphrase</strong>.</p>
+    </div>
+
+    <div id="sync-setup">
+      <ol class="sync-steps small">
+        <li>Create a GitHub token: open
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">new fine-grained token ↗</a>,
+          name it &ldquo;Second Brain&rdquo;, pick an expiration, and under <em>Permissions → Account → Gists</em> choose <strong>Read and write</strong>.
+          Nothing else is needed. Generate it and copy it.</li>
+        <li>Paste it below and choose a passphrase you&rsquo;ll remember. <strong>It can&rsquo;t be recovered.</strong></li>
+        <li>On your other device, do the same with the <strong>same passphrase</strong> (the same token is fine).</li>
+      </ol>
+      <label>GitHub token <input id="sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <label>Passphrase <input id="sync-pass" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+      <label class="check"><input type="checkbox" id="sync-show"> Show what I typed</label>
+      <p class="muted small">The token and passphrase are saved only on this device so it can sync on its own.</p>
+    </div>
+
+    <p id="sync-msg" class="small sync-msg" role="status"></p>
+    <div class="dialog-actions">
+      <button id="sync-disconnect" class="danger ghost" type="button" hidden>Turn off on this device</button>
+      <span class="grow"></span>
+      <button id="sync-close" class="ghost" type="button">Close</button>
+      <button id="sync-now" type="button" hidden>Sync now</button>
+      <button id="sync-connect" class="primary" type="submit">Turn on sync</button>
     </div>
   </form>
 </dialog>

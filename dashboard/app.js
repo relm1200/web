@@ -113,6 +113,9 @@ const PRIORITIES = ['high', 'normal', 'low'];
 const REMIND_OPTIONS = [[-1, 'No reminder'], [0, 'At due time'], [5, '5 min before'], [15, '15 min before'], [30, '30 min before'], [60, '1 hour before'], [1440, '1 day before']];
 const REMIND_VALUES = REMIND_OPTIONS.map((o) => o[0]);
 const TIME_RE = /^\d{2}:\d{2}$/;
+// Synced data: lists merge item by item; these single objects merge as a whole.
+const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources'];
+const SINGLETONS = ['top3', 'focus', 'settings'];
 const RESOURCE_CATS = { it: '💻 IT & tech', gaming: '🎮 Gaming', learning: '📘 Learning', general: '🌐 General' };
 
 function defaults() {
@@ -123,6 +126,8 @@ function defaults() {
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
     settings: { theme: 'dark', work: 25, brk: 5, remindTime: '09:00', remindSound: true },
+    deleted: {},
+    stamps: { top3: 0, focus: 0, settings: 0 },
   };
 }
 
@@ -142,10 +147,10 @@ function normalize(raw) {
     time: isDate(x.due) && TIME_RE.test(x.time) ? x.time : '',
     remind: REMIND_VALUES.includes(x.remind) ? x.remind : (isDate(x.due) ? 0 : -1),
     snooze: num(x.snooze, 0), reminded: str(x.reminded, 40), alert: !!x.alert,
-    legacy: !('remind' in x),
+    legacy: !('remind' in x), updatedAt: num(x.updatedAt, 0),
   });
   d.schedule = arr(raw.schedule, (x) => isDate(x.date) && /^\d{2}:\d{2}$/.test(x.time) && {
-    id: id(x), date: x.date, time: x.time, label: str(x.label, 120),
+    id: id(x), date: x.date, time: x.time, label: str(x.label, 120), updatedAt: num(x.updatedAt, 0),
   });
   d.notes = arr(raw.notes, (x) => ({
     id: id(x), title: str(x.title, 140) || 'Untitled', body: str(x.body, 50000),
@@ -156,20 +161,20 @@ function normalize(raw) {
   d.watch = arr(raw.watch, (x) => str(x.title) && {
     id: id(x), title: str(x.title, 140), kind: x.kind in WATCH_KINDS ? x.kind : 'other',
     status: x.status in WATCH_STATUS ? x.status : 'want',
-    rating: Math.max(0, Math.min(5, Math.round(num(x.rating, 0)))), createdAt: num(x.createdAt, Date.now()),
+    rating: Math.max(0, Math.min(5, Math.round(num(x.rating, 0)))), createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0),
   });
   d.music = arr(raw.music, (x) => str(x.title) && {
-    id: id(x), title: str(x.title, 140), url: str(x.url, 2000), mood: str(x.mood, 30), createdAt: num(x.createdAt, Date.now()),
+    id: id(x), title: str(x.title, 140), url: str(x.url, 2000), mood: str(x.mood, 30), createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0),
   });
   d.channels = arr(raw.channels, (x) => str(x.name) && {
-    id: id(x), name: str(x.name, 80), url: str(x.url, 2000), category: str(x.category, 30),
+    id: id(x), name: str(x.name, 80), url: str(x.url, 2000), category: str(x.category, 30), updatedAt: num(x.updatedAt, 0),
   });
   d.videos = arr(raw.videos, (x) => str(x.url) && {
-    id: id(x), url: str(x.url, 2000), title: str(x.title, 140), watched: !!x.watched, createdAt: num(x.createdAt, Date.now()),
+    id: id(x), url: str(x.url, 2000), title: str(x.title, 140), watched: !!x.watched, createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0),
   });
   d.resources = arr(raw.resources, (x) => str(x.title) && safeUrl(x.url) && {
     id: id(x), title: str(x.title, 140), url: str(x.url, 2000),
-    category: x.category in RESOURCE_CATS ? x.category : 'general', createdAt: num(x.createdAt, Date.now()),
+    category: x.category in RESOURCE_CATS ? x.category : 'general', createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0),
   });
   if (raw.top3 && Array.isArray(raw.top3.items) && isDate(raw.top3.date)) {
     d.top3 = {
@@ -188,6 +193,12 @@ function normalize(raw) {
     d.settings.brk = clampInt(s.brk, 1, 60, 5);
     d.settings.remindTime = TIME_RE.test(s.remindTime) ? s.remindTime : '09:00';
     d.settings.remindSound = s.remindSound !== false;
+  }
+  if (raw.deleted && typeof raw.deleted === 'object') {
+    for (const [k, v] of Object.entries(raw.deleted)) if (typeof k === 'string' && k.length <= 64 && Number.isFinite(v)) d.deleted[k] = v;
+  }
+  if (raw.stamps && typeof raw.stamps === 'object') {
+    for (const k of SINGLETONS) d.stamps[k] = num(raw.stamps[k], 0);
   }
   // Tasks from before reminders existed: don't fire reminders that were already in the past.
   d.tasks.forEach((t) => { if (t.legacy) armReminder(t, d.settings); delete t.legacy; });
@@ -211,7 +222,7 @@ const storage = {
 function seed(s) {
   const now = Date.now();
   s.notes.push({
-    id: uid(), type: 'inbox', pinned: true, tags: ['start-here'], createdAt: now, updatedAt: now,
+    id: 'seed-welcome', type: 'inbox', pinned: true, tags: ['start-here'], createdAt: now, updatedAt: 0,
     title: 'Welcome to your Second Brain',
     body: [
       'How to use this dashboard:',
@@ -227,23 +238,68 @@ function seed(s) {
       'Your data stays in this browser. Use "Export backup" now and then to keep a copy.',
     ].join('\n'),
   });
-  s.tasks.push(newTask({ text: 'Pick my Top 3 for today', due: dateKey(), priority: 'high' }, s.settings));
-  s.tasks.push(newTask({ text: 'Add my favorite YouTube channels' }, s.settings));
+  s.tasks.push({ ...newTask({ text: 'Pick my Top 3 for today', due: dateKey(), priority: 'high' }, s.settings), id: 'seed-task-top3' });
+  s.tasks.push({ ...newTask({ text: 'Add my favorite YouTube channels' }, s.settings), id: 'seed-task-channels' });
 }
 
 const loaded = storage.load();
 let state = normalize(loaded);
 if (!loaded && storage.ok) { seed(state); }
 
-function save() { storage.save(state); }
+let snap = takeSnapshot();
+
+function save() {
+  const changed = trackChanges();
+  storage.save(state);
+  if (changed) syncMarkDirty();
+}
+
+/* ---------------- Change tracking (for sync) ----------------
+   Compares the data with the last saved copy: any list item that changed gets a fresh
+   `updatedAt`, any removed item leaves a dated "tombstone" in state.deleted, and changed
+   single objects get a stamp. That's what lets two devices merge instead of overwrite. */
+function itemKey(x) { const { updatedAt, ...rest } = x; return JSON.stringify(rest); }
+function singletonKey(s, k) {
+  if (k === 'settings') { const { theme, ...rest } = s.settings; return JSON.stringify(rest); } // theme stays per device
+  return JSON.stringify(s[k]);
+}
+function takeSnapshot(s = state) {
+  const m = {};
+  for (const c of COLLECTIONS) m[c] = new Map(s[c].map((x) => [x.id, itemKey(x)]));
+  for (const k of SINGLETONS) m[k] = singletonKey(s, k);
+  return m;
+}
+function trackChanges() {
+  const now = Date.now();
+  let changed = false;
+  for (const c of COLLECTIONS) {
+    const prev = snap[c];
+    const seen = new Set();
+    for (const x of state[c]) {
+      seen.add(x.id);
+      if (prev.get(x.id) !== itemKey(x)) { x.updatedAt = now; changed = true; }
+    }
+    for (const id of prev.keys()) if (!seen.has(id)) { state.deleted[id] = now; changed = true; }
+  }
+  for (const k of SINGLETONS) if (singletonKey(state, k) !== snap[k]) { state.stamps[k] = now; changed = true; }
+  snap = takeSnapshot();
+  return changed;
+}
+/* Daily resets (new day = empty Top 3, focus counter at 0) are automatic, not edits, so they get
+   stamp 0 and never overwrite what you already entered today on another device. */
+function resetSingleton(k, value) {
+  state[k] = value;
+  state.stamps[k] = 0;
+  snap[k] = singletonKey(state, k);
+}
 function commit() { save(); renderAll(); }
 
 /* Resets the daily items when the date changes. */
 function rollover() {
   const today = dateKey();
   let changed = false;
-  if (state.top3.date !== today) { state.top3 = { date: today, items: ['', '', ''], done: [false, false, false] }; changed = true; }
-  if (state.focus.date !== today) { state.focus = { date: today, sessions: 0, minutes: 0 }; changed = true; }
+  if (state.top3.date !== today) { resetSingleton('top3', { date: today, items: ['', '', ''], done: [false, false, false] }); changed = true; }
+  if (state.focus.date !== today) { resetSingleton('focus', { date: today, sessions: 0, minutes: 0 }); changed = true; }
   const cutoff = dateKey(addDays(new Date(), -365));
   const before = state.schedule.length;
   state.schedule = state.schedule.filter((b) => b.date >= cutoff);
@@ -849,7 +905,7 @@ function renderNotes() {
     h('div', { class: 'note-foot' },
       h('span', { class: 'tag type-' + n.type }, NOTE_TYPE_LABELS[n.type].replace(/s$/, '')),
       ...n.tags.slice(0, 4).map((t) => h('span', { class: 'tag' }, '#' + t)),
-      h('span', { class: 'meta', style: null }, new Date(n.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })),
+      h('span', { class: 'meta', style: null }, new Date(n.updatedAt || n.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })),
     ),
   )));
   if (!items.length) grid.append(h('div', { class: 'empty' }, q ? `No notes match "${noteQuery}".` : 'No notes here yet. Click "New note" or capture from the top bar.'));
@@ -1144,6 +1200,325 @@ async function wikiShow(title, others, reqId = ++wikiRequest) {
   openLink.hidden = false;
 }
 
+
+/* ---------------- Sync between devices ----------------
+   Data is encrypted on this device (AES-256-GCM, key derived from your passphrase with
+   PBKDF2-SHA256) and stored in one file of a secret GitHub Gist. GitHub only ever sees
+   ciphertext. Each device pulls, merges item by item, and pushes the result. */
+const SYNC_CFG_KEY = 'secondbrain.sync';
+const SYNC_FILE = 'secondbrain-sync.json';
+const SYNC_DESC = 'Second Brain sync (encrypted)';
+const KDF_ITERATIONS = 310000;
+const TOMBSTONE_MS = 90 * 24 * 60 * 60 * 1000;
+
+const sync = {
+  cfg: null, busy: false, again: false, seq: 0, syncedSeq: 0, etag: '', remote: null,
+  keys: new Map(), status: 'off', message: '', lastAt: 0, debounce: null,
+};
+try { sync.cfg = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || 'null'); } catch { sync.cfg = null; }
+
+class SyncError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
+
+/* --- merge --- */
+function mergeStates(local, remote) {
+  const out = { ...local, stamps: { ...local.stamps } };
+  const deleted = { ...remote.deleted };
+  for (const [id, ts] of Object.entries(local.deleted)) deleted[id] = Math.max(ts, deleted[id] || 0);
+  const cutoff = Date.now() - TOMBSTONE_MS;
+  for (const id of Object.keys(deleted)) if (deleted[id] < cutoff) delete deleted[id];
+  for (const c of COLLECTIONS) {
+    const byId = new Map();
+    for (const x of [...remote[c], ...local[c]]) {
+      const cur = byId.get(x.id);
+      if (!cur || (x.updatedAt || 0) > (cur.updatedAt || 0)) byId.set(x.id, x);
+    }
+    out[c] = [...byId.values()].filter((x) => !(deleted[x.id] >= (x.updatedAt || 0)));
+  }
+  out.deleted = deleted;
+  for (const k of SINGLETONS) {
+    // Top 3 and focus belong to a day: a later day always wins, then the later edit.
+    const rank = (st) => (k === 'settings' ? '' : st[k].date) + '|' + String(st.stamps[k] || 0).padStart(16, '0');
+    if (rank(remote) > rank(local)) {
+      out[k] = k === 'settings' ? { ...remote.settings, theme: local.settings.theme } : remote[k];
+      out.stamps[k] = remote.stamps[k];
+    }
+  }
+  return out;
+}
+/* Order-independent fingerprint of everything that syncs. */
+function syncFingerprint(st) {
+  const o = { deleted: Object.keys(st.deleted).sort().map((k) => [k, st.deleted[k]]), stamps: st.stamps };
+  for (const c of COLLECTIONS) o[c] = [...st[c]].sort((a, b) => (a.id < b.id ? -1 : 1));
+  for (const k of SINGLETONS) o[k] = singletonKey(st, k);
+  return JSON.stringify(o);
+}
+function syncPayload(st) {
+  const { settings, ...rest } = st;
+  const { theme, ...shared } = settings;
+  return { ...rest, settings: shared, version: SCHEMA_VERSION };
+}
+
+/* --- encryption --- */
+const enc = new TextEncoder();
+function toB64(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function fromB64(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function syncKey(saltB64, iterations = KDF_ITERATIONS) {
+  const cacheKey = saltB64 + ':' + iterations;
+  if (!sync.keys.has(cacheKey)) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(sync.cfg.pass), 'PBKDF2', false, ['deriveKey']);
+    sync.keys.set(cacheKey, await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: fromB64(saltB64), iterations, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']));
+  }
+  return sync.keys.get(cacheKey);
+}
+async function encryptState(st, saltB64) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await syncKey(saltB64);
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(syncPayload(st)))));
+  return JSON.stringify({ format: 'secondbrain-sync', v: 1, kdf: 'PBKDF2-SHA256', iter: KDF_ITERATIONS, salt: saltB64, iv: toB64(iv), data: toB64(data) });
+}
+async function decryptState(text) {
+  let blob;
+  try { blob = JSON.parse(text); } catch { throw new SyncError('format', 'The sync file is damaged.'); }
+  if (!blob || blob.format !== 'secondbrain-sync') throw new SyncError('format', 'The sync file is not a Second Brain sync file.');
+  const iter = Number.isInteger(blob.iter) && blob.iter >= 100000 && blob.iter <= 5000000 ? blob.iter : KDF_ITERATIONS;
+  try {
+    const key = await syncKey(blob.salt, iter);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(blob.iv) }, key, fromB64(blob.data));
+    return { state: normalize(JSON.parse(new TextDecoder().decode(plain))), salt: blob.salt };
+  } catch {
+    throw new SyncError('passphrase', 'Your passphrase doesn\u2019t match the one used on your other device.');
+  }
+}
+
+/* --- GitHub Gist transport --- */
+async function gh(pathname, { method = 'GET', body, etag } = {}) {
+  const headers = { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + sync.cfg.token };
+  if (body) headers['Content-Type'] = 'application/json';
+  if (etag) headers['If-None-Match'] = etag;
+  let res;
+  try {
+    res = await fetch('https://api.github.com' + pathname, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+  } catch {
+    throw new SyncError('network', 'Can\u2019t reach GitHub right now. Will retry.');
+  }
+  if (res.status === 401) throw new SyncError('token', 'GitHub rejected the token. It may have expired or been revoked.');
+  if (res.status === 403 || res.status === 429) {
+    throw new SyncError(res.headers.get('x-ratelimit-remaining') === '0' ? 'rate' : 'token',
+      res.headers.get('x-ratelimit-remaining') === '0' ? 'GitHub rate limit reached. Will retry later.' : 'The token doesn\u2019t have permission for Gists (needs Gists: Read and write).');
+  }
+  if (res.status === 404) throw new SyncError('missing', 'The sync Gist was not found.');
+  if (res.status !== 304 && !res.ok) throw new SyncError('server', `GitHub error ${res.status}. Will retry.`);
+  return res;
+}
+async function findGist() {
+  for (let page = 1; page <= 5; page++) {
+    const list = await (await gh(`/gists?per_page=100&page=${page}`)).json();
+    const hit = list.find((g) => g.description === SYNC_DESC && g.files && g.files[SYNC_FILE]);
+    if (hit) return hit.id;
+    if (list.length < 100) return null;
+  }
+  return null;
+}
+async function readGistFile(gist) {
+  const f = gist.files && gist.files[SYNC_FILE];
+  if (!f) throw new SyncError('format', 'The sync Gist has no sync file.');
+  if (!f.truncated) return f.content;
+  const raw = safeUrl(f.raw_url);
+  if (!raw || new URL(raw).hostname !== 'gist.githubusercontent.com') throw new SyncError('format', 'Unexpected sync file location.');
+  return (await fetch(raw, { cache: 'no-store' })).text();
+}
+
+/* --- one sync cycle: pull, merge, apply, push --- */
+async function syncNow() {
+  if (!sync.cfg) return;
+  if (sync.busy) { sync.again = true; return; }
+  if (!navigator.onLine) { setSyncStatus('offline', 'Offline. Changes will sync when you\u2019re back online.'); return; }
+  if (!window.crypto || !crypto.subtle) { setSyncStatus('error', 'Sync needs the dashboard to be opened from an https:// address.'); return; }
+  sync.busy = true;
+  const startSeq = sync.seq;
+  setSyncStatus('syncing', 'Syncing…');
+  try {
+    if (!sync.cfg.gistId) {
+      const found = await findGist();
+      if (found) { sync.cfg.gistId = found; saveSyncCfg(); }
+    }
+    let remote = null;
+    let salt = sync.cfg.salt;
+    if (sync.cfg.gistId) {
+      const res = await gh('/gists/' + sync.cfg.gistId, { etag: sync.etag });
+      if (res.status === 304 && sync.remote) {
+        remote = sync.remote;
+      } else {
+        const gist = await res.json();
+        const dec = await decryptState(await readGistFile(gist));
+        remote = dec.state;
+        salt = dec.salt;
+        sync.etag = res.headers.get('ETag') || '';
+      }
+    } else {
+      // First device: create the secret Gist with this device's data.
+      salt = toB64(crypto.getRandomValues(new Uint8Array(16)));
+      const created = await (await gh('/gists', { method: 'POST', body: { description: SYNC_DESC, public: false, files: { [SYNC_FILE]: { content: await encryptState(state, salt) } } } })).json();
+      sync.cfg.gistId = created.id;
+      sync.cfg.salt = salt;
+      saveSyncCfg();
+      sync.remote = normalize(JSON.parse(JSON.stringify(syncPayload(state))));
+      sync.etag = '';
+      remote = sync.remote;
+    }
+    if (salt !== sync.cfg.salt) { sync.cfg.salt = salt; saveSyncCfg(); }
+
+    // Merge (synchronously, so nothing you type in between is lost) and apply locally.
+    const merged = mergeStates(state, remote);
+    if (syncFingerprint(merged) !== syncFingerprint(state)) {
+      state = merged;
+      snap = takeSnapshot();
+      storage.save(state);
+      onRemoteChanges();
+    }
+    // Push if the cloud copy is missing anything.
+    if (syncFingerprint(merged) !== syncFingerprint(remote)) {
+      await gh('/gists/' + sync.cfg.gistId, { method: 'PATCH', body: { files: { [SYNC_FILE]: { content: await encryptState(merged, salt) } } } });
+      sync.etag = '';
+      // Gists have no "only write if unchanged" option, so two devices writing at the same moment
+      // can overwrite each other. Re-check shortly: whichever device lost re-uploads its changes.
+      clearTimeout(sync.verify);
+      sync.verify = setTimeout(syncNow, 5000);
+    }
+    sync.remote = structuredClone(merged); // a separate copy: later local edits must not change it
+    sync.syncedSeq = startSeq;
+    sync.lastAt = Date.now();
+    setSyncStatus('ok', '');
+  } catch (e) {
+    const code = e instanceof SyncError ? e.code : 'error';
+    if (code === 'missing') { sync.cfg.gistId = ''; sync.etag = ''; sync.remote = null; saveSyncCfg(); }
+    setSyncStatus(code === 'network' ? 'offline' : 'error', e.message || 'Sync failed. Will retry.', code);
+  } finally {
+    sync.busy = false;
+    if (sync.again || sync.seq !== startSeq) { sync.again = false; if (sync.status !== 'error') setTimeout(syncNow, 400); }
+  }
+}
+
+function onRemoteChanges() {
+  applyTheme();
+  if (document.activeElement !== $('#set-work')) $('#set-work').value = state.settings.work;
+  if (document.activeElement !== $('#set-break')) $('#set-break').value = state.settings.brk;
+  if (!timer.running && timer.remaining === timer.total) timerSetMode(timer.mode);
+  renderAll();
+}
+
+function syncMarkDirty() {
+  sync.seq++;
+  if (!sync.cfg) return;
+  clearTimeout(sync.debounce);
+  sync.debounce = setTimeout(syncNow, 2500);
+  if (sync.status === 'ok') setSyncStatus('pending', 'Changes waiting to sync…');
+}
+
+function saveSyncCfg() {
+  try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(sync.cfg)); } catch { /* storage blocked */ }
+}
+
+function setSyncStatus(status, message, code) {
+  sync.status = status;
+  sync.message = message;
+  sync.code = code || '';
+  renderSyncStatus();
+}
+
+function timeAgo(ts) {
+  const s = Math.round((Date.now() - ts) / 1000);
+  if (s < 45) return 'just now';
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  return new Date(ts).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+
+function renderSyncStatus() {
+  const btn = $('#sync-btn');
+  const st = sync.cfg ? sync.status : 'off';
+  btn.dataset.state = st;
+  const text = !sync.cfg ? 'Sync is off. Set it up to share data between your devices.'
+    : st === 'ok' ? `Synced ${timeAgo(sync.lastAt)}`
+    : sync.message || 'Sync';
+  btn.title = text;
+  btn.setAttribute('aria-label', 'Sync: ' + text);
+  const dlgStatus = $('#sync-status');
+  if (dlgStatus) {
+    dlgStatus.textContent = text;
+    dlgStatus.className = 'sync-status ' + st;
+  }
+}
+
+/* --- setup dialog --- */
+function openSyncDialog() {
+  const on = !!sync.cfg;
+  $('#sync-setup').hidden = on;
+  $('#sync-connected').hidden = !on;
+  $('#sync-connect').hidden = on;
+  $('#sync-now').hidden = !on;
+  $('#sync-disconnect').hidden = !on;
+  $('#sync-msg').textContent = '';
+  $('#sync-token').value = '';
+  $('#sync-pass').value = '';
+  renderSyncStatus();
+  $('#sync-dialog').showModal();
+}
+
+async function connectSync() {
+  const token = $('#sync-token').value.trim();
+  const pass = $('#sync-pass').value;
+  const msg = $('#sync-msg');
+  if (!/^(github_pat_|ghp_|gho_)[A-Za-z0-9_]{20,}$/.test(token)) { msg.textContent = 'That doesn\u2019t look like a GitHub token. It should start with github_pat_ or ghp_.'; return; }
+  if (pass.length < 8) { msg.textContent = 'Use a passphrase of at least 8 characters (longer is better).'; return; }
+  if (!window.crypto || !crypto.subtle) { msg.textContent = 'Sync needs the dashboard to be opened from an https:// address (for example your GitHub Pages link).'; return; }
+  sync.cfg = { token, pass, gistId: '', salt: '' };
+  sync.keys.clear();
+  sync.etag = '';
+  sync.remote = null;
+  $('#sync-connect').disabled = true;
+  msg.textContent = 'Connecting…';
+  await syncNow();
+  $('#sync-connect').disabled = false;
+  if (sync.status === 'ok') {
+    saveSyncCfg();
+    msg.textContent = '';
+    toast('Sync is on ✓');
+    openSyncDialog();
+  } else {
+    msg.textContent = sync.message;
+    if (sync.code === 'passphrase' || sync.code === 'token' || sync.code === 'format') {
+      sync.cfg = null; // don't keep a setup that can't work
+      try { localStorage.removeItem(SYNC_CFG_KEY); } catch { /* ignore */ }
+      renderSyncStatus();
+    } else {
+      saveSyncCfg(); // e.g. offline: keep it and retry later
+    }
+  }
+}
+
+function disconnectSync() {
+  if (!confirm('Stop syncing on this device? Your data stays here and in your other devices; the encrypted copy on GitHub is kept.')) return;
+  sync.cfg = null;
+  sync.keys.clear();
+  sync.remote = null;
+  sync.etag = '';
+  try { localStorage.removeItem(SYNC_CFG_KEY); } catch { /* ignore */ }
+  $('#sync-dialog').close();
+  setSyncStatus('off', '');
+  toast('Sync turned off on this device');
+}
+
 /* ---------------- Mini player ---------------- */
 function play(title, embed) {
   const frame = h('iframe', {
@@ -1434,6 +1809,18 @@ function init() {
   setInterval(checkReminders, 15000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
 
+  // Sync
+  $('#sync-btn').addEventListener('click', openSyncDialog);
+  $('#sync-form').addEventListener('submit', (e) => { e.preventDefault(); connectSync(); });
+  $('#sync-close').addEventListener('click', () => $('#sync-dialog').close());
+  $('#sync-now').addEventListener('click', () => { syncNow(); });
+  $('#sync-disconnect').addEventListener('click', disconnectSync);
+  $('#sync-show').addEventListener('change', (e) => { const t = e.target.checked ? 'text' : 'password'; $('#sync-token').type = t; $('#sync-pass').type = t; });
+  setInterval(() => { if (!document.hidden) syncNow(); else renderSyncStatus(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
+  window.addEventListener('online', () => syncNow());
+  window.addEventListener('offline', () => { if (sync.cfg) setSyncStatus('offline', 'Offline. Changes will sync when you\u2019re back online.'); });
+
   // Research
   renderResearchStatic();
   $('#research-form').addEventListener('submit', (e) => {
@@ -1480,7 +1867,7 @@ function init() {
   // Keep data in sync if the dashboard is open in two tabs
   window.addEventListener('storage', (e) => {
     if (e.key === STORAGE_KEY && e.newValue) {
-      try { state = normalize(JSON.parse(e.newValue)); applyTheme(); renderAll(); } catch { /* ignore */ }
+      try { state = normalize(JSON.parse(e.newValue)); snap = takeSnapshot(); applyTheme(); renderAll(); } catch { /* ignore */ }
     }
   });
 
@@ -1498,6 +1885,8 @@ function init() {
   renderAll();
   checkReminders();
   registerServiceWorker();
+  renderSyncStatus();
+  syncNow();
 }
 
 init();

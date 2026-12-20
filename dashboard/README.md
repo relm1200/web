@@ -30,8 +30,32 @@ Installing needs the page to be served from `http://localhost` or an `https://` 
 from a tablet, host the `dashboard/` folder on any static host (GitHub Pages, Netlify, Cloudflare
 Pages), or serve it on your home network.
 
-**Each device keeps its own data.** To move or copy data between your PC and tablet, use
-**Export** (⤓) on one and **Import** (⤒) on the other.
+## Sync between PC and tablet
+
+Press **⇅ Sync** in the top bar (on phones: *Sync* under the greeting) and follow the steps:
+
+1. Create a GitHub **fine-grained token** at github.com → Settings → Developer settings →
+   Personal access tokens → Fine-grained tokens. Give it **Account permissions → Gists: Read and write**
+   and nothing else.
+2. Paste the token and choose a **passphrase** (it can't be recovered, so keep it safe).
+3. On the other device, do the same with the **same passphrase**.
+
+How it works:
+- Your data is **encrypted on the device** (AES-256-GCM, key from your passphrase via PBKDF2-SHA256,
+  310,000 rounds) and stored as one file in a **secret Gist** on your GitHub account. GitHub only
+  stores the encrypted file and can't read your data.
+- It syncs a few seconds after each change, every minute while open, when you return to the app,
+  and when you come back online. The dot on the Sync button shows status (green synced, blue syncing,
+  grey offline, red needs attention).
+- Changes **merge item by item**: edits to different tasks or notes on both devices are all kept,
+  and deletions carry over. If the same item is edited on both devices, the newest edit wins. If two
+  devices upload at the same moment, the one that lost re-uploads a few seconds later.
+- The theme (light/dark) stays per device. The token and passphrase are stored only on that device.
+  Exported backups never include them.
+- To stop syncing on one device: Sync → *Turn off on this device*. To stop everywhere, also delete the
+  token (and, if you like, the "Second Brain sync (encrypted)" Gist) on GitHub.
+
+Without sync, use **Export** (⤓) on one device and **Import** (⤒) on the other.
 
 ## Sections
 
@@ -65,7 +89,8 @@ Shortcuts: **Ctrl/Cmd + K** quick capture, **/** search notes. Click any task to
   It does not sync across browsers or devices.
 - Use **Export** (⤓) regularly to download a JSON backup, and **Import** (⤒) to restore it
   or move to another device. Importing replaces the current data.
-- The only network calls the page makes itself are the Wikipedia preview (`en.wikipedia.org`).
+- The only network calls the page makes itself are the Wikipedia preview (`en.wikipedia.org`)
+  and, if you turn it on, sync (`api.github.com`).
   Players load from `youtube-nocookie.com` and `open.spotify.com` only when you press play.
 
 ## Security
@@ -74,7 +99,9 @@ Shortcuts: **Ctrl/Cmd + K** quick capture, **/** search notes. Click any task to
 - Links are limited to http/https and re-checked on render, including imported data.
 - Players are built from parsed video and playlist IDs, never from a raw pasted URL.
 - A Content-Security-Policy limits scripts to this folder, frames to YouTube (no-cookie) and
-  Spotify, and network calls to Wikipedia.
+  Spotify, and network calls to Wikipedia and (for sync) GitHub's API.
+- Sync data is end-to-end encrypted. A wrong passphrase is refused and never overwrites the
+  synced copy.
 
 ## Test
 

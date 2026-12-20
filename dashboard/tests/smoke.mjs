@@ -330,6 +330,160 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await tctx.close();
 }
 
+
+// ---------------- Sync between two devices (fake GitHub Gist API) ----------------
+{
+  const TOKEN = 'github_pat_' + 'A'.repeat(40);
+  const gistStore = { gists: new Map(), rev: 0, writes: 0 };
+  const cors = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'ETag', 'access-control-allow-headers': 'Authorization, Content-Type, If-None-Match, Accept', 'access-control-allow-methods': 'GET, POST, PATCH, OPTIONS' };
+  const fakeGitHub = async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    if (req.headers()['authorization'] !== 'Bearer ' + TOKEN) return route.fulfill({ status: 401, headers: cors, body: '{}' });
+    const json = (status, body, extra = {}) => route.fulfill({ status, headers: { ...cors, 'content-type': 'application/json', ...extra }, body: JSON.stringify(body) });
+    if (url.pathname === '/gists' && req.method() === 'GET') {
+      return json(200, [...gistStore.gists.values()].map((g) => ({ id: g.id, description: g.description, files: { [g.file]: {} } })));
+    }
+    if (url.pathname === '/gists' && req.method() === 'POST') {
+      const body = req.postDataJSON();
+      const file = Object.keys(body.files)[0];
+      const g = { id: 'gist' + (gistStore.gists.size + 1), description: body.description, public: body.public, file, content: body.files[file].content, rev: ++gistStore.rev };
+      gistStore.gists.set(g.id, g);
+      gistStore.writes++;
+      return json(201, { id: g.id });
+    }
+    const m = url.pathname.match(/^\/gists\/(\w+)$/);
+    const g = m && gistStore.gists.get(m[1]);
+    if (!g) return json(404, {});
+    const etag = `"rev${g.rev}"`;
+    if (req.method() === 'GET') {
+      if (req.headers()['if-none-match'] === etag) return route.fulfill({ status: 304, headers: { ...cors, etag } });
+      return json(200, { id: g.id, files: { [g.file]: { content: g.content, truncated: false } } }, { etag });
+    }
+    if (req.method() === 'PATCH') {
+      g.content = req.postDataJSON().files[g.file].content;
+      g.rev = ++gistStore.rev;
+      gistStore.writes++;
+      return json(200, { id: g.id });
+    }
+    return json(405, {});
+  };
+
+  const openDevice = async (name, viewport) => {
+    const c = await browser.newContext({ viewport, hasTouch: name === 'tablet' });
+    await c.route('https://api.github.com/**', fakeGitHub);
+    const pg = await c.newPage();
+    pg.on('pageerror', (e) => errors.push(name + ': ' + e.message));
+    pg.on('dialog', (d) => d.accept());
+    await pg.goto(pageUrl);
+    return { c, pg };
+  };
+  const connect = async (pg, pass, token = TOKEN) => {
+    if (!(await pg.locator('#sync-dialog').evaluate((d) => d.open))) await pg.click('#sync-btn');
+    await pg.fill('#sync-token', token);
+    await pg.fill('#sync-pass', pass);
+    await pg.click('#sync-connect');
+    await pg.waitForFunction(() => !document.querySelector('#sync-connect').disabled && document.querySelector('#sync-msg').textContent !== 'Connecting…');
+  };
+  // Run a sync to completion (waits out any automatic sync already in flight)
+  const syncAndWait = (pg) => pg.evaluate(async () => {
+    for (let i = 0; i < 100; i++) {
+      if (!sync.busy) {
+        clearTimeout(sync.debounce);
+        await syncNow();
+        if (!sync.busy && sync.seq === sync.syncedSeq && sync.status === 'ok') return;
+      }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    throw new Error('sync did not settle: ' + sync.status + ' ' + sync.message);
+  });
+  const titles = (pg, sel) => pg.$$eval(sel, (els) => els.map((e) => e.textContent));
+
+  const pc = await openDevice('pc', { width: 1360, height: 900 });
+  await connect(pc.pg, 'correct horse battery');
+  assert.equal(await pc.pg.getAttribute('#sync-btn', 'data-state'), 'ok');
+  assert.match(await pc.pg.textContent('#sync-status'), /Synced just now/);
+  await pc.pg.click('#sync-close');
+  assert.equal(gistStore.gists.size, 1);
+  const stored = [...gistStore.gists.values()][0];
+  assert.equal(stored.public, false);
+  assert.ok(!stored.content.includes('Welcome') && !stored.content.includes('Pick my Top 3'), 'gist content must be encrypted');
+  const savedCfg = await pc.pg.evaluate(() => JSON.parse(localStorage.getItem('secondbrain.sync')));
+  assert.equal(savedCfg.gistId, stored.id);
+  assert.ok(!JSON.stringify(await pc.pg.evaluate(() => localStorage.getItem('secondbrain.v1'))).includes(TOKEN), 'token kept out of data/backups');
+
+  // A change on the PC syncs automatically (debounced)
+  const writesBefore = gistStore.writes;
+  await pc.pg.fill('#task-text', 'Buy milk');
+  await pc.pg.click('#task-form button[type=submit]');
+  await pc.pg.waitForFunction(() => document.querySelector('#sync-btn').dataset.state === 'ok' && !sync.busy && sync.seq === sync.syncedSeq, null, { timeout: 15000 });
+  assert.ok(gistStore.writes > writesBefore, 'PC pushed its change');
+
+  // Tablet joins with the same passphrase and gets everything, without duplicating starter content
+  const tab = await openDevice('tablet', { width: 820, height: 1180 });
+  await connect(tab.pg, 'correct horse battery');
+  await tab.pg.click('#sync-close');
+  assert.ok((await titles(tab.pg, '#task-list .task-open')).includes('Buy milk'));
+  await tab.pg.goto(pageUrl + '#brain');
+  assert.equal((await titles(tab.pg, '#note-grid .note h4')).filter((t) => t.includes('Welcome')).length, 1);
+
+  // Edits on both devices before either syncs: tablet adds a note and deletes "Buy milk"; PC adds a task and theme
+  await tab.pg.evaluate(() => { clearTimeout(sync.debounce); });
+  await tab.pg.click('#new-note');
+  await tab.pg.fill('#note-title', 'Tablet idea');
+  await tab.pg.click('#note-form button[type=submit]');
+  await tab.pg.goto(pageUrl + '#today');
+  await tab.pg.locator('#task-list li', { hasText: 'Buy milk' }).locator('button[aria-label="Delete task"]').click();
+  await pc.pg.fill('#task-text', 'PC task');
+  await pc.pg.click('#task-form button[type=submit]');
+  await pc.pg.click('#theme-toggle'); // light on the PC only
+  // Both devices may write at nearly the same moment (the PC's automatic sync is also running);
+  // whichever write lost is re-uploaded on the next round.
+  await syncAndWait(tab.pg);
+  await syncAndWait(pc.pg);
+  await syncAndWait(tab.pg);
+  await syncAndWait(pc.pg);
+  for (const [name, d] of [['pc', pc], ['tablet', tab]]) {
+    await d.pg.goto(pageUrl + '#today');
+    const tasks = await titles(d.pg, '#task-list .task-open');
+    assert.ok(tasks.includes('PC task'), `${name} has PC task: ${tasks}`);
+    assert.ok(!tasks.includes('Buy milk'), `${name}: deletion synced: ${tasks}`);
+    const notes = await d.pg.evaluate(() => state.notes.map((n) => n.title));
+    assert.ok(notes.includes('Tablet idea'), `${name} has tablet note`);
+  }
+  assert.equal(await pc.pg.getAttribute('html', 'data-theme'), 'light');
+  assert.equal(await tab.pg.getAttribute('html', 'data-theme'), 'dark', 'theme stays per device');
+
+  // Top 3 typed on the PC today survives the tablet's new-day reset
+  await pc.pg.fill('.top3-text[data-i="0"]', 'Ship it');
+  await syncAndWait(pc.pg);
+  await tab.pg.evaluate(() => { state.top3.date = '2000-01-01'; rollover(); });
+  await syncAndWait(tab.pg);
+  assert.equal(await tab.pg.evaluate(() => state.top3.items[0]), 'Ship it');
+
+  // Nothing to change -> no write; unchanged polls use the ETag (304)
+  const w = gistStore.writes;
+  await syncAndWait(pc.pg);
+  await syncAndWait(tab.pg);
+  assert.equal(gistStore.writes, w, 'idle sync does not write');
+
+  // Wrong passphrase on a third device: refused, nothing overwritten, setup not kept
+  const bad = await openDevice('bad', { width: 1200, height: 800 });
+  const contentBefore = stored.content;
+  await connect(bad.pg, 'wrong passphrase!!');
+  assert.match(await bad.pg.textContent('#sync-msg'), /passphrase doesn.t match/);
+  assert.equal(stored.content, contentBefore);
+  assert.equal(await bad.pg.evaluate(() => localStorage.getItem('secondbrain.sync')), null);
+  // Bad token
+  await connect(bad.pg, 'correct horse battery', 'github_pat_' + 'B'.repeat(40));
+  assert.match(await bad.pg.textContent('#sync-msg'), /rejected the token/);
+  if (shots) await pc.pg.screenshot({ path: path.join(shots, 'sync-pc.png') });
+  await bad.c.close();
+  await tab.c.close();
+  await pc.c.close();
+}
+
 assert.deepEqual(errors, [], 'page errors: ' + errors.join('\n'));
 await browser.close();
 console.log('All dashboard smoke checks passed ✓');
