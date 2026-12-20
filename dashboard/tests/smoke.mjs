@@ -271,6 +271,88 @@ await shot('mobile');
 }
 
 
+// ---------------- Recurring tasks ----------------
+{
+  const qctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+  const qp = await qctx.newPage();
+  qp.on('pageerror', (e) => errors.push('recurring: ' + e.message));
+  qp.on('dialog', (d) => d.accept());
+  await qp.clock.install({ time: new Date(2026, 11, 21, 9, 0, 0) }); // Monday 21 Dec 2026
+  await qp.goto(pageUrl + '#today');
+
+  // Date rules
+  const rules = await qp.evaluate(() => ({
+    weekdays: stepDate('2026-12-25', 'weekdays'),            // Fri -> Mon
+    monthlyShort: stepDate('2027-01-31', 'monthly', 31),     // -> Feb 28
+    monthlyBack: stepDate('2027-02-28', 'monthly', 31),      // -> back to the 31st
+    yearlyLeap: stepDate('2028-02-29', 'yearly', 29),        // -> Feb 28 2029
+    biweekly: stepDate('2026-12-21', 'biweekly'),
+    catchUp: nextOccurrence({ due: '2026-12-15', repeat: 'daily' }), // overdue -> tomorrow, no backlog
+    noDue: normalize({ tasks: [{ id: 'x', text: 'a', repeat: 'daily' }] }).tasks[0].repeat,
+    bogus: normalize({ tasks: [{ id: 'x', text: 'a', due: '2026-12-21', repeat: 'hourly' }] }).tasks[0].repeat,
+  }));
+  assert.deepEqual(rules, {
+    weekdays: '2026-12-28', monthlyShort: '2027-02-28', monthlyBack: '2027-03-31', yearlyLeap: '2029-02-28',
+    biweekly: '2027-01-04', catchUp: '2026-12-22', noDue: '', bogus: '',
+  });
+
+  // Create a weekly task from the Today form; repeat without a date starts today
+  await qp.fill('#task-text', 'Water plants');
+  await qp.selectOption('#task-repeat', 'weekly');
+  await qp.click('#task-form button[type=submit]');
+  const row = qp.locator('#task-list li', { hasText: 'Water plants' });
+  assert.equal(await row.locator('.repeat-badge').getAttribute('title'), 'Every Monday');
+  const orig = await qp.evaluate(() => state.tasks.find((t) => t.text === 'Water plants'));
+  assert.equal(orig.due, '2026-12-21');
+
+  // Completing it creates the next one (and only one), with a series-derived id
+  await row.locator('input[type=checkbox]').click();
+  assert.match(await qp.textContent('#toast'), /Next: Mon, Dec 28/);
+  let series = await qp.evaluate((id) => state.tasks.filter((t) => t.id === id || t.seriesId === id), orig.id);
+  assert.equal(series.length, 2);
+  const next = series.find((t) => t.id !== orig.id);
+  assert.deepEqual([next.id, next.due, next.done, next.repeat, next.spawnedFrom], [orig.id + '@2026-12-28', '2026-12-28', false, 'weekly', orig.id]);
+  // Completing it twice (e.g. from an alert and the list) doesn't duplicate
+  await qp.evaluate((id) => { const t = state.tasks.find((x) => x.id === id); setTaskDone(t, true); }, orig.id);
+  assert.equal(await qp.evaluate((id) => state.tasks.filter((t) => t.seriesId === id).length, orig.id), 1);
+  // Un-checking removes the copy it created
+  await qp.evaluate((id) => completeTask(state.tasks.find((x) => x.id === id), false), orig.id);
+  assert.equal(await qp.evaluate((id) => state.tasks.filter((t) => t.seriesId === id).length, orig.id), 0);
+
+  // Skip this one: moves the date, doesn't complete it
+  await qp.locator('#task-list .task-open', { hasText: 'Water plants' }).click();
+  assert.ok(await qp.locator('#te-skip').isVisible());
+  assert.match(await qp.textContent('#te-hint'), /Repeats: Every Monday/);
+  await qp.click('#te-skip');
+  const skipped = await qp.evaluate((id) => state.tasks.find((t) => t.id === id), orig.id);
+  assert.deepEqual([skipped.due, skipped.done], ['2026-12-28', false]);
+
+  // Edit dialog: switch to monthly; a non-repeating task hides Skip
+  await qp.click('button[data-filter="all"]'); // it's next week now
+  await qp.locator('#task-list .task-open', { hasText: 'Water plants' }).click();
+  await qp.selectOption('#te-repeat', 'monthly');
+  await qp.click('#task-edit-form button[type=submit]');
+  assert.equal(await qp.locator('#task-list li', { hasText: 'Water plants' }).locator('.repeat-badge').getAttribute('title'), 'Monthly on the 28th');
+  await qp.locator('#task-list .task-open', { hasText: 'Pick my Top 3' }).click();
+  assert.ok(await qp.locator('#te-skip').isHidden());
+  await qp.click('#te-cancel');
+
+  // Calendar form + projected occurrences shown as ghosts
+  await qp.goto(pageUrl + '#calendar');
+  await qp.fill('#cal-task-text', 'Gym');
+  await qp.selectOption('#cal-task-repeat', 'weekdays');
+  await qp.click('#cal-task-form button[type=submit]');
+  const ghosts = qp.locator('#cal-grid .cal-item.ghost', { hasText: 'Gym' });
+  assert.equal(await ghosts.count(), 14, 'Gym ghosts for the rest of the visible grid'); // Dec 22-25, 28-31, Jan 1, 4-8 (grid ends Sat Jan 9)
+  if (shots) await qp.screenshot({ path: path.join(shots, 'recurring-calendar.png') });
+  await ghosts.first().click();
+  assert.ok(await qp.locator('#task-dialog').evaluate((d) => d.open));
+  assert.equal(await qp.inputValue('#te-text'), 'Gym');
+  await qp.click('#te-cancel');
+  await qctx.close();
+}
+
+
 // ---------------- Installable app + offline (served over http) ----------------
 {
   const root = path.join(here, '..');
@@ -461,6 +543,21 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await tab.pg.evaluate(() => { state.top3.date = '2000-01-01'; rollover(); });
   await syncAndWait(tab.pg);
   assert.equal(await tab.pg.evaluate(() => state.top3.items[0]), 'Ship it');
+
+  // Both devices complete the same repeating task before syncing: still one next occurrence
+  await pc.pg.evaluate(() => { state.tasks.push(newTask({ text: 'Weekly review', due: dateKey(), repeat: 'weekly' })); commit(); });
+  await syncAndWait(pc.pg);
+  await syncAndWait(tab.pg);
+  const doneBoth = () => { clearTimeout(sync.debounce); const t = state.tasks.find((x) => x.text === 'Weekly review' && !x.done); setTaskDone(t, true); commit(); clearTimeout(sync.debounce); };
+  await pc.pg.evaluate(doneBoth);
+  await tab.pg.evaluate(doneBoth);
+  await syncAndWait(tab.pg);
+  await syncAndWait(pc.pg);
+  await syncAndWait(tab.pg);
+  for (const d of [pc, tab]) {
+    const open = await d.pg.evaluate(() => state.tasks.filter((t) => t.text === 'Weekly review' && !t.done).length);
+    assert.equal(open, 1, 'one next occurrence after both devices completed it');
+  }
 
   // Nothing to change -> no write; unchanged polls use the ETag (304)
   const w = gistStore.writes;

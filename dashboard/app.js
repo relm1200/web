@@ -113,6 +113,8 @@ const PRIORITIES = ['high', 'normal', 'low'];
 const REMIND_OPTIONS = [[-1, 'No reminder'], [0, 'At due time'], [5, '5 min before'], [15, '15 min before'], [30, '30 min before'], [60, '1 hour before'], [1440, '1 day before']];
 const REMIND_VALUES = REMIND_OPTIONS.map((o) => o[0]);
 const TIME_RE = /^\d{2}:\d{2}$/;
+const REPEAT_OPTIONS = [['', 'Doesn\u2019t repeat'], ['daily', 'Every day'], ['weekdays', 'Every weekday (Mon\u2013Fri)'], ['weekly', 'Every week'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Every month'], ['yearly', 'Every year']];
+const REPEAT_VALUES = REPEAT_OPTIONS.map((o) => o[0]);
 // Synced data: lists merge item by item; these single objects merge as a whole.
 const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources'];
 const SINGLETONS = ['top3', 'focus', 'settings'];
@@ -148,6 +150,9 @@ function normalize(raw) {
     remind: REMIND_VALUES.includes(x.remind) ? x.remind : (isDate(x.due) ? 0 : -1),
     snooze: num(x.snooze, 0), reminded: str(x.reminded, 40), alert: !!x.alert,
     legacy: !('remind' in x), updatedAt: num(x.updatedAt, 0),
+    repeat: isDate(x.due) && REPEAT_VALUES.includes(x.repeat) ? x.repeat : '',
+    repeatDay: Number.isInteger(x.repeatDay) && x.repeatDay >= 1 && x.repeatDay <= 31 ? x.repeatDay : (isDate(x.due) ? Number(x.due.slice(8)) : 0),
+    seriesId: str(x.seriesId, 64), spawnedFrom: str(x.spawnedFrom, 64),
   });
   d.schedule = arr(raw.schedule, (x) => isDate(x.date) && /^\d{2}:\d{2}$/.test(x.time) && {
     id: id(x), date: x.date, time: x.time, label: str(x.label, 120), updatedAt: num(x.updatedAt, 0),
@@ -394,11 +399,12 @@ function renderTasks() {
     return h('li', { class: t.done ? 'done' : '' },
       h('input', {
         type: 'checkbox', checked: t.done, 'aria-label': 'Mark done',
-        onchange: () => { t.done = !t.done; t.doneAt = t.done ? Date.now() : 0; commit(); if (t.done) toast('Nice! Task done ✓'); },
+        onchange: () => completeTask(t, !t.done),
       }),
       h('span', { class: 'prio ' + t.priority, title: cap(t.priority) + ' priority' }),
       taskTitle(t),
       due && h('span', { class: 'meta ' + due.cls }, due.text),
+      repeatBadge(t),
       bell(t),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete task', onclick: () => { state.tasks = state.tasks.filter((x) => x !== t); commit(); } }, '✕'),
     );
@@ -419,16 +425,125 @@ function renderTasks() {
 
 
 /* ---------------- Tasks: create / edit ---------------- */
-function newTask({ text, due = '', time = '', priority = 'normal', remind }, settings = state.settings) {
-  if (time && !due) due = dateKey(); // a time with no date means today
+function newTask({ text, due = '', time = '', priority = 'normal', remind, repeat = '' }, settings = state.settings) {
+  if ((time || repeat) && !due) due = dateKey(); // a time or a repeat with no date means today
   const t = {
     id: uid(), text: String(text).trim().slice(0, 200), due, time: due && TIME_RE.test(time) ? time : '',
     priority: PRIORITIES.includes(priority) ? priority : 'normal',
     remind: REMIND_VALUES.includes(remind) ? remind : (due ? 0 : -1),
     done: false, doneAt: 0, createdAt: Date.now(), snooze: 0, reminded: '', alert: false,
+    repeat: due && REPEAT_VALUES.includes(repeat) ? repeat : '', repeatDay: due ? Number(due.slice(8)) : 0, seriesId: '', spawnedFrom: '',
   };
   armReminder(t, settings);
   return t;
+}
+
+/* ---------------- Recurring tasks ---------------- */
+function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+/* Same day-of-month `months` later; the 31st becomes the 30th/28th in shorter months, then goes back. */
+function addMonthsAnchored(d, months, anchorDay) {
+  const y = d.getFullYear();
+  const m = d.getMonth() + months;
+  const ty = y + Math.floor(m / 12);
+  const tm = ((m % 12) + 12) % 12;
+  return new Date(ty, tm, Math.min(anchorDay || d.getDate(), daysInMonth(ty, tm)));
+}
+function stepDate(dueKey, repeat, anchorDay) {
+  const d = parseDateKey(dueKey);
+  switch (repeat) {
+    case 'daily': return dateKey(addDays(d, 1));
+    case 'weekdays': {
+      let x = addDays(d, 1);
+      while (x.getDay() === 0 || x.getDay() === 6) x = addDays(x, 1);
+      return dateKey(x);
+    }
+    case 'weekly': return dateKey(addDays(d, 7));
+    case 'biweekly': return dateKey(addDays(d, 14));
+    case 'monthly': return dateKey(addMonthsAnchored(d, 1, anchorDay));
+    case 'yearly': return dateKey(addMonthsAnchored(d, 12, anchorDay));
+    default: return null;
+  }
+}
+/* The next date after this occurrence that is still ahead of today, so finishing late
+   doesn't create a pile of missed copies. */
+function nextOccurrence(t) {
+  const today = dateKey();
+  let next = stepDate(t.due, t.repeat, t.repeatDay);
+  for (let i = 0; next && next <= today && i < 2000; i++) next = stepDate(next, t.repeat, t.repeatDay);
+  return next;
+}
+function repeatLabel(t) {
+  if (!t.repeat) return '';
+  const d = t.due ? parseDateKey(t.due) : new Date();
+  const ord = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+  switch (t.repeat) {
+    case 'daily': return 'Every day';
+    case 'weekdays': return 'Every weekday';
+    case 'weekly': return 'Every ' + d.toLocaleDateString(undefined, { weekday: 'long' });
+    case 'biweekly': return 'Every other ' + d.toLocaleDateString(undefined, { weekday: 'long' });
+    case 'monthly': return `Monthly on the ${ord(t.repeatDay || d.getDate())}`;
+    case 'yearly': return 'Every year on ' + new Date(2000, d.getMonth(), t.repeatDay || d.getDate()).toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
+    default: return '';
+  }
+}
+function repeatBadge(t) {
+  if (!t.repeat) return null;
+  const label = repeatLabel(t);
+  return h('span', { class: 'repeat-badge', title: label, 'aria-label': 'Repeats: ' + label }, '↻');
+}
+
+/* Every "mark done / not done" goes through here. Completing a repeating task creates the
+   next occurrence. Its id is derived from the series and date, so if two synced devices
+   both complete it, they create the same task instead of two copies. */
+function setTaskDone(t, done) {
+  t.done = done;
+  t.doneAt = done ? Date.now() : 0;
+  t.alert = false;
+  if (!t.repeat || !t.due) return null;
+  if (done) {
+    const due = nextOccurrence(t);
+    if (!due) return null;
+    const series = t.seriesId || t.id;
+    const id = (series.slice(0, 50) + '@' + due);
+    if (!state.tasks.some((x) => x.id === id)) {
+      const n = newTask({ text: t.text, due, time: t.time, priority: t.priority, remind: t.remind, repeat: t.repeat });
+      Object.assign(n, { id, repeatDay: t.repeatDay, seriesId: series, spawnedFrom: t.id });
+      state.tasks.push(n);
+    }
+    return due;
+  }
+  // Un-checking: remove the next occurrence it created, if that hasn't been done yet.
+  state.tasks = state.tasks.filter((x) => !(x.spawnedFrom === t.id && !x.done));
+  return null;
+}
+function completeTask(t, done = true) {
+  const next = setTaskDone(t, done);
+  commit();
+  if (done) toast(next ? `Done ✓  Next: ${parseDateKey(next).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}` : 'Nice! Task done ✓');
+}
+/* Move a repeating task to its next date without completing it. */
+function skipOccurrence(t) {
+  const next = nextOccurrence(t);
+  if (!next) return;
+  t.due = next;
+  t.alert = false;
+  armReminder(t);
+  commit();
+  toast('Skipped. Next: ' + parseDateKey(next).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }));
+}
+/* Future dates of open repeating tasks between two days, for the calendar (not real tasks). */
+function projectedOccurrences(fromKey, toKey) {
+  const out = new Map();
+  for (const t of state.tasks) {
+    if (t.done || !t.repeat || !t.due) continue;
+    let d = t.due;
+    for (let i = 0; i < 400; i++) {
+      d = stepDate(d, t.repeat, t.repeatDay);
+      if (!d || d > toKey) break;
+      if (d >= fromKey) { if (!out.has(d)) out.set(d, []); out.get(d).push(t); }
+    }
+  }
+  return out;
 }
 
 function taskTitle(t) {
@@ -451,6 +566,8 @@ function openTask(id) {
   $('#te-time').value = t.time;
   $('#te-priority').value = t.priority;
   $('#te-remind').value = String(t.remind);
+  $('#te-repeat').value = t.repeat || '';
+  $('#te-skip').hidden = !(t.repeat && t.due && !t.done);
   updateTaskHint();
   $('#task-dialog').showModal();
   $('#te-text').focus();
@@ -465,6 +582,11 @@ function updateTaskHint() {
     msg = (at <= Date.now() ? 'This reminder time has already passed: ' : 'You\u2019ll be reminded ') + formatWhen(at) + '.';
     if (!$('#te-time').value) msg += ` (No time set, so it uses your default of ${formatTime(state.settings.remindTime)}.)`;
   }
+  const repeat = $('#te-repeat').value;
+  if (repeat) {
+    const label = repeatLabel({ repeat, due: due || dateKey(), repeatDay: Number((due || dateKey()).slice(8)) });
+    msg = (msg ? msg + ' ' : '') + `Repeats: ${label}.` + (due ? '' : ' Starts today.');
+  }
   $('#te-hint').textContent = msg;
 }
 function saveTaskFromDialog() {
@@ -474,7 +596,11 @@ function saveTaskFromDialog() {
   if (!text) return;
   let due = $('#te-due').value;
   const time = $('#te-time').value;
-  if (time && !due) due = dateKey();
+  const repeat = REPEAT_VALUES.includes($('#te-repeat').value) ? $('#te-repeat').value : '';
+  if ((time || repeat) && !due) due = dateKey();
+  const newRepeat = due ? repeat : '';
+  if (due && (due !== t.due || newRepeat !== t.repeat || !t.repeatDay)) t.repeatDay = Number(due.slice(8));
+  t.repeat = newRepeat;
   t.text = text.slice(0, 200);
   t.due = due;
   t.time = due && TIME_RE.test(time) ? time : '';
@@ -609,7 +735,7 @@ function renderAlerts() {
       h('div', { class: 'alert-title' }, t.text),
       due && h('div', { class: 'meta ' + due.cls }, 'Due ' + due.text.replace(/^Today/, 'today').replace(/^Tomorrow/, 'tomorrow')),
       h('div', { class: 'alert-actions' },
-        h('button', { class: 'primary', type: 'button', onclick: () => { t.done = true; t.doneAt = Date.now(); t.alert = false; commit(); toast('Nice! Task done ✓'); } }, 'Done'),
+        h('button', { class: 'primary', type: 'button', onclick: () => completeTask(t, true) }, 'Done'),
         h('button', { type: 'button', onclick: () => snooze(t, 10) }, '10 min'),
         h('button', { type: 'button', onclick: () => snooze(t, 60) }, '1 hour'),
         h('button', { type: 'button', onclick: () => snooze(t, 'tomorrow') }, 'Tomorrow')),
@@ -780,6 +906,7 @@ function renderCalendar() {
   $('#cal-week').replaceChildren(...[0, 1, 2, 3, 4, 5, 6].map((i) => h('span', {}, addDays(sunday, i).toLocaleDateString(undefined, { weekday: 'short' }))));
 
   const start = addDays(calMonth, -calMonth.getDay());
+  const ghosts = projectedOccurrences(dateKey(start), dateKey(addDays(start, 41)));
   const cells = [];
   for (let i = 0; i < 42; i++) {
     const d = addDays(start, i);
@@ -793,6 +920,10 @@ function renderCalendar() {
         ondragstart: (e) => { e.dataTransfer.setData('text/plain', t.id); e.dataTransfer.effectAllowed = 'move'; },
       }, t.text)),
       ...blocks.map((b) => h('span', { class: 'cal-item block', title: `${formatTime(b.time)} ${b.label}` }, `${formatTime(b.time)} ${b.label}`)),
+      ...(ghosts.get(key) || []).map((t) => h('span', {
+        class: `cal-item ghost ${t.priority}`, title: `${t.text} (${repeatLabel(t).toLowerCase()})`,
+        onclick: (e) => { e.stopPropagation(); openTask(t.id); },
+      }, '↻ ' + t.text)),
     ];
     const total = items.length;
     const cls = ['cal-day'];
@@ -836,10 +967,11 @@ function renderCalendarDay() {
     class: t.done ? 'done' : '', draggable: 'true',
     ondragstart: (e) => { e.dataTransfer.setData('text/plain', t.id); e.dataTransfer.effectAllowed = 'move'; },
   },
-    h('input', { type: 'checkbox', checked: t.done, 'aria-label': 'Mark done', onchange: () => { t.done = !t.done; t.doneAt = t.done ? Date.now() : 0; commit(); } }),
+    h('input', { type: 'checkbox', checked: t.done, 'aria-label': 'Mark done', onchange: () => completeTask(t, !t.done) }),
     h('span', { class: 'prio ' + t.priority, title: cap(t.priority) + ' priority' }),
     taskTitle(t),
     t.time && h('span', { class: 'meta' }, formatTime(t.time)),
+    repeatBadge(t),
     bell(t),
     extra,
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete task', onclick: () => { state.tasks = state.tasks.filter((x) => x !== t); commit(); } }, '✕'),
@@ -1652,10 +1784,11 @@ function init() {
     if (!text) return;
     state.tasks.push(newTask({
       text, due: $('#task-due').value, time: $('#task-time').value,
-      priority: $('#task-priority').value, remind: Number($('#task-remind').value),
+      priority: $('#task-priority').value, remind: Number($('#task-remind').value), repeat: $('#task-repeat').value,
     }));
     e.target.reset();
     $('#task-remind').value = '0';
+    $('#task-repeat').value = '';
     commit();
   });
   $$('#task-filters button').forEach((b) => b.addEventListener('click', () => { taskFilter = b.dataset.filter; renderTasks(); }));
@@ -1761,10 +1894,11 @@ function init() {
     if (!text) return;
     state.tasks.push(newTask({
       text, due: calSelected, time: $('#cal-task-time').value,
-      priority: $('#cal-task-priority').value, remind: Number($('#cal-task-remind').value),
+      priority: $('#cal-task-priority').value, remind: Number($('#cal-task-remind').value), repeat: $('#cal-task-repeat').value,
     }));
     $('#cal-task-text').value = '';
     $('#cal-task-time').value = '';
+    $('#cal-task-repeat').value = '';
     commit();
   });
   $('#cal-block-form').addEventListener('submit', (e) => {
@@ -1778,6 +1912,13 @@ function init() {
   });
 
   // Reminders
+  $$('.repeat-select').forEach((sel) => sel.replaceChildren(...REPEAT_OPTIONS.map(([v, label]) => h('option', { value: v }, label))));
+  $('#te-skip').addEventListener('click', () => {
+    const t = state.tasks.find((x) => x.id === editingTaskId);
+    if (!t) return;
+    $('#task-dialog').close();
+    skipOccurrence(t);
+  });
   $$('.remind-select').forEach((sel) => sel.replaceChildren(...REMIND_OPTIONS.map(([v, label]) => h('option', { value: String(v) }, label))));
   $('#task-remind').value = '0';
   $('#cal-task-remind').value = '0';

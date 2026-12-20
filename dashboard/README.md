@@ -83,6 +83,20 @@ Shortcuts: **Ctrl/Cmd + K** quick capture, **/** search notes. Click any task to
   24 hours show up when you open it again; older ones are skipped.
 - No server is involved, so nothing can ring while the app is fully closed.
 
+## Recurring tasks
+
+- Set **Repeat** on a task (Today form, the calendar's day panel, or by tapping a task): every
+  day, every weekday (Mon–Fri), weekly, every 2 weeks, monthly or yearly. A task with a repeat
+  but no date starts today. Repeating tasks show a **↻** badge; hover or long-press it to see the rule.
+- Ticking it off creates the next one with the same time, priority and reminder. If you finish
+  late, the next date is the first one still ahead (no pile of missed copies). Un-ticking
+  removes the copy it just created.
+- **Skip this one** (in the task's edit dialog) moves it to its next date without completing it.
+- Monthly tasks on the 29th–31st land on the last day of shorter months and go back to the
+  original day afterwards (31 Jan → 28 Feb → 31 Mar). Yearly on 29 Feb works the same way.
+- The calendar shows upcoming repeats as faint dashed **↻** items. Tap one to edit the series.
+- With sync, finishing the same repeating task on both devices still gives one next task.
+
 ## Your data
 
 - Everything is stored in this browser's `localStorage` under `secondbrain.v1`.

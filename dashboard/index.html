@@ -132,6 +132,7 @@
             <input type="date" id="task-due" aria-label="Due date">
             <input type="time" id="task-time" aria-label="Due time">
             <select id="task-remind" class="remind-select" aria-label="Reminder"></select>
+            <select id="task-repeat" class="repeat-select" aria-label="Repeat"></select>
             <select id="task-priority" aria-label="Priority">
               <option value="normal">Normal</option>
               <option value="high">High</option>
@@ -202,6 +203,7 @@
             <input id="cal-task-text" placeholder="Add a task for this day…" required maxlength="200" aria-label="Task">
             <input type="time" id="cal-task-time" aria-label="Due time">
             <select id="cal-task-remind" class="remind-select" aria-label="Reminder"></select>
+            <select id="cal-task-repeat" class="repeat-select" aria-label="Repeat"></select>
             <select id="cal-task-priority" aria-label="Priority">
               <option value="normal">Normal</option>
               <option value="high">High</option>
@@ -385,6 +387,10 @@
         </select>
       </label>
       <label class="grow">Reminder <select id="te-remind" class="remind-select"></select></label>
+    </div>
+    <div class="row">
+      <label class="grow">Repeat <select id="te-repeat" class="repeat-select"></select></label>
+      <button id="te-skip" class="ghost skip-btn" type="button" hidden title="Move this task to its next date without completing it">Skip this one ↷</button>
     </div>
     <p id="te-hint" class="muted small te-hint"></p>
     <div class="dialog-actions">
