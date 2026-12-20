@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://upload.wikimedia.org; frame-src https://www.youtube-nocookie.com https://open.spotify.com; connect-src https://en.wikipedia.org; object-src 'none'; base-uri 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Second Brain</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">◎</span><span>Second Brain</span></div>
+    <nav class="nav" aria-label="Sections">
+      <a href="#today" data-view="today"><span class="ico" aria-hidden="true">☀️</span><span class="lbl">Today</span><span class="badge" id="badge-today"></span></a>
+      <a href="#calendar" data-view="calendar"><span class="ico" aria-hidden="true">📅</span><span class="lbl">Calendar</span></a>
+      <a href="#brain" data-view="brain"><span class="ico" aria-hidden="true">🧠</span><span class="lbl">Brain</span><span class="badge" id="badge-brain"></span></a>
+      <a href="#entertainment" data-view="entertainment"><span class="ico" aria-hidden="true">🎬</span><span class="lbl">Watch &amp; Play</span></a>
+      <a href="#music" data-view="music"><span class="ico" aria-hidden="true">🎵</span><span class="lbl">Music</span></a>
+      <a href="#youtube" data-view="youtube"><span class="ico" aria-hidden="true">▶️</span><span class="lbl">YouTube</span></a>
+      <a href="#research" data-view="research"><span class="ico" aria-hidden="true">🔎</span><span class="lbl">Research</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <span id="clock" class="clock" aria-label="Current time"></span>
+      <button id="theme-toggle" class="tool" type="button" title="Switch theme" aria-label="Switch theme">☀</button>
+      <button id="export-btn" class="tool" type="button" title="Export backup" aria-label="Export backup">⤓</button>
+      <button id="import-btn" class="tool" type="button" title="Import backup" aria-label="Import backup">⤒</button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header class="topbar">
+      <div>
+        <h1 id="greeting">Hello</h1>
+        <p id="today-date" class="muted"></p>
+      </div>
+      <form id="capture-form" class="capture" autocomplete="off">
+        <select id="capture-kind" aria-label="Capture as">
+          <option value="note">Note</option>
+          <option value="task">Task</option>
+        </select>
+        <input id="capture-input" placeholder="Capture anything…  (Ctrl+K)" aria-label="Quick capture" maxlength="500" required>
+        <button class="primary" type="submit">Add</button>
+      </form>
+    </header>
+
+    <div class="mobile-tools">
+      <button class="ghost" type="button" data-proxy="theme-toggle">Theme</button>
+      <button class="ghost" type="button" data-proxy="export-btn">Export</button>
+      <button class="ghost" type="button" data-proxy="import-btn">Import</button>
+    </div>
+
+    <div id="storage-warning" class="banner" hidden>
+      Your browser is blocking local storage, so changes won't be kept after you close this tab. Use <strong>Export backup</strong> to save your work.
+    </div>
+
+    <!-- TODAY -->
+    <section class="view" id="view-today" data-view="today" aria-labelledby="h-today">
+      <h2 id="h-today" class="sr-only">Today</h2>
+      <nav class="hub" aria-label="Shortcuts">
+        <a class="tile t-cal" href="#calendar"><span class="tile-ico" aria-hidden="true">📅</span><span class="tile-name">Calendar</span><span class="tile-sub" id="tile-cal"></span></a>
+        <a class="tile t-brain" href="#brain"><span class="tile-ico" aria-hidden="true">🧠</span><span class="tile-name">Second Brain</span><span class="tile-sub" id="tile-brain"></span></a>
+        <a class="tile t-ent" href="#entertainment"><span class="tile-ico" aria-hidden="true">🎮</span><span class="tile-name">Watch &amp; Play</span><span class="tile-sub" id="tile-ent"></span></a>
+        <a class="tile t-music" href="#music"><span class="tile-ico" aria-hidden="true">🎧</span><span class="tile-name">Music</span><span class="tile-sub" id="tile-music"></span></a>
+        <a class="tile t-yt" href="#youtube"><span class="tile-ico" aria-hidden="true">▶️</span><span class="tile-name">YouTube</span><span class="tile-sub" id="tile-yt"></span></a>
+        <a class="tile t-research" href="#research"><span class="tile-ico" aria-hidden="true">🔎</span><span class="tile-name">Research</span><span class="tile-sub" id="tile-research"></span></a>
+      </nav>
+      <div class="grid">
+        <article class="card span-5">
+          <h3>Top 3 for today</h3>
+          <p class="muted small">If you only finish these, today is a win.</p>
+          <ol class="top3">
+            <li><input type="checkbox" class="top3-check" data-i="0" aria-label="Priority 1 done"><input class="top3-text" data-i="0" placeholder="Most important thing" maxlength="140" aria-label="Priority 1"></li>
+            <li><input type="checkbox" class="top3-check" data-i="1" aria-label="Priority 2 done"><input class="top3-text" data-i="1" placeholder="Second priority" maxlength="140" aria-label="Priority 2"></li>
+            <li><input type="checkbox" class="top3-check" data-i="2" aria-label="Priority 3 done"><input class="top3-text" data-i="2" placeholder="Third priority" maxlength="140" aria-label="Priority 3"></li>
+          </ol>
+        </article>
+
+        <article class="card span-7">
+          <div class="card-head">
+            <h3>Focus timer</h3>
+            <div class="seg" role="group" aria-label="Timer mode">
+              <button type="button" data-mode="work">Focus</button>
+              <button type="button" data-mode="break">Break</button>
+            </div>
+          </div>
+          <div class="timer-body">
+            <div class="ring" id="timer-ring">
+              <span id="timer-display" class="timer-display">25:00</span>
+              <span id="timer-mode-label" class="small muted">Focus</span>
+            </div>
+            <div class="timer-side">
+              <div class="row">
+                <button id="timer-start" class="primary" type="button">Start</button>
+                <button id="timer-reset" class="ghost" type="button">Reset</button>
+              </div>
+              <p class="stat"><strong id="focus-sessions">0</strong> sessions · <strong id="focus-minutes">0</strong> min focused today</p>
+              <div class="row small">
+                <label>Focus <input type="number" id="set-work" min="1" max="180" inputmode="numeric"> min</label>
+                <label>Break <input type="number" id="set-break" min="1" max="60" inputmode="numeric"> min</label>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card span-7">
+          <div class="card-head">
+            <h3>Tasks</h3>
+            <div class="chips" id="task-filters" role="group" aria-label="Task filter">
+              <button type="button" data-filter="today">Today</button>
+              <button type="button" data-filter="upcoming">Upcoming</button>
+              <button type="button" data-filter="all">All open</button>
+              <button type="button" data-filter="done">Done</button>
+            </div>
+          </div>
+          <form id="task-form" class="inline-form" autocomplete="off">
+            <input id="task-text" placeholder="Add a task…" required maxlength="200" aria-label="Task">
+            <input type="date" id="task-due" aria-label="Due date">
+            <select id="task-priority" aria-label="Priority">
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+              <option value="low">Low</option>
+            </select>
+            <button class="primary" type="submit">Add</button>
+          </form>
+          <ul id="task-list" class="list"></ul>
+          <button id="clear-done" class="link" type="button" hidden>Clear completed</button>
+        </article>
+
+        <article class="card span-5">
+          <h3>Today's schedule</h3>
+          <form id="block-form" class="inline-form" autocomplete="off">
+            <input type="time" id="block-time" required aria-label="Time">
+            <input id="block-label" placeholder="What's happening?" required maxlength="120" aria-label="Activity">
+            <button class="primary" type="submit">Add</button>
+          </form>
+          <ul id="block-list" class="timeline"></ul>
+        </article>
+
+        <article class="card span-12">
+          <div class="card-head">
+            <h3>Inbox</h3>
+            <a href="#brain" class="link">Open Brain →</a>
+          </div>
+          <p class="muted small">Things you captured. Open one to sort it into a Project, Area or Resource.</p>
+          <ul id="inbox-list" class="inbox"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="view" id="view-calendar" data-view="calendar" aria-labelledby="h-cal" hidden>
+      <div class="view-head">
+        <h2 id="h-cal">Calendar</h2>
+        <div class="row cal-nav">
+          <button id="cal-prev" class="tool" type="button" aria-label="Previous month">‹</button>
+          <span id="cal-month" class="cal-month" aria-live="polite"></span>
+          <button id="cal-next" class="tool" type="button" aria-label="Next month">›</button>
+          <button id="cal-today" type="button">Today</button>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card span-8">
+          <div class="cal-week" id="cal-week" aria-hidden="true"></div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <p class="muted small cal-hint">Click a day to plan it. Drag a task onto another day to reschedule it.</p>
+        </article>
+        <article class="card span-4 cal-side">
+          <h3 id="cal-day-title"></h3>
+          <form id="cal-task-form" class="inline-form" autocomplete="off">
+            <input id="cal-task-text" placeholder="Add a task for this day…" required maxlength="200" aria-label="Task">
+            <select id="cal-task-priority" aria-label="Priority">
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+              <option value="low">Low</option>
+            </select>
+            <button class="primary" type="submit">Add</button>
+          </form>
+          <h4 class="sub">Tasks</h4>
+          <ul id="cal-task-list" class="list"></ul>
+          <h4 class="sub">Time blocks &amp; events</h4>
+          <form id="cal-block-form" class="inline-form" autocomplete="off">
+            <input type="time" id="cal-block-time" required aria-label="Time">
+            <input id="cal-block-label" placeholder="Event or time block" required maxlength="120" aria-label="Event">
+            <button class="primary" type="submit">Add</button>
+          </form>
+          <ul id="cal-block-list" class="timeline"></ul>
+          <h4 class="sub">Unscheduled tasks</h4>
+          <ul id="cal-unscheduled" class="list"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- BRAIN -->
+    <section class="view" id="view-brain" data-view="brain" aria-labelledby="h-brain" hidden>
+      <div class="view-head">
+        <h2 id="h-brain">Second Brain</h2>
+        <div class="row">
+          <input type="search" id="note-search" placeholder="Search notes…  ( / )" aria-label="Search notes">
+          <button id="new-note" class="primary" type="button">New note</button>
+        </div>
+      </div>
+      <div class="chips" id="note-filters" role="group" aria-label="Note type"></div>
+      <div id="note-grid" class="note-grid"></div>
+    </section>
+
+    <!-- ENTERTAINMENT -->
+    <section class="view" id="view-entertainment" data-view="entertainment" aria-labelledby="h-ent" hidden>
+      <div class="view-head"><h2 id="h-ent">Watch &amp; Play</h2></div>
+      <article class="card">
+        <form id="watch-form" class="inline-form" autocomplete="off">
+          <input id="watch-title" placeholder="Movie, show, game, book…" required maxlength="140" aria-label="Title">
+          <select id="watch-kind" aria-label="Kind"></select>
+          <select id="watch-status" aria-label="Status"></select>
+          <button class="primary" type="submit">Add</button>
+        </form>
+        <div class="chips" id="watch-filters" role="group" aria-label="Status filter"></div>
+        <ul id="watch-list" class="list"></ul>
+      </article>
+    </section>
+
+    <!-- MUSIC -->
+    <section class="view" id="view-music" data-view="music" aria-labelledby="h-music" hidden>
+      <div class="view-head"><h2 id="h-music">Music</h2></div>
+      <article class="card">
+        <p class="muted small">Paste a YouTube, YouTube Music or Spotify link and it plays right here while you work. Other links open in a new tab.</p>
+        <form id="music-form" class="inline-form" autocomplete="off">
+          <input id="music-title" placeholder="Song, album, playlist…" required maxlength="140" aria-label="Title">
+          <input id="music-url" type="text" inputmode="url" placeholder="https://… (optional)" aria-label="Link">
+          <input id="music-mood" list="mood-options" placeholder="Mood (focus, chill…)" maxlength="30" aria-label="Mood">
+          <datalist id="mood-options"></datalist>
+          <button class="primary" type="submit">Add</button>
+        </form>
+        <div class="chips" id="music-filters" role="group" aria-label="Mood filter"></div>
+        <ul id="music-list" class="list"></ul>
+      </article>
+    </section>
+
+    <!-- YOUTUBE -->
+    <section class="view" id="view-youtube" data-view="youtube" aria-labelledby="h-yt" hidden>
+      <div class="view-head"><h2 id="h-yt">YouTube</h2></div>
+      <div class="grid">
+        <article class="card span-7">
+          <h3>Favorite channels</h3>
+          <form id="channel-form" class="inline-form" autocomplete="off">
+            <input id="channel-name" placeholder="Channel name" required maxlength="80" aria-label="Channel name">
+            <input id="channel-url" placeholder="@handle or channel link" required aria-label="Channel handle or link">
+            <input id="channel-cat" list="cat-options" placeholder="Category" maxlength="30" aria-label="Category">
+            <datalist id="cat-options"></datalist>
+            <button class="primary" type="submit">Add</button>
+          </form>
+          <div class="chips" id="channel-filters" role="group" aria-label="Category filter"></div>
+          <div id="channel-grid" class="channel-grid"></div>
+        </article>
+        <article class="card span-5">
+          <h3>Watch later</h3>
+          <form id="video-form" class="inline-form" autocomplete="off">
+            <input id="video-url" type="text" inputmode="url" placeholder="YouTube video link" required aria-label="Video link">
+            <input id="video-title" placeholder="Title (optional)" maxlength="140" aria-label="Video title">
+            <button class="primary" type="submit">Add</button>
+          </form>
+          <ul id="video-list" class="list"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- RESEARCH -->
+    <section class="view" id="view-research" data-view="research" aria-labelledby="h-research" hidden>
+      <div class="view-head"><h2 id="h-research">Research</h2></div>
+      <div class="grid">
+        <article class="card span-12">
+          <form id="research-form" class="research-form" autocomplete="off">
+            <input type="search" id="research-q" placeholder="Search a topic, game, error message, CVE…" required maxlength="200" aria-label="Research query">
+            <button class="primary" type="submit">Wikipedia</button>
+          </form>
+          <p class="muted small">Press Enter for a Wikipedia preview below, or send the same search to another source. Sources open in a new tab.</p>
+          <div id="source-groups" class="source-groups"></div>
+        </article>
+        <article class="card span-7">
+          <div class="card-head">
+            <h3>Wikipedia preview</h3>
+            <a id="wiki-open" class="link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open article ↗</a>
+          </div>
+          <div id="wiki-result" class="wiki-result"><p class="empty">Search above to see a summary here.</p></div>
+        </article>
+        <article class="card span-5">
+          <h3>Handy references</h3>
+          <div id="ref-links" class="ref-links"></div>
+        </article>
+        <article class="card span-12">
+          <h3>Saved resources</h3>
+          <form id="resource-form" class="inline-form" autocomplete="off">
+            <input id="resource-title" placeholder="Name (e.g. Kubernetes cheat sheet)" required maxlength="140" aria-label="Resource name">
+            <input id="resource-url" type="text" inputmode="url" placeholder="https://…" required aria-label="Resource link">
+            <select id="resource-cat" aria-label="Category"></select>
+            <button class="primary" type="submit">Save</button>
+          </form>
+          <div class="chips" id="resource-filters" role="group" aria-label="Category filter"></div>
+          <ul id="resource-list" class="list"></ul>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Mini player: keeps playing while you switch sections -->
+<div id="player" class="player" hidden>
+  <div class="player-head">
+    <span id="player-title" class="player-title"></span>
+    <button id="player-close" class="icon-btn" type="button" aria-label="Close player">✕</button>
+  </div>
+  <div id="player-frame"></div>
+</div>
+
+<dialog id="note-dialog" aria-labelledby="note-dialog-title">
+  <form id="note-form" autocomplete="off">
+    <h3 id="note-dialog-title">Note</h3>
+    <input id="note-title" placeholder="Title" required maxlength="140" aria-label="Title">
+    <div class="row">
+      <label class="grow">Type
+        <select id="note-type"></select>
+      </label>
+      <label class="grow">Tags
+        <input id="note-tags" placeholder="ideas, health" aria-label="Tags, comma separated">
+      </label>
+    </div>
+    <textarea id="note-body" rows="10" placeholder="Write anything…" aria-label="Note body"></textarea>
+    <label class="check"><input type="checkbox" id="note-pinned"> Pin to top</label>
+    <div class="dialog-actions">
+      <button id="note-delete" class="danger ghost" type="button">Delete</button>
+      <span class="grow"></span>
+      <button id="note-cancel" class="ghost" type="button">Cancel</button>
+      <button class="primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
