@@ -588,3 +588,100 @@ dialog::backdrop { background: rgba(2, 5, 14, .6); backdrop-filter: blur(6px); }
 }
 .toast { opacity: 0; transition: transform .35s var(--ease), opacity .25s; }
 .toast.show { opacity: 1; }
+
+/* Reminders */
+.task-open {
+  background: none; border: 0; padding: 0; border-radius: 6px; font-weight: inherit;
+  justify-content: flex-start; text-align: left; cursor: pointer;
+}
+.task-open:hover { background: none; border: 0; color: var(--accent-2); }
+.list li.done .task-open { text-decoration: line-through; color: var(--muted); }
+.bell { font-size: .8rem; flex: none; filter: drop-shadow(0 0 6px rgba(255, 201, 61, .5)); }
+.bell.snoozed { filter: none; opacity: .8; }
+.remind-select { max-width: 11rem; }
+#task-time, #cal-task-time { flex: 0 0 8.2rem; }
+.reminder-settings { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin-bottom: .4rem; }
+.reminder-settings label { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); }
+.reminder-settings input[type="time"] { padding: .3rem .55rem; }
+#reminders-card .sub { margin: 1rem 0 .35rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.tag.on { background: rgba(47, 208, 138, .16); color: var(--ok); border-color: transparent; }
+
+.alerts {
+  position: fixed; top: 80px; right: 1.2rem; z-index: 55;
+  display: flex; flex-direction: column; gap: .7rem; width: min(360px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+.alert-card, .alert-more { pointer-events: auto; }
+.alert-card {
+  position: relative; overflow: hidden;
+  background: var(--glass-strong); border: 1px solid var(--border-strong); border-radius: var(--radius);
+  padding: .85rem 1rem 1rem 1.15rem;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, .5), 0 0 34px rgba(61, 123, 255, .3);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  animation: alertIn .45s var(--ease);
+}
+.alert-card::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: linear-gradient(180deg, #ffd36b, #ff8a2b); box-shadow: 0 0 16px #ffb13d;
+}
+@keyframes alertIn { from { opacity: 0; transform: translateX(30px) scale(.97); } to { opacity: 1; transform: none; } }
+.alert-head { display: flex; align-items: center; justify-content: space-between; margin: -.2rem -.4rem .2rem 0; }
+.alert-kicker { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #ffcf6b; }
+.alert-title { font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; margin-bottom: .15rem; }
+.alert-actions { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .75rem; }
+.alert-actions button { padding: .35rem .8rem; font-size: .85rem; }
+.alert-more {
+  display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+  padding: .55rem 1rem; border-radius: 999px; font-size: .85rem;
+  background: var(--glass-strong); border: 1px solid var(--border);
+}
+
+.dialog-form { display: flex; flex-direction: column; gap: .8rem; padding: 1.4rem; }
+.dialog-form h3 { font-size: 1.3rem; font-weight: 300; }
+.dialog-form label { display: flex; flex-direction: column; gap: .3rem; font-size: .8rem; color: var(--muted); }
+#te-text { font-size: 1.1rem; }
+.te-hint { margin: 0; min-height: 1.2em; }
+
+@media (max-width: 760px) {
+  .alerts { top: .8rem; right: .6rem; }
+  #task-time, #cal-task-time { flex: 1 1 7rem; }
+}
+
+/* ---------------- Tablet & touch ---------------- */
+/* Tablet widths: keep the top menu, show icon + small label stacked */
+@media (max-width: 1320px) and (min-width: 761px) {
+  .nav { gap: 0; }
+  .nav a { flex-direction: column; gap: 0; padding: .3rem .55rem; font-size: .68rem; line-height: 1.2; }
+  .nav .lbl { display: block; }
+  .nav a.active::after { bottom: -6px; }
+  .nav .badge { position: absolute; top: -2px; right: 0; min-width: 1.05rem; height: 1.05rem; font-size: .62rem; }
+}
+@media (max-width: 1000px) and (min-width: 761px) {
+  .brand > span:last-child { display: none; }
+  .clock { margin-right: .2rem; font-size: 1rem; }
+  .sidebar { gap: .8rem; }
+}
+/* Installed app / notched screens */
+.sidebar { padding-top: env(safe-area-inset-top); height: calc(68px + env(safe-area-inset-top)); }
+@media (max-width: 760px) { .sidebar { height: auto; padding-top: .4rem; } main { padding-top: calc(1.2rem + env(safe-area-inset-top)); } }
+
+/* Fingers instead of a mouse: bigger targets, no sticky hover effects, no iOS zoom on inputs */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px; }
+  .icon-btn { min-width: 2.6rem; min-height: 2.6rem; font-size: 1rem; }
+  .list li { padding: .7rem .6rem; }
+  input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
+  .chips button { padding: .45rem 1rem; }
+  .tool { width: 44px; height: 44px; }
+  .cal-item { padding: .25rem .45rem; font-size: .76rem; }
+  .stars button { font-size: 1.35rem; padding: 0 .15rem; }
+  .alert-actions button { padding: .55rem 1rem; }
+}
+@media (hover: none) {
+  .tile:hover, .note:hover, .channel:hover, .cal-day:hover, .inbox button:hover { transform: none; box-shadow: var(--shadow); }
+  .tile:hover { box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+  .tile:active { transform: scale(.97); }
+  .tile:hover .tile-ico { transform: none; }
+}
+.alert-card, .alert-more { background: rgba(9, 16, 38, .96); }
+:root[data-theme="light"] .alert-card, :root[data-theme="light"] .alert-more { background: rgba(255, 255, 255, .97); }

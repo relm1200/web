@@ -110,6 +110,9 @@ const NOTE_TYPE_LABELS = { inbox: 'Inbox', project: 'Projects', area: 'Areas', r
 const WATCH_KINDS = { movie: '🎬 Movie', show: '📺 Show', game: '🎮 Game', book: '📚 Book', podcast: '🎙️ Podcast', other: '✨ Other' };
 const WATCH_STATUS = { want: 'Want to', doing: 'In progress', done: 'Finished' };
 const PRIORITIES = ['high', 'normal', 'low'];
+const REMIND_OPTIONS = [[-1, 'No reminder'], [0, 'At due time'], [5, '5 min before'], [15, '15 min before'], [30, '30 min before'], [60, '1 hour before'], [1440, '1 day before']];
+const REMIND_VALUES = REMIND_OPTIONS.map((o) => o[0]);
+const TIME_RE = /^\d{2}:\d{2}$/;
 const RESOURCE_CATS = { it: '💻 IT & tech', gaming: '🎮 Gaming', learning: '📘 Learning', general: '🌐 General' };
 
 function defaults() {
@@ -119,7 +122,7 @@ function defaults() {
     tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [],
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
-    settings: { theme: 'dark', work: 25, brk: 5 },
+    settings: { theme: 'dark', work: 25, brk: 5, remindTime: '09:00', remindSound: true },
   };
 }
 
@@ -136,6 +139,10 @@ function normalize(raw) {
     id: id(x), text: str(x.text, 200), due: isDate(x.due) ? x.due : '',
     priority: PRIORITIES.includes(x.priority) ? x.priority : 'normal',
     done: !!x.done, doneAt: num(x.doneAt, 0), createdAt: num(x.createdAt, Date.now()),
+    time: isDate(x.due) && TIME_RE.test(x.time) ? x.time : '',
+    remind: REMIND_VALUES.includes(x.remind) ? x.remind : (isDate(x.due) ? 0 : -1),
+    snooze: num(x.snooze, 0), reminded: str(x.reminded, 40), alert: !!x.alert,
+    legacy: !('remind' in x),
   });
   d.schedule = arr(raw.schedule, (x) => isDate(x.date) && /^\d{2}:\d{2}$/.test(x.time) && {
     id: id(x), date: x.date, time: x.time, label: str(x.label, 120),
@@ -179,7 +186,11 @@ function normalize(raw) {
     d.settings.theme = s.theme === 'light' ? 'light' : 'dark';
     d.settings.work = clampInt(s.work, 1, 180, 25);
     d.settings.brk = clampInt(s.brk, 1, 60, 5);
+    d.settings.remindTime = TIME_RE.test(s.remindTime) ? s.remindTime : '09:00';
+    d.settings.remindSound = s.remindSound !== false;
   }
+  // Tasks from before reminders existed: don't fire reminders that were already in the past.
+  d.tasks.forEach((t) => { if (t.legacy) armReminder(t, d.settings); delete t.legacy; });
   return d;
 }
 function clampInt(v, min, max, dflt) { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : dflt; }
@@ -216,8 +227,8 @@ function seed(s) {
       'Your data stays in this browser. Use "Export backup" now and then to keep a copy.',
     ].join('\n'),
   });
-  s.tasks.push({ id: uid(), text: 'Pick my Top 3 for today', due: dateKey(), priority: 'high', done: false, doneAt: 0, createdAt: now });
-  s.tasks.push({ id: uid(), text: 'Add my favorite YouTube channels', due: '', priority: 'normal', done: false, doneAt: 0, createdAt: now + 1 });
+  s.tasks.push(newTask({ text: 'Pick my Top 3 for today', due: dateKey(), priority: 'high' }, s.settings));
+  s.tasks.push(newTask({ text: 'Add my favorite YouTube channels' }, s.settings));
 }
 
 const loaded = storage.load();
@@ -291,7 +302,12 @@ function renderTop3() {
 /* ---------------- Today: Tasks ---------------- */
 let taskFilter = 'today';
 
-function dueInfo(due) {
+function dueInfo(due, time) {
+  const info = dueDay(due);
+  if (info && time) info.text += ' · ' + formatTime(time);
+  return info;
+}
+function dueDay(due) {
   if (!due) return null;
   const today = dateKey();
   const tomorrow = dateKey(addDays(new Date(), 1));
@@ -318,15 +334,16 @@ function renderTasks() {
 
   const list = $('#task-list');
   list.replaceChildren(...items.map((t) => {
-    const due = dueInfo(t.due);
+    const due = dueInfo(t.due, t.time);
     return h('li', { class: t.done ? 'done' : '' },
       h('input', {
         type: 'checkbox', checked: t.done, 'aria-label': 'Mark done',
         onchange: () => { t.done = !t.done; t.doneAt = t.done ? Date.now() : 0; commit(); if (t.done) toast('Nice! Task done ✓'); },
       }),
       h('span', { class: 'prio ' + t.priority, title: cap(t.priority) + ' priority' }),
-      h('span', { class: 'title' }, t.text),
+      taskTitle(t),
       due && h('span', { class: 'meta ' + due.cls }, due.text),
+      bell(t),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete task', onclick: () => { state.tasks = state.tasks.filter((x) => x !== t); commit(); } }, '✕'),
     );
   }));
@@ -342,6 +359,239 @@ function renderTasks() {
     b.replaceChildren(b.dataset.label, ' ', h('span', { class: 'count' }, n));
   });
   $('#clear-done').hidden = !(taskFilter === 'done' && items.length);
+}
+
+
+/* ---------------- Tasks: create / edit ---------------- */
+function newTask({ text, due = '', time = '', priority = 'normal', remind }, settings = state.settings) {
+  if (time && !due) due = dateKey(); // a time with no date means today
+  const t = {
+    id: uid(), text: String(text).trim().slice(0, 200), due, time: due && TIME_RE.test(time) ? time : '',
+    priority: PRIORITIES.includes(priority) ? priority : 'normal',
+    remind: REMIND_VALUES.includes(remind) ? remind : (due ? 0 : -1),
+    done: false, doneAt: 0, createdAt: Date.now(), snooze: 0, reminded: '', alert: false,
+  };
+  armReminder(t, settings);
+  return t;
+}
+
+function taskTitle(t) {
+  return h('button', { type: 'button', class: 'title task-open', title: 'Edit task', onclick: () => openTask(t.id) }, t.text);
+}
+function bell(t) {
+  const at = reminderAt(t);
+  if (at == null) return null;
+  const label = 'Reminder ' + formatWhen(at);
+  return h('span', { class: 'bell' + (t.snooze ? ' snoozed' : ''), title: label, 'aria-label': label }, t.snooze ? '💤' : '🔔');
+}
+
+let editingTaskId = null;
+function openTask(id) {
+  const t = state.tasks.find((x) => x.id === id);
+  if (!t) return;
+  editingTaskId = id;
+  $('#te-text').value = t.text;
+  $('#te-due').value = t.due;
+  $('#te-time').value = t.time;
+  $('#te-priority').value = t.priority;
+  $('#te-remind').value = String(t.remind);
+  updateTaskHint();
+  $('#task-dialog').showModal();
+  $('#te-text').focus();
+}
+function updateTaskHint() {
+  const remind = Number($('#te-remind').value);
+  const due = $('#te-due').value || ($('#te-time').value ? dateKey() : '');
+  let msg = '';
+  if (remind >= 0 && !due) msg = 'Add a due date (or a time) to get this reminder.';
+  else if (remind >= 0) {
+    const at = reminderAt({ due, time: $('#te-time').value, remind, done: false, snooze: 0 });
+    msg = (at <= Date.now() ? 'This reminder time has already passed: ' : 'You\u2019ll be reminded ') + formatWhen(at) + '.';
+    if (!$('#te-time').value) msg += ` (No time set, so it uses your default of ${formatTime(state.settings.remindTime)}.)`;
+  }
+  $('#te-hint').textContent = msg;
+}
+function saveTaskFromDialog() {
+  const t = state.tasks.find((x) => x.id === editingTaskId);
+  if (!t) return;
+  const text = $('#te-text').value.trim();
+  if (!text) return;
+  let due = $('#te-due').value;
+  const time = $('#te-time').value;
+  if (time && !due) due = dateKey();
+  t.text = text.slice(0, 200);
+  t.due = due;
+  t.time = due && TIME_RE.test(time) ? time : '';
+  t.priority = PRIORITIES.includes($('#te-priority').value) ? $('#te-priority').value : 'normal';
+  const remind = Number($('#te-remind').value);
+  t.remind = REMIND_VALUES.includes(remind) ? remind : -1;
+  t.alert = false;
+  armReminder(t);
+  $('#task-dialog').close();
+  commit();
+  toast('Task saved');
+}
+
+/* ---------------- Reminders ---------------- */
+// A task's reminder fires once at reminderAt(). `reminded` records which fire time was handled,
+// so editing the task's date/time/reminder (which changes that time) arms it again.
+const STALE_MS = 24 * 60 * 60 * 1000;
+
+function reminderAt(t, settings = state.settings) {
+  if (t.done || !t.due) return null;
+  if (t.snooze) return t.snooze;
+  if (!(t.remind >= 0)) return null;
+  const [hh, mm] = (t.time || settings.remindTime || '09:00').split(':').map(Number);
+  const d = parseDateKey(t.due);
+  d.setHours(hh, mm, 0, 0);
+  return d.getTime() - t.remind * 60000;
+}
+
+/* Called whenever a task's timing changes. A reminder time that is already in the past is
+   marked as handled, so you aren't alerted about something you just set up. */
+function armReminder(t, settings = state.settings) {
+  t.snooze = 0;
+  const at = reminderAt(t, settings);
+  t.reminded = at != null && at <= Date.now() ? String(at) : '';
+}
+
+function formatWhen(ts) {
+  const d = new Date(ts);
+  const day = dateKey(d);
+  const time = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  if (day === dateKey()) return 'today at ' + time;
+  if (day === dateKey(addDays(new Date(), 1))) return 'tomorrow at ' + time;
+  return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ' at ' + time;
+}
+
+function checkReminders() {
+  const now = Date.now();
+  const fired = [];
+  let changed = false;
+  for (const t of state.tasks) {
+    const at = reminderAt(t);
+    if (at == null || at > now) continue;
+    const key = String(at);
+    if (t.reminded === key) continue;
+    t.reminded = key;
+    changed = true;
+    if (now - at > STALE_MS) continue; // missed long ago (dashboard was closed): skip quietly
+    t.alert = true;
+    fired.push(t);
+  }
+  if (!changed) return;
+  save();
+  if (fired.length) {
+    if (state.settings.remindSound) chime();
+    notifyDesktop(fired);
+    renderAll();
+  }
+}
+
+function reminderBody(t) {
+  const due = dueInfo(t.due, t.time);
+  return due ? 'Due ' + due.text.replace(/^Today/, 'today').replace(/^Tomorrow/, 'tomorrow') : 'Task reminder';
+}
+
+function notifyDesktop(tasks) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const items = tasks.length > 3
+    ? [{ title: `⏰ ${tasks.length} task reminders`, body: tasks.slice(0, 5).map((t) => '• ' + t.text).join('\n'), tag: 'secondbrain-many' }]
+    : tasks.map((t) => ({ title: '⏰ ' + t.text, body: reminderBody(t), tag: 'secondbrain-' + t.id }));
+  for (const it of items) showNotification(it.title, { body: it.body, tag: it.tag });
+}
+
+/* Tablets and phones only allow notifications from a service worker; desktops also allow the
+   simple constructor. Try the service worker first, then fall back. */
+async function showNotification(title, opts) {
+  const options = { icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', ...opts };
+  try {
+    const reg = swRegistration;
+    if (reg && reg.showNotification) { await reg.showNotification(title, options); return; }
+  } catch { /* fall through */ }
+  try {
+    const n = new Notification(title, options);
+    n.onclick = () => { window.focus(); location.hash = 'today'; n.close(); };
+  } catch { /* not allowed here: the in-page reminder card still shows */ }
+}
+
+/* ---------------- Install / offline (service worker) ---------------- */
+let swRegistration = null;
+function registerServiceWorker() {
+  // Service workers need http(s); opening index.html straight from disk still works, just without offline/install.
+  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+  navigator.serviceWorker.register('sw.js').then((reg) => { swRegistration = reg; }).catch(() => { /* optional */ });
+}
+
+function snooze(t, minutes) {
+  const until = minutes === 'tomorrow'
+    ? (() => { const [hh, mm] = state.settings.remindTime.split(':').map(Number); const d = addDays(new Date(), 1); d.setHours(hh, mm, 0, 0); return d.getTime(); })()
+    : Date.now() + minutes * 60000;
+  t.snooze = until;
+  t.reminded = '';
+  t.alert = false;
+  commit();
+  toast('Snoozed until ' + formatWhen(until));
+}
+
+function pendingAlerts() { return state.tasks.filter((t) => t.alert && !t.done); }
+function idleTitle() {
+  const n = pendingAlerts().length;
+  return n ? `(${n}) Reminder · Second Brain` : 'Second Brain';
+}
+
+function renderAlerts() {
+  const pending = pendingAlerts().sort((a, b) => (reminderAt(a) || 0) - (reminderAt(b) || 0));
+  const box = $('#alerts');
+  const shown = pending.slice(0, 3);
+  box.replaceChildren(...shown.map((t) => {
+    const due = dueInfo(t.due, t.time);
+    return h('div', { class: 'alert-card', role: 'alert', dataset: { task: t.id } },
+      h('div', { class: 'alert-head' },
+        h('span', { class: 'alert-kicker' }, '⏰ Reminder'),
+        h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Dismiss reminder', onclick: () => { t.alert = false; commit(); } }, '✕')),
+      h('div', { class: 'alert-title' }, t.text),
+      due && h('div', { class: 'meta ' + due.cls }, 'Due ' + due.text.replace(/^Today/, 'today').replace(/^Tomorrow/, 'tomorrow')),
+      h('div', { class: 'alert-actions' },
+        h('button', { class: 'primary', type: 'button', onclick: () => { t.done = true; t.doneAt = Date.now(); t.alert = false; commit(); toast('Nice! Task done ✓'); } }, 'Done'),
+        h('button', { type: 'button', onclick: () => snooze(t, 10) }, '10 min'),
+        h('button', { type: 'button', onclick: () => snooze(t, 60) }, '1 hour'),
+        h('button', { type: 'button', onclick: () => snooze(t, 'tomorrow') }, 'Tomorrow')),
+    );
+  }));
+  if (pending.length > shown.length) {
+    box.append(h('div', { class: 'alert-more' },
+      `+${pending.length - shown.length} more reminder${pending.length - shown.length > 1 ? 's' : ''}`,
+      h('button', { class: 'link', type: 'button', onclick: () => { pending.forEach((t) => { t.alert = false; }); commit(); } }, 'Dismiss all')));
+  }
+  if (!timer.running) document.title = idleTitle();
+}
+
+function renderReminders() {
+  const now = Date.now();
+  const horizon = now + 7 * STALE_MS;
+  const upcoming = state.tasks
+    .map((t) => ({ t, at: reminderAt(t) }))
+    .filter(({ t, at }) => at != null && at > now && at <= horizon && t.reminded !== String(at))
+    .sort((a, b) => a.at - b.at)
+    .slice(0, 6);
+  const list = $('#reminder-list');
+  list.replaceChildren(...upcoming.map(({ t, at }) => h('li', {},
+    h('span', { 'aria-hidden': 'true' }, t.snooze ? '💤' : '🔔'),
+    taskTitle(t),
+    h('span', { class: 'meta' }, formatWhen(at)),
+  )));
+  if (!upcoming.length) list.append(h('li', { class: 'empty' }, 'No reminders in the next 7 days. Give a task a due date and time to get one.'));
+
+  const status = $('#notif-status');
+  const btn = $('#notif-enable');
+  const supported = 'Notification' in window;
+  const perm = supported ? Notification.permission : 'unsupported';
+  status.textContent = { granted: 'Desktop alerts on', denied: 'Desktop alerts blocked', default: 'In-page alerts', unsupported: 'In-page alerts' }[perm];
+  status.className = 'tag' + (perm === 'granted' ? ' on' : '');
+  btn.hidden = perm !== 'default';
+  $('#remind-sound').checked = state.settings.remindSound;
+  if (document.activeElement !== $('#remind-default')) $('#remind-default').value = state.settings.remindTime;
 }
 
 /* ---------------- Today: Schedule ---------------- */
@@ -419,7 +669,7 @@ function renderTimer() {
   ring.style.setProperty('--p', timer.total ? (1 - timer.remaining / timer.total).toFixed(4) : 0);
   $('#timer-start').textContent = timer.running ? 'Pause' : timer.remaining < timer.total ? 'Resume' : 'Start';
   $$('.seg [data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === timer.mode));
-  document.title = timer.running ? `${text} · ${timer.mode === 'work' ? 'Focus' : 'Break'}` : 'Second Brain';
+  document.title = timer.running ? `${text} · ${timer.mode === 'work' ? 'Focus' : 'Break'}` : idleTitle();
 }
 function renderFocusStats() {
   $('#focus-sessions').textContent = state.focus.sessions;
@@ -462,6 +712,7 @@ function rescheduleTask(id, day) {
   const t = state.tasks.find((x) => x.id === id);
   if (!t || t.due === day) return;
   t.due = day;
+  armReminder(t);
   commit();
   toast('Moved to ' + parseDateKey(day).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }));
 }
@@ -482,6 +733,7 @@ function renderCalendar() {
     const items = [
       ...tasks.map((t) => h('span', {
         class: `cal-item ${t.priority}${t.done ? ' done' : ''}`, draggable: 'true', title: t.text,
+        onclick: (e) => { e.stopPropagation(); calSelected = key; renderCalendar(); openTask(t.id); },
         ondragstart: (e) => { e.dataTransfer.setData('text/plain', t.id); e.dataTransfer.effectAllowed = 'move'; },
       }, t.text)),
       ...blocks.map((b) => h('span', { class: 'cal-item block', title: `${formatTime(b.time)} ${b.label}` }, `${formatTime(b.time)} ${b.label}`)),
@@ -530,14 +782,16 @@ function renderCalendarDay() {
   },
     h('input', { type: 'checkbox', checked: t.done, 'aria-label': 'Mark done', onchange: () => { t.done = !t.done; t.doneAt = t.done ? Date.now() : 0; commit(); } }),
     h('span', { class: 'prio ' + t.priority, title: cap(t.priority) + ' priority' }),
-    h('span', { class: 'title' }, t.text),
+    taskTitle(t),
+    t.time && h('span', { class: 'meta' }, formatTime(t.time)),
+    bell(t),
     extra,
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete task', onclick: () => { state.tasks = state.tasks.filter((x) => x !== t); commit(); } }, '✕'),
   );
 
   const tasks = tasksOn(day);
   const tl = $('#cal-task-list');
-  tl.replaceChildren(...tasks.map((t) => taskRow(t, h('button', { class: 'icon-btn', type: 'button', title: 'Unschedule', 'aria-label': 'Remove due date', onclick: () => { t.due = ''; commit(); } }, '⤺'))));
+  tl.replaceChildren(...tasks.map((t) => taskRow(t, h('button', { class: 'icon-btn', type: 'button', title: 'Unschedule', 'aria-label': 'Remove due date', onclick: () => { t.due = ''; t.time = ''; t.alert = false; armReminder(t); commit(); } }, '⤺'))));
   if (!tasks.length) tl.append(h('li', { class: 'empty' }, 'No tasks on this day.'));
 
   const blocks = blocksOn(day);
@@ -942,6 +1196,8 @@ function renderAll() {
   renderChannels();
   renderVideos();
   renderResources();
+  renderReminders();
+  renderAlerts();
   renderBadges();
 }
 
@@ -989,7 +1245,7 @@ function init() {
     const text = input.value.trim();
     if (!text) return;
     if ($('#capture-kind').value === 'task') {
-      state.tasks.push({ id: uid(), text: text.slice(0, 200), due: '', priority: 'normal', done: false, doneAt: 0, createdAt: Date.now() });
+      state.tasks.push(newTask({ text }));
       toast('Task added');
     } else {
       const now = Date.now();
@@ -1019,12 +1275,12 @@ function init() {
     e.preventDefault();
     const text = $('#task-text').value.trim();
     if (!text) return;
-    state.tasks.push({
-      id: uid(), text: text.slice(0, 200), due: $('#task-due').value || '',
-      priority: PRIORITIES.includes($('#task-priority').value) ? $('#task-priority').value : 'normal',
-      done: false, doneAt: 0, createdAt: Date.now(),
-    });
+    state.tasks.push(newTask({
+      text, due: $('#task-due').value, time: $('#task-time').value,
+      priority: $('#task-priority').value, remind: Number($('#task-remind').value),
+    }));
     e.target.reset();
+    $('#task-remind').value = '0';
     commit();
   });
   $$('#task-filters button').forEach((b) => b.addEventListener('click', () => { taskFilter = b.dataset.filter; renderTasks(); }));
@@ -1128,12 +1384,12 @@ function init() {
     e.preventDefault();
     const text = $('#cal-task-text').value.trim();
     if (!text) return;
-    state.tasks.push({
-      id: uid(), text: text.slice(0, 200), due: calSelected,
-      priority: PRIORITIES.includes($('#cal-task-priority').value) ? $('#cal-task-priority').value : 'normal',
-      done: false, doneAt: 0, createdAt: Date.now(),
-    });
+    state.tasks.push(newTask({
+      text, due: calSelected, time: $('#cal-task-time').value,
+      priority: $('#cal-task-priority').value, remind: Number($('#cal-task-remind').value),
+    }));
     $('#cal-task-text').value = '';
+    $('#cal-task-time').value = '';
     commit();
   });
   $('#cal-block-form').addEventListener('submit', (e) => {
@@ -1145,6 +1401,38 @@ function init() {
     e.target.reset();
     commit();
   });
+
+  // Reminders
+  $$('.remind-select').forEach((sel) => sel.replaceChildren(...REMIND_OPTIONS.map(([v, label]) => h('option', { value: String(v) }, label))));
+  $('#task-remind').value = '0';
+  $('#cal-task-remind').value = '0';
+  $('#notif-enable').addEventListener('click', async () => {
+    try {
+      const result = await Notification.requestPermission();
+      if (result !== 'granted') toast('Desktop alerts not allowed. In-page reminders still work.');
+      else { toast('Desktop alerts are on 🔔'); showNotification('Second Brain', { body: 'Reminders will appear like this.', tag: 'secondbrain-test' }); }
+    } catch { toast('This browser can\u2019t show desktop alerts here. In-page reminders still work.'); }
+    renderReminders();
+  });
+  $('#remind-sound').addEventListener('change', (e) => { state.settings.remindSound = e.target.checked; save(); if (e.target.checked) chime(); });
+  $('#remind-default').addEventListener('change', (e) => {
+    if (!TIME_RE.test(e.target.value)) return;
+    state.settings.remindTime = e.target.value;
+    state.tasks.filter((t) => !t.time).forEach((t) => armReminder(t));
+    commit();
+  });
+  $('#task-edit-form').addEventListener('submit', (e) => { e.preventDefault(); saveTaskFromDialog(); });
+  $('#task-edit-form').addEventListener('input', updateTaskHint);
+  $('#task-edit-form').addEventListener('change', updateTaskHint);
+  $('#te-cancel').addEventListener('click', () => $('#task-dialog').close());
+  $('#te-delete').addEventListener('click', () => {
+    if (!confirm('Delete this task?')) return;
+    state.tasks = state.tasks.filter((t) => t.id !== editingTaskId);
+    $('#task-dialog').close();
+    commit();
+  });
+  setInterval(checkReminders, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
 
   // Research
   renderResearchStatic();
@@ -1208,6 +1496,8 @@ function init() {
   timerSetMode('work');
   showView();
   renderAll();
+  checkReminders();
+  registerServiceWorker();
 }
 
 init();

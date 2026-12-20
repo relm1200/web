@@ -2,8 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://upload.wikimedia.org; frame-src https://www.youtube-nocookie.com https://open.spotify.com; connect-src https://en.wikipedia.org; object-src 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071231">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Second Brain">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://upload.wikimedia.org; frame-src https://www.youtube-nocookie.com https://open.spotify.com; connect-src 'self' https://en.wikipedia.org; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Second Brain</title>
   <link rel="stylesheet" href="styles.css">
@@ -119,6 +128,8 @@
           <form id="task-form" class="inline-form" autocomplete="off">
             <input id="task-text" placeholder="Add a task…" required maxlength="200" aria-label="Task">
             <input type="date" id="task-due" aria-label="Due date">
+            <input type="time" id="task-time" aria-label="Due time">
+            <select id="task-remind" class="remind-select" aria-label="Reminder"></select>
             <select id="task-priority" aria-label="Priority">
               <option value="normal">Normal</option>
               <option value="high">High</option>
@@ -140,7 +151,22 @@
           <ul id="block-list" class="timeline"></ul>
         </article>
 
-        <article class="card span-12">
+        <article class="card span-5" id="reminders-card">
+          <div class="card-head">
+            <h3>Reminders</h3>
+            <span id="notif-status" class="tag"></span>
+          </div>
+          <p class="muted small">Reminders go off while this dashboard is open in a browser tab.</p>
+          <div class="reminder-settings">
+            <button id="notif-enable" type="button">🔔 Turn on desktop alerts</button>
+            <label class="check small"><input type="checkbox" id="remind-sound"> Sound</label>
+            <label class="small">Tasks without a time remind at <input type="time" id="remind-default" aria-label="Default reminder time for tasks without a time"></label>
+          </div>
+          <h4 class="sub">Coming up</h4>
+          <ul id="reminder-list" class="list"></ul>
+        </article>
+
+        <article class="card span-7">
           <div class="card-head">
             <h3>Inbox</h3>
             <a href="#brain" class="link">Open Brain →</a>
@@ -166,12 +192,14 @@
         <article class="card span-8">
           <div class="cal-week" id="cal-week" aria-hidden="true"></div>
           <div class="cal-grid" id="cal-grid"></div>
-          <p class="muted small cal-hint">Click a day to plan it. Drag a task onto another day to reschedule it.</p>
+          <p class="muted small cal-hint">Click a day to plan it. Drag a task onto another day to move it, or tap a task to change its date.</p>
         </article>
         <article class="card span-4 cal-side">
           <h3 id="cal-day-title"></h3>
           <form id="cal-task-form" class="inline-form" autocomplete="off">
             <input id="cal-task-text" placeholder="Add a task for this day…" required maxlength="200" aria-label="Task">
+            <input type="time" id="cal-task-time" aria-label="Due time">
+            <select id="cal-task-remind" class="remind-select" aria-label="Reminder"></select>
             <select id="cal-task-priority" aria-label="Priority">
               <option value="normal">Normal</option>
               <option value="high">High</option>
@@ -338,6 +366,35 @@
   </form>
 </dialog>
 
+<dialog id="task-dialog" aria-labelledby="task-dialog-title">
+  <form id="task-edit-form" class="dialog-form" autocomplete="off">
+    <h3 id="task-dialog-title">Edit task</h3>
+    <input id="te-text" required maxlength="200" aria-label="Task">
+    <div class="row">
+      <label class="grow">Due date <input type="date" id="te-due"></label>
+      <label class="grow">Time <input type="time" id="te-time"></label>
+    </div>
+    <div class="row">
+      <label class="grow">Priority
+        <select id="te-priority">
+          <option value="normal">Normal</option>
+          <option value="high">High</option>
+          <option value="low">Low</option>
+        </select>
+      </label>
+      <label class="grow">Reminder <select id="te-remind" class="remind-select"></select></label>
+    </div>
+    <p id="te-hint" class="muted small te-hint"></p>
+    <div class="dialog-actions">
+      <button id="te-delete" class="danger ghost" type="button">Delete</button>
+      <span class="grow"></span>
+      <button id="te-cancel" class="ghost" type="button">Cancel</button>
+      <button class="primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="alerts" class="alerts" aria-live="assertive"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body>

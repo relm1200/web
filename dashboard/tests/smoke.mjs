@@ -5,6 +5,8 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -181,6 +183,152 @@ assert.equal(saved.top3.items[0], 'Finish report');
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(pageUrl + '#today');
 await shot('mobile');
+
+
+// ---------------- Reminders (fake clock + fake desktop notifications) ----------------
+{
+  const rctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+  await rctx.addInitScript(() => {
+    window.__notes = [];
+    window.Notification = class { constructor(title, opts) { window.__notes.push({ title, body: opts && opts.body }); } close() {} };
+    window.Notification.permission = 'granted';
+    window.Notification.requestPermission = async () => 'granted';
+  });
+  const rp = await rctx.newPage();
+  rp.on('pageerror', (e) => errors.push('reminders: ' + e.message));
+  rp.on('dialog', (d) => d.accept());
+  await rp.clock.install({ time: new Date(2026, 11, 21, 8, 0, 0) });
+
+  // Pre-existing data: one reminder missed 20 min ago while the dashboard was closed (should alert),
+  // one from two days ago (too old: should stay quiet).
+  await rp.goto(pageUrl);
+  await rp.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('secondbrain.v1'));
+    const base = { priority: 'normal', done: false, doneAt: 0, createdAt: 1, snooze: 0, reminded: '', alert: false };
+    s.tasks.push({ ...base, id: 'missed', text: 'Morning standup notes', due: '2026-12-21', time: '07:40', remind: 0 });
+    s.tasks.push({ ...base, id: 'stale', text: 'Old thing', due: '2026-12-19', time: '09:00', remind: 0 });
+    localStorage.setItem('secondbrain.v1', JSON.stringify(s));
+  });
+  await rp.reload();
+  await rp.waitForSelector('.alert-card');
+  assert.equal(await rp.locator('.alert-card').count(), 1);
+  assert.match(await rp.textContent('.alert-card'), /Morning standup notes/);
+  assert.match(await rp.title(), /^\(1\) Reminder/);
+  await rp.click('.alert-card button[aria-label="Dismiss reminder"]');
+  assert.equal(await rp.locator('.alert-card').count(), 0);
+  assert.equal(await rp.textContent('#notif-status'), 'Desktop alerts on');
+
+  // New task: due today 08:30, remind 15 min before -> fires 08:15
+  await rp.fill('#task-text', 'Submit timesheet');
+  await rp.fill('#task-due', '2026-12-21');
+  await rp.fill('#task-time', '08:30');
+  await rp.selectOption('#task-remind', '15');
+  await rp.click('#task-form button[type=submit]');
+  assert.match(await rp.textContent('#reminder-list'), /Submit timesheet.*today at 8:15/);
+  // A task whose reminder time already passed when created must not alert
+  await rp.fill('#task-text', 'Already late');
+  await rp.fill('#task-due', '2026-12-21');
+  await rp.fill('#task-time', '07:00');
+  await rp.click('#task-form button[type=submit]');
+
+  await rp.clock.fastForward('14:00'); // 08:14
+  assert.equal(await rp.locator('.alert-card').count(), 0);
+  await rp.clock.fastForward('01:30'); // 08:15:30
+  await rp.waitForSelector('.alert-card');
+  assert.equal(await rp.locator('.alert-card').count(), 1);
+  assert.match(await rp.textContent('.alert-card'), /Submit timesheet/);
+  assert.match(await rp.textContent('.alert-card'), /Due today · 8:30/);
+  const notes = await rp.evaluate(() => window.__notes);
+  assert.ok(notes.some((n) => n.title.includes('Submit timesheet') && /today · 8:30/.test(n.body)), JSON.stringify(notes));
+  if (shots) await rp.screenshot({ path: path.join(shots, 'reminder.png') });
+
+  // Snooze 10 min -> gone, then back after 10 min
+  await rp.click('.alert-card button:has-text("10 min")');
+  assert.equal(await rp.locator('.alert-card').count(), 0);
+  assert.equal(await rp.locator('#task-list li', { hasText: 'Submit timesheet' }).locator('.bell.snoozed').count(), 1);
+  await rp.clock.fastForward('10:30');
+  await rp.waitForSelector('.alert-card');
+  await rp.click('.alert-card button:has-text("Done")');
+  assert.equal(await rp.locator('.alert-card').count(), 0);
+  assert.equal(await rp.locator('#task-list li', { hasText: 'Submit timesheet' }).count(), 0);
+
+  // Edit dialog: add a time + reminder to an existing task
+  await rp.locator('#task-list .task-open', { hasText: 'Pick my Top 3' }).click();
+  await rp.fill('#te-time', '10:00');
+  await rp.selectOption('#te-remind', '30');
+  assert.match(await rp.textContent('#te-hint'), /reminded today at 9:30/);
+  await rp.click('#task-edit-form button[type=submit]');
+  assert.match(await rp.textContent('#task-list'), /Today · 10:00/);
+  assert.match(await rp.textContent('#reminder-list'), /Pick my Top 3.*today at 9:30/);
+
+  // Done tasks never re-alert after reload; old reminders stayed quiet
+  await rp.reload();
+  await rp.clock.fastForward('00:20');
+  assert.equal(await rp.locator('.alert-card').count(), 0);
+  const titles = (await rp.evaluate(() => window.__notes)).map((n) => n.title).join('|');
+  assert.ok(!titles.includes('Old thing') && !titles.includes('Already late'), titles);
+  await rctx.close();
+}
+
+
+// ---------------- Installable app + offline (served over http) ----------------
+{
+  const root = path.join(here, '..');
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+  const server = http.createServer((req, res) => {
+    const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
+    const file = path.join(root, rel);
+    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const sctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const sp = await sctx.newPage();
+  sp.on('pageerror', (e) => errors.push('served: ' + e.message));
+  await sp.goto(base);
+  const manifest = await (await sp.request.get(base + 'manifest.webmanifest')).json();
+  assert.equal(manifest.display, 'standalone');
+  assert.ok(manifest.icons.some((i) => i.sizes === '512x512'));
+  await sp.evaluate(() => navigator.serviceWorker.ready);
+  await sp.reload(); // now controlled by the service worker
+  assert.ok(await sp.evaluate(() => !!navigator.serviceWorker.controller));
+  await sctx.setOffline(true);
+  await sp.reload();
+  assert.equal(await sp.textContent('.brand'), '◎Second Brain');
+  await sctx.setOffline(false);
+  await sctx.close();
+  server.close();
+}
+
+// ---------------- Tablets (touch) ----------------
+for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-landscape', 1180, 820], ['tablet-small', 768, 1024]]) {
+  const tctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: false });
+  const tp = await tctx.newPage();
+  tp.on('pageerror', (e) => errors.push(name + ': ' + e.message));
+  for (const view of ['today', 'calendar', 'brain', 'research', 'youtube']) {
+    await tp.goto(pageUrl + '#' + view);
+    await tp.waitForTimeout(100);
+    const overflow = await tp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 0, `${name} #${view} scrolls sideways by ${overflow}px`);
+    assert.ok(await tp.locator('.nav').isVisible(), `${name}: nav visible`);
+  }
+  // Tap a task on the calendar to open it (touch alternative to drag & drop)
+  await tp.goto(pageUrl + '#calendar');
+  await tp.locator('.cal-day.today .cal-item').first().tap();
+  assert.ok(await tp.locator('#task-dialog').evaluate((d) => d.open));
+  await tp.click('#te-cancel');
+  if (shots) {
+    await tp.goto(pageUrl + '#today');
+    await tp.waitForTimeout(500);
+    await tp.screenshot({ path: path.join(shots, name + '.png') });
+    await tp.goto(pageUrl + '#calendar');
+    await tp.waitForTimeout(500);
+    await tp.screenshot({ path: path.join(shots, name + '-calendar.png') });
+  }
+  await tctx.close();
+}
 
 assert.deepEqual(errors, [], 'page errors: ' + errors.join('\n'));
 await browser.close();
