@@ -2075,3 +2075,40 @@ a.yt-chip:hover, a.yt-chip:focus-visible, .topic-suggest button.suggest:hover { 
   .mp-pl-actions { width: 100%; }
   .mp-pl-actions > button { flex: 1 1 auto; }
 }
+
+/* ---- Chadwick Core icon set (drawn line icons in index.html's sprite) ---- */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+svg.ic {
+  display: block; width: 1em; height: 1em; overflow: visible;
+  fill: none; stroke: var(--ic-stroke, currentColor); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.ic .a { stroke: var(--ic-accent, var(--accent)); }
+.ic .af { fill: var(--ic-accent, var(--accent)); stroke: none; }
+.ic .dot { stroke-width: 2.7; }
+.nav a .ico { display: inline-flex; align-items: center; justify-content: center; }
+.nav a .ico .ic { width: 1.3em; height: 1.3em; }
+.nav a.active .ico { --ic-accent: currentColor; }
+.tile-ico { line-height: 0; }
+.tile-ico .ic { width: .95em; height: .95em; stroke-width: 1.45; }
+.tile-ico .ic .dot { stroke-width: 2.4; }
+.tile { --ic-accent: currentColor; }
+.brand-mark .ic { width: 1.25rem; height: 1.25rem; stroke-width: 1.6; --ic-accent: currentColor; }
+
+/* Ember: orange gradient lines on charcoal, a warm cream accent; white on the orange tile and pill */
+:root[data-skin="ember"] .tile { --ic-stroke: url(#ig-ember); --ic-accent: #ffe2c9; }
+:root[data-skin="ember"] .tile.t-cal { --ic-stroke: #fff; --ic-accent: #3a1a08; }
+:root[data-skin="ember"] .tile-ico { filter: drop-shadow(0 0 10px rgba(255, 106, 40, .28)); }
+:root[data-skin="ember"] .tile.t-cal .tile-ico { filter: drop-shadow(0 3px 6px rgba(60, 20, 0, .3)); }
+:root[data-skin="ember"] .nav a .ico { --ic-accent: #ff7a33; }
+:root[data-skin="ember"] .nav a.active .ico { --ic-stroke: #fff; --ic-accent: #fff; }
+:root[data-skin="ember"] .brand-mark { color: #fff; }
+
+/* Liquid: white glowing lines on the colored tiles; pink-to-violet lines in the menu */
+:root[data-skin="liquid"] .tile { --ic-stroke: #fff; --ic-accent: #ffe3f1; }
+:root[data-skin="liquid"] .tile-ico { filter: drop-shadow(0 0 8px rgba(255, 255, 255, .35)) drop-shadow(0 6px 12px rgba(20, 14, 60, .45)); }
+:root[data-skin="liquid"] .nav a .ico { --ic-stroke: url(#ig-liquid); --ic-accent: #f58bbf; opacity: 1; }
+:root[data-skin="liquid"] .nav a.active .ico { --ic-stroke: currentColor; --ic-accent: currentColor; }
+:root[data-skin="liquid"] .brand-mark { color: #fff; }
+/* Line icons read lighter than the old filled emoji: a touch bigger and bolder to keep the tiles' weight */
+.tile-ico .ic { width: 1.08em; height: 1.08em; stroke-width: 1.55; }
+.nav a .ico .ic { width: 1.4em; height: 1.4em; stroke-width: 1.75; }

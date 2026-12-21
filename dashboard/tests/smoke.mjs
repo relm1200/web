@@ -1069,7 +1069,7 @@ await shot('mobile');
   assert.ok(await sp.evaluate(() => !!navigator.serviceWorker.controller));
   await sctx.setOffline(true);
   await sp.reload();
-  assert.equal(await sp.textContent('.brand'), '◎Chadwick Core');
+  assert.equal(await sp.textContent('.brand'), 'Chadwick Core');
   await sctx.setOffline(false);
   await sctx.close();
   server.close();

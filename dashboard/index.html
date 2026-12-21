@@ -20,22 +20,42 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<!-- Chadwick Core icon set: original line icons on a 24px grid. Lines use the theme's icon color;
+     parts marked "a" (accent) and "af" (accent fill) take the theme's accent. -->
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="ig-ember" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stop-color="#ffb072"/><stop offset="1" stop-color="#ff5a2a"/></linearGradient>
+    <linearGradient id="ig-liquid" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stop-color="#ffd1e7"/><stop offset=".55" stop-color="#f58bbf"/><stop offset="1" stop-color="#a88bff"/></linearGradient>
+  </defs>
+  <symbol id="i-today" viewBox="0 0 24 24"><path d="M3 18h18M5.5 21h4M14.5 21h4"/><path class="a" d="M7 18a5 5 0 0 1 10 0"/><path d="M12 9.5V11.5M6.6 12.6 5.2 11.2M17.4 12.6l1.4-1.4M12 3.5v2.5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path class="dot" d="M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/><rect class="af" x="14.8" y="15.8" width="3.4" height="3.4" rx=".9"/></symbol>
+  <symbol id="i-projects" viewBox="0 0 24 24"><rect x="4.5" y="4" width="15" height="17.5" rx="2.6"/><path d="M9 4.5v-1A1 1 0 0 1 10 2.5h4a1 1 0 0 1 1 1v1"/><path class="a" d="M7.6 10.1l1.1 1.1 2-2.4"/><path d="M12.5 10.3h4M12.5 14.3h4M12.5 18.1h2.6"/><path class="dot" d="M8.7 14.3h.01M8.7 18.1h.01"/></symbol>
+  <symbol id="i-mindmap" viewBox="0 0 24 24"><circle class="a" cx="12" cy="12" r="3.4"/><circle class="af" cx="12" cy="12" r="1.3"/><circle cx="5" cy="5.5" r="2"/><circle cx="19" cy="5.5" r="2"/><circle cx="19" cy="18.5" r="2"/><circle cx="5" cy="18.5" r="2"/><path d="M9.6 9.6 6.4 6.9M14.4 9.6l3.2-2.7M14.4 14.4l3.2 2.7M9.6 14.4l-3.2 2.7"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5.6A3 3 0 0 0 6.6 5.8 3 3 0 0 0 4.2 10a3.2 3.2 0 0 0 .9 5.4A3 3 0 0 0 9 19.2a3 3 0 0 0 3-1.6"/><path d="M12 5.6a3 3 0 0 1 5.4.2 3 3 0 0 1 2.4 4.2 3.2 3.2 0 0 1-.9 5.4 3 3 0 0 1-3.9 3.8 3 3 0 0 1-3-1.6"/><path d="M12 5.6v12"/><path class="a" d="M12 10h2.4l1.6-1.6M12 14H9.6L8 15.6"/><path class="dot a" d="M16.4 8h.01M7.6 16h.01"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 3.9 3.1l.9 4.3a2.4 2.4 0 0 1-4.2 2l-1.9-2.4H8.3l-1.9 2.4a2.4 2.4 0 0 1-4.2-2l.9-4.3A4 4 0 0 1 7 8z"/><path d="M6.6 11.5h3M8.1 10v3"/><path class="dot a" d="M15.5 10.8h.01M17.6 12.9h.01"/><path class="a" d="M10.5 5.5 12 4l1.5 1.5"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V6.6l11-2.4v10.6"/><path class="a" d="M9 10.2l11-2.4"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="14.8" r="2.5"/></symbol>
+  <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3" y="14" width="4.2" height="6.6" rx="1.8"/><rect x="16.8" y="14" width="4.2" height="6.6" rx="1.8"/><path class="a" d="M10 15.5v2M12 14v5M14 15.5v2"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path class="af" d="M10.2 9.3v5.4l4.6-2.7z"/><path d="M7 21.5h10"/></symbol>
+  <symbol id="i-research" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4l5.1 5.1"/><path class="a" d="M7.4 9.4a3.3 3.3 0 0 1 2.6-2.4"/><path class="a" d="M19 3v3M17.5 4.5h3"/></symbol>
+  <symbol id="i-files" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2.2h7.4A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path class="a" d="M7 14.5h6M7 11h3"/></symbol>
+  <symbol id="i-core" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.5l4.8 2.75v5.5L12 17.5l-4.8-2.75v-5.5z"/><circle class="af" cx="12" cy="12" r="1.9"/><path d="M12 1.5v1.6M12 20.9v1.6M1.5 12h1.6M20.9 12h1.6"/></symbol>
+</svg>
 <a class="skip" href="#main">Skip to content</a>
 <div class="app">
   <aside class="sidebar">
    <div class="rail-inner">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">◎</span><span>Chadwick Core</span></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg class="ic"><use href="#i-core"/></svg></span><span>Chadwick Core</span></div>
     <nav class="nav" aria-label="Sections">
-      <a href="#today" data-view="today"><span class="ico" aria-hidden="true">☀️</span><span class="lbl">Today</span><span class="badge" id="badge-today"></span></a>
-      <a href="#calendar" data-view="calendar"><span class="ico" aria-hidden="true">📅</span><span class="lbl">Calendar</span></a>
-      <a href="#projects" data-view="projects"><span class="ico" aria-hidden="true">📋</span><span class="lbl">Projects</span><span class="badge" id="badge-projects"></span></a>
-      <a href="#mindmap" data-view="mindmap"><span class="ico" aria-hidden="true">🗺️</span><span class="lbl">Mind Map</span></a>
-      <a href="#brain" data-view="brain"><span class="ico" aria-hidden="true">🧠</span><span class="lbl">Brain</span><span class="badge" id="badge-brain"></span></a>
-      <a href="#entertainment" data-view="entertainment"><span class="ico" aria-hidden="true">🎬</span><span class="lbl">Watch &amp; Play</span></a>
-      <a href="#music" data-view="music"><span class="ico" aria-hidden="true">🎵</span><span class="lbl">Music</span></a>
-      <a href="#youtube" data-view="youtube"><span class="ico" aria-hidden="true">▶️</span><span class="lbl">YouTube</span></a>
-      <a href="#research" data-view="research"><span class="ico" aria-hidden="true">🔎</span><span class="lbl">Research</span></a>
-      <a href="#files" data-view="files" id="nav-files"><span class="ico" aria-hidden="true">📁</span><span class="lbl">Files</span></a>
+      <a href="#today" data-view="today"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-today"/></svg></span><span class="lbl">Today</span><span class="badge" id="badge-today"></span></a>
+      <a href="#calendar" data-view="calendar"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span><span class="lbl">Calendar</span></a>
+      <a href="#projects" data-view="projects"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-projects"/></svg></span><span class="lbl">Projects</span><span class="badge" id="badge-projects"></span></a>
+      <a href="#mindmap" data-view="mindmap"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-mindmap"/></svg></span><span class="lbl">Mind Map</span></a>
+      <a href="#brain" data-view="brain"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-brain"/></svg></span><span class="lbl">Brain</span><span class="badge" id="badge-brain"></span></a>
+      <a href="#entertainment" data-view="entertainment"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span><span class="lbl">Watch &amp; Play</span></a>
+      <a href="#music" data-view="music"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-music"/></svg></span><span class="lbl">Music</span></a>
+      <a href="#youtube" data-view="youtube"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-video"/></svg></span><span class="lbl">YouTube</span></a>
+      <a href="#research" data-view="research"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-research"/></svg></span><span class="lbl">Research</span></a>
+      <a href="#files" data-view="files" id="nav-files"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-files"/></svg></span><span class="lbl">Files</span></a>
     </nav>
     <div class="sidebar-foot">
       <span id="clock" class="clock" aria-label="Current time"></span>
@@ -79,12 +99,12 @@
     <section class="view" id="view-today" data-view="today" aria-labelledby="h-today">
       <h2 id="h-today" class="sr-only">Today</h2>
       <nav class="hub" aria-label="Shortcuts">
-        <a class="tile t-cal" href="#calendar"><span class="tile-ico" aria-hidden="true">📅</span><span class="tile-name">Calendar</span><span class="tile-sub" id="tile-cal"></span></a>
-        <a class="tile t-brain" href="#brain"><span class="tile-ico" aria-hidden="true">🧠</span><span class="tile-name">Brain</span><span class="tile-sub" id="tile-brain"></span></a>
-        <a class="tile t-ent" href="#entertainment"><span class="tile-ico" aria-hidden="true">🎮</span><span class="tile-name">Watch &amp; Play</span><span class="tile-sub" id="tile-ent"></span></a>
-        <a class="tile t-music" href="#music"><span class="tile-ico" aria-hidden="true">🎧</span><span class="tile-name">Music</span><span class="tile-sub" id="tile-music"></span></a>
-        <a class="tile t-yt" href="#youtube"><span class="tile-ico" aria-hidden="true">▶️</span><span class="tile-name">YouTube</span><span class="tile-sub" id="tile-yt"></span></a>
-        <a class="tile t-research" href="#research"><span class="tile-ico" aria-hidden="true">🔎</span><span class="tile-name">Research</span><span class="tile-sub" id="tile-research"></span></a>
+        <a class="tile t-cal" href="#calendar"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span><span class="tile-name">Calendar</span><span class="tile-sub" id="tile-cal"></span></a>
+        <a class="tile t-brain" href="#brain"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-brain"/></svg></span><span class="tile-name">Brain</span><span class="tile-sub" id="tile-brain"></span></a>
+        <a class="tile t-ent" href="#entertainment"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span><span class="tile-name">Watch &amp; Play</span><span class="tile-sub" id="tile-ent"></span></a>
+        <a class="tile t-music" href="#music"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-headphones"/></svg></span><span class="tile-name">Music</span><span class="tile-sub" id="tile-music"></span></a>
+        <a class="tile t-yt" href="#youtube"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-video"/></svg></span><span class="tile-name">YouTube</span><span class="tile-sub" id="tile-yt"></span></a>
+        <a class="tile t-research" href="#research"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-research"/></svg></span><span class="tile-name">Research</span><span class="tile-sub" id="tile-research"></span></a>
       </nav>
       <div class="grid today-grid">
         <article class="card span-7 today-top3">
