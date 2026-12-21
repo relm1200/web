@@ -1228,21 +1228,21 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
     assert.ok(notes.includes('Tablet idea'), `${name} has tablet note`);
   }
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'console');
-  assert.equal(await tab.pg.getAttribute('html', 'data-skin'), 'ember', 'theme stays per device (tablet keeps the default, Ember)');
+  assert.equal(await tab.pg.getAttribute('html', 'data-skin'), 'volcano', 'theme stays per device (tablet keeps the default, Volcano)');
   await pc.pg.click('#theme-toggle');
   assert.ok(await pc.pg.isVisible('#theme-dialog'), 'theme picker opens');
   assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 5);
   assert.equal(await pc.pg.getAttribute('#theme-options [data-theme="console"]', 'aria-checked'), 'true', 'current theme is marked');
   await pc.pg.click('#theme-options [data-theme="light"]');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'picking Light applies it at once');
-  await pc.pg.keyboard.press('ArrowRight'); // arrows move through the themes (Light wraps to Ember)
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'ember', 'arrow key: Ember');
-  assert.equal(await pc.pg.getAttribute('html', 'data-rail'), '', 'Ember uses the side rail');
-  await pc.pg.keyboard.press('ArrowRight');
+  await pc.pg.keyboard.press('ArrowRight'); // arrows move through the themes (Light wraps to Volcano)
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'volcano', 'arrow key: Volcano');
   assert.equal(await pc.pg.getAttribute('html', 'data-rail'), '', 'Volcano uses the side rail');
   assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#0d1a2c', 'Volcano sets the browser bar color');
   assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily.split(',')[0].replace(/"/g, '')), 'DM Serif Display', 'Volcano uses the serif title');
+  await pc.pg.keyboard.press('ArrowRight');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'ember', 'arrow key: Ember');
+  assert.equal(await pc.pg.getAttribute('html', 'data-rail'), '', 'Ember uses the side rail');
   await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'arrow key: Liquid');
   await pc.pg.click('#theme-dialog button[value="done"]');
@@ -1250,10 +1250,18 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await pc.pg.reload();
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'a chosen theme is kept (no switch back to the default)');
 
-  // A device still on the old default (Liquid, no skin version yet) moves to Ember once
+  // A device still on an old default (Liquid with no skin version, or Ember) moves to Volcano once
   await pc.pg.evaluate(() => localStorage.removeItem('secondbrain.skinv'));
   await pc.pg.reload();
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'ember', 'old default Liquid moves to Ember');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'volcano', 'old default Liquid moves to Volcano');
+  await pc.pg.click('#theme-toggle');
+  await pc.pg.click('#theme-options [data-theme="ember"]');
+  await pc.pg.click('#theme-dialog button[value="done"]');
+  await pc.pg.reload();
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'ember', 'picking Ember after the switch is kept');
+  await pc.pg.evaluate(() => localStorage.setItem('secondbrain.skinv', '2'));
+  await pc.pg.reload();
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'volcano', 'a device on the Ember default (version 2) moves to Volcano once');
   await pc.pg.click('#theme-toggle');
   await pc.pg.click('#theme-options [data-theme="liquid"]');
   await pc.pg.click('#theme-dialog button[value="done"]');

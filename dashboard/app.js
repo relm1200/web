@@ -129,7 +129,7 @@ const AREAS = { work: ['💼', 'Work'], home: ['🏠', 'Home'], personal: ['🙂
 const AREA_KEYS = Object.keys(AREAS);
 const PROJECT_STATUS = { todo: 'Not started', doing: 'In progress', waiting: 'Waiting on someone', blocked: 'Blocked', done: 'Done' };
 const SINGLETONS = ['top3', 'focus', 'settings'];
-const THEMES = ['ember', 'volcano', 'liquid', 'console', 'light'];
+const THEMES = ['volcano', 'ember', 'liquid', 'console', 'light'];
 // Ember became the default in v2 of the theme list. A device still on the old default (Liquid)
 // moves to Ember once; after that, whatever the person picks is kept.
 const SKIN_VERSION_KEY = 'secondbrain.skinv';
@@ -154,7 +154,7 @@ function defaults() {
     tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [], mapnodes: [], yttopics: [],
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
-    settings: { theme: 'ember', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq() },
+    settings: { theme: 'volcano', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq() },
     deleted: {},
     stamps: { top3: 0, focus: 0, settings: 0 },
   };
@@ -248,7 +248,7 @@ function normalize(raw) {
   }
   if (raw.settings) {
     const s = raw.settings;
-    d.settings.theme = THEMES.includes(s.theme) ? s.theme : 'ember'; // unknown or old 'dark' → the default
+    d.settings.theme = THEMES.includes(s.theme) ? s.theme : 'volcano'; // unknown or old 'dark' → the default
     d.settings.work = clampInt(s.work, 1, 180, 25);
     d.settings.brk = clampInt(s.brk, 1, 60, 5);
     d.settings.remindTime = TIME_RE.test(s.remindTime) ? s.remindTime : '09:00';
@@ -413,21 +413,25 @@ function renderHeader() {
 const THEME_NAMES = { liquid: 'Liquid', ember: 'Ember', volcano: 'Volcano', console: 'Console', light: 'Light' };
 const THEME_ICONS = { liquid: '✦', ember: '◆', volcano: '▲', console: '☾', light: '☀' };
 const THEME_INFO = {
-  ember: 'Charcoal panels with an orange accent, like your TP2OS dashboard. The default.',
-  volcano: 'Midnight navy with gold outlines, cream and lava orange, and a serif title.',
+  volcano: 'Midnight navy with gold outlines, cream and lava orange, and a serif title. The default.',
+  ember: 'Charcoal and orange, colors from an orange-and-black mech.',
   liquid: 'Navy and pink glass with the sci-fi HUD frame.',
   console: 'Midnight-blue glass, like a game console menu.',
   light: 'Bright and clean, for daytime.',
 };
 function migrateDefaultSkin() {
   try {
-    if (localStorage.getItem(SKIN_VERSION_KEY) === '2') return;
-    if (state.settings.theme === 'liquid') { state.settings.theme = 'ember'; save(); }
-    localStorage.setItem(SKIN_VERSION_KEY, '2');
+    // Version 3: Volcano is the default. A device still on an earlier default (Ember, or
+    // Liquid from before version 2) moves to it once; any theme picked after that is kept.
+    const v = localStorage.getItem(SKIN_VERSION_KEY);
+    if (v === '3') return;
+    const t = state.settings.theme;
+    if (t === 'ember' || (!v && t === 'liquid')) { state.settings.theme = 'volcano'; save(); }
+    localStorage.setItem(SKIN_VERSION_KEY, '3');
   } catch { /* storage unavailable: keep the current theme */ }
 }
 function applyTheme() {
-  const t = THEMES.includes(state.settings.theme) ? state.settings.theme : 'ember';
+  const t = THEMES.includes(state.settings.theme) ? state.settings.theme : 'volcano';
   document.documentElement.dataset.skin = t;
   document.documentElement.toggleAttribute('data-rail', t === 'liquid' || t === 'ember' || t === 'volcano'); // side rail layout
   const btn = $('#theme-toggle');
