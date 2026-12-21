@@ -1573,3 +1573,48 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 
 @keyframes hudSpin { to { transform: rotate(1turn); } }
 @keyframes hudBlink { 50% { opacity: .35; } }
+
+/* ---- Sidebar balance (Liquid, wide screens) ----
+   One set of measurements for rail and content: the same outer margin on
+   left, right and top; a rail-to-content gap equal to the space between
+   cards; menu items that share the rail's height; and on very wide screens
+   the rail and content centered together as one block. */
+@media (min-width: 1101px) {
+  :root[data-skin="liquid"] {
+    --gap: clamp(16px, 1.5vw, 26px);           /* outer margin = gap between rail and content */
+    --rail-w: clamp(200px, 14.5vw, 240px);
+    --shell: 1760px;                           /* widest the rail + content block gets */
+    --off: max(0px, (100vw - var(--shell)) / 2);
+  }
+  :root[data-skin="liquid"] .sidebar {
+    top: var(--gap); bottom: var(--gap); left: calc(var(--off) + var(--gap)); width: var(--rail-w);
+    border-radius: var(--radius); padding: 1.2rem .8rem .9rem; gap: .9rem;
+  }
+  :root[data-skin="liquid"] .sidebar::after {
+    --c: var(--hud-pink); --l: 16px; --w: 2px;
+    background:
+      linear-gradient(var(--c), var(--c)) left top / var(--l) var(--w),
+      linear-gradient(var(--c), var(--c)) left top / var(--w) var(--l),
+      linear-gradient(var(--c), var(--c)) right top / var(--l) var(--w),
+      linear-gradient(var(--c), var(--c)) right top / var(--w) var(--l),
+      linear-gradient(var(--hud-blue), var(--hud-blue)) left bottom / var(--l) var(--w),
+      linear-gradient(var(--hud-blue), var(--hud-blue)) left bottom / var(--w) var(--l),
+      linear-gradient(var(--hud-blue), var(--hud-blue)) right bottom / var(--l) var(--w),
+      linear-gradient(var(--hud-blue), var(--hud-blue)) right bottom / var(--w) var(--l);
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 0 4px rgba(245, 139, 191, .55));
+  }
+  /* Menu items share the height instead of leaving a hole above the clock */
+  :root[data-skin="liquid"] .nav { gap: .3rem; }
+  :root[data-skin="liquid"] .nav a { flex: 1 1 0; min-height: 40px; max-height: clamp(48px, 6.3vh, 66px); padding-block: 0; }
+  :root[data-skin="liquid"] main {
+    margin: 0 0 0 calc(var(--off) + var(--gap) + var(--rail-w));
+    max-width: calc(var(--shell) - var(--gap) - var(--rail-w));
+    padding: calc(var(--gap) + .55rem) var(--gap) 7rem;
+  }
+  :root[data-skin="liquid"] .alerts { top: var(--gap); }
+  :root[data-skin="liquid"] .np-dock { left: calc(var(--off) + var(--rail-w) + var(--gap) * 2); }
+}
+@media (min-width: 1101px) and (max-height: 640px) {
+  :root[data-skin="liquid"] .nav a { max-height: 40px; }
+}
