@@ -2112,3 +2112,16 @@ svg.ic {
 /* Line icons read lighter than the old filled emoji: a touch bigger and bolder to keep the tiles' weight */
 .tile-ico .ic { width: 1.08em; height: 1.08em; stroke-width: 1.55; }
 .nav a .ico .ic { width: 1.4em; height: 1.4em; stroke-width: 1.75; }
+
+/* Card titles carry an icon from the same set */
+h3:has(> .ttl), h4:has(> .ttl) { display: flex; align-items: center; gap: .55rem; }
+svg.ic.ttl { flex: none; width: 1.3em; height: 1.3em; stroke-width: 1.8; --ic-stroke: var(--accent); --ic-accent: var(--accent-2, var(--accent)); }
+.card-head h3:has(> .ttl) { margin: 0; }
+:root[data-skin="light"] svg.ic.ttl { --ic-accent: var(--accent); }
+/* Ember: small orange-gradient icon beside the grey uppercase title */
+:root[data-skin="ember"] svg.ic.ttl { width: 1.65em; height: 1.65em; --ic-stroke: url(#ig-ember); --ic-accent: #ffe2c9; filter: drop-shadow(0 0 6px rgba(255, 106, 40, .25)); }
+:root[data-skin="ember"] h3:has(> .ttl) { gap: .65rem; }
+/* Liquid: the icon takes the place of the diamond marker */
+:root[data-skin="liquid"] .card-head h3:has(> .ttl)::before,
+:root[data-skin="liquid"] .card > h3:has(> .ttl)::before { display: none; }
+:root[data-skin="liquid"] svg.ic.ttl { width: 1.45em; height: 1.45em; --ic-stroke: url(#ig-liquid); --ic-accent: #ffe3f1; filter: drop-shadow(0 0 6px rgba(245, 139, 191, .55)); }

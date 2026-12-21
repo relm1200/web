@@ -85,7 +85,7 @@ Show it as a **Board** (drag cards between status columns) or by **People** (eve
 
 ## Look
 
-The menu, the Today tiles and the logo use Chadwick Core's own drawn icon set (line icons in `index.html`, not emoji), so they look the same on every device and take each theme's colors: an orange gradient in Ember, white and pink-violet in Liquid.
+The menu, the Today tiles, the card titles and the logo use Chadwick Core's own drawn icon set (line icons in `index.html`, not emoji), so they look the same on every device and take each theme's colors: an orange gradient in Ember, white and pink-violet in Liquid.
 
 Click the theme button (◆) at the bottom of the sidebar, or **Theme** on a phone, to open the theme picker. Each theme has a small preview. Your choice applies right away and is saved on that device only, so your PC and tablet can each use a different theme.
 
