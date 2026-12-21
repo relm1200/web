@@ -1560,6 +1560,8 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 }
 
 /* Tiles keep their pastel colors, with a thin frame */
+:root[data-skin="liquid"] .tile { outline: 1px solid rgba(255, 255, 255, .35); outline-offset: 3px; }
+:root[data-skin="liquid"] .tile-sub { font-family: var(--mono); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; }
 
 /* Controls: crisper edges and a glow on focus */
 :root[data-skin="liquid"] input:not([type="range"]):not([type="checkbox"]):focus,
@@ -1617,81 +1619,21 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
   :root[data-skin="liquid"] .nav a { max-height: 40px; }
 }
 
-/* ---- Hub tiles as HUD panels (Liquid) ----
-   Each tile keeps its own pastel as an accent (--acc) on a dark glass panel:
-   a ringed icon, corner brackets, a tick ruler and a soft glow. */
-:root[data-skin="liquid"] .t-cal      { --acc: 142, 197, 255; }
-:root[data-skin="liquid"] .t-brain    { --acc: 200, 185, 246; }
-:root[data-skin="liquid"] .t-ent      { --acc: 247, 161, 203; }
-:root[data-skin="liquid"] .t-music    { --acc: 211, 182, 242; }
-:root[data-skin="liquid"] .t-yt       { --acc: 245, 160, 185; }
-:root[data-skin="liquid"] .t-research { --acc: 160, 215, 250; }
+/* Tiles (Liquid): bigger icons, with icon, name and status centered in the square */
 :root[data-skin="liquid"] .tile {
-  color: #f7f4ff; padding: 1rem 1.05rem 1.45rem; justify-content: flex-end;
-  background:
-    radial-gradient(90% 70% at 100% 100%, rgba(var(--acc), .22), transparent 65%),
-    linear-gradient(rgba(var(--acc), .07) 1px, transparent 1px) 0 0 / 100% 22px,
-    linear-gradient(180deg, rgba(18, 22, 66, .92), rgba(10, 12, 44, .92));
-  border: 1px solid rgba(var(--acc), .38);
-  box-shadow: 0 16px 36px rgba(5, 6, 30, .45), inset 0 0 22px rgba(var(--acc), .08);
-  outline: none;
+  justify-content: center; align-items: center; text-align: center;
+  padding: .9rem .8rem; gap: .2rem;
 }
-/* Brackets and a tick ruler along the bottom */
-:root[data-skin="liquid"] .tile::before {
-  content: ""; position: absolute; inset: 7px; height: auto; pointer-events: none;
-  -webkit-mask-image: none; mask-image: none;
-  --c: rgba(var(--acc), .95); --l: 14px; --w: 2px;
-  background:
-    linear-gradient(var(--c), var(--c)) left top / var(--l) var(--w),
-    linear-gradient(var(--c), var(--c)) left top / var(--w) var(--l),
-    linear-gradient(var(--c), var(--c)) right top / var(--l) var(--w),
-    linear-gradient(var(--c), var(--c)) right top / var(--w) var(--l),
-    linear-gradient(var(--c), var(--c)) left bottom / var(--l) var(--w),
-    linear-gradient(var(--c), var(--c)) left bottom / var(--w) var(--l),
-    linear-gradient(var(--c), var(--c)) right bottom / var(--l) var(--w),
-    linear-gradient(var(--c), var(--c)) right bottom / var(--w) var(--l),
-    repeating-linear-gradient(90deg, rgba(var(--acc), .55) 0 1px, transparent 1px 9px) 22px calc(100% - 3px) / calc(100% - 44px) 5px;
-  background-repeat: no-repeat;
-  filter: drop-shadow(0 0 3px rgba(var(--acc), .7));
-}
-/* Top glow line in place of the glossy sheen */
-:root[data-skin="liquid"] .tile::after {
-  background: linear-gradient(90deg, transparent, rgba(var(--acc), .85), transparent) top / 100% 1px no-repeat;
-}
-/* Ringed icon */
 :root[data-skin="liquid"] .tile-ico {
-  top: 1.05rem; left: 1.05rem; width: 3.1rem; height: 3.1rem; display: grid; place-items: center;
-  font-size: 1.75rem; border-radius: 50%;
-  background: radial-gradient(circle, rgba(var(--acc), .22), rgba(var(--acc), .04) 70%);
-  box-shadow: 0 0 0 1px rgba(var(--acc), .45), 0 0 18px rgba(var(--acc), .35);
-  filter: none;
+  position: relative; top: auto; left: auto; z-index: 1;
+  font-size: 3.2rem; line-height: 1; margin-bottom: .45rem;
 }
-:root[data-skin="liquid"] .tile-ico::after {
-  content: ""; position: absolute; inset: -6px; border-radius: 50%; pointer-events: none;
-  border: 1.5px dashed rgba(var(--acc), .7); border-top-color: transparent; border-bottom-color: transparent;
-  animation: hudSpin 18s linear infinite;
-}
-:root[data-skin="liquid"] .tile-name {
-  font-family: inherit; font-weight: 700; font-size: .95rem; text-transform: uppercase; letter-spacing: .13em;
-  text-shadow: 0 0 12px rgba(var(--acc), .45);
-}
-:root[data-skin="liquid"] .tile-sub {
-  font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
-  color: rgb(var(--acc)); opacity: 1; font-weight: 500;
-}
-:root[data-skin="liquid"] .tile:hover,
-:root[data-skin="liquid"] .tile:focus-visible {
-  border-color: rgba(var(--acc), .9);
-  box-shadow: 0 0 0 1px rgba(var(--acc), .6), 0 0 28px rgba(var(--acc), .45), 0 22px 46px rgba(5, 6, 30, .5);
-}
-:root[data-skin="liquid"] .tile:hover .tile-ico,
-:root[data-skin="liquid"] .tile:focus-visible .tile-ico { transform: scale(1.08); }
-@media (hover: none) { :root[data-skin="liquid"] .tile:hover { box-shadow: 0 16px 36px rgba(5, 6, 30, .45), inset 0 0 22px rgba(var(--acc), .08); } }
+:root[data-skin="liquid"] .tile-sub { max-width: 100%; }
 @media (min-width: 1101px) and (max-width: 1300px) {
-  :root[data-skin="liquid"] .tile-ico { width: 2.7rem; height: 2.7rem; font-size: 1.5rem; top: .85rem; left: .85rem; }
-  :root[data-skin="liquid"] .tile-name { font-size: .82rem; letter-spacing: .1em; }
+  :root[data-skin="liquid"] .tile { padding: .8rem .6rem; }
+  :root[data-skin="liquid"] .tile-ico { font-size: 2.7rem; top: auto; left: auto; }
 }
 @media (max-width: 760px) {
-  :root[data-skin="liquid"] .tile-ico { width: 2.6rem; height: 2.6rem; font-size: 1.45rem; }
-  :root[data-skin="liquid"] .tile-name { font-size: .82rem; letter-spacing: .1em; }
+  :root[data-skin="liquid"] .tile { padding: .7rem .6rem; }
+  :root[data-skin="liquid"] .tile-ico { font-size: 2.6rem; }
 }
