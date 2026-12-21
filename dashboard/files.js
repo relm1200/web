@@ -25,7 +25,7 @@ const MIME = {
 const KINDS = [['all', 'All'], ['folder', 'Folders'], ['audio', 'Music'], ['video', 'Videos'], ['image', 'Pictures'], ['doc', 'Documents']];
 
 const FX = {
-  desk: null, perm: 'unavailable', installState: 'unavailable', platform: '',
+  desk: null, deskChecked: false, perm: 'unavailable', installState: 'unavailable', platform: '',
   folders: readList(FOLDERS_KEY), pins: readList(PINS_KEY),
   cwd: null, entries: [], kind: 'all', filter: '', scanning: false, videoUrl: '', listing: 0,
 };
@@ -182,6 +182,17 @@ function renderGate() {
   const grant = $('#files-grant');
   install.hidden = true;
   grant.hidden = true;
+  $('#files-recheck').hidden = true;
+  if (!IN_CLAUDE) {
+    msg.textContent = 'Folders on your computer can be used when Second Brain runs as an app. Open your Second Brain in the Claude desktop app on your PC or Mac, go to Files and choose "Install as app".';
+    return;
+  }
+  if (!FX.deskChecked) { msg.textContent = 'Checking what this window can do…'; return; }
+  if (!FX.desk) {
+    msg.textContent = 'This view of Claude can\u2019t install apps. Open Second Brain in the Claude desktop app on your PC or Mac (not a web browser or the phone or tablet app), then come back to Files. If you are already in the desktop app, update it to the latest version; desktop apps may also be turned off for your account.';
+    $('#files-recheck').hidden = false;
+    return;
+  }
   if (!fsOn) {
     if (FX.installState === 'installed' && FX.desk.install.open) {
       msg.textContent = 'The Second Brain app is installed on this computer. Open it to use your folders.';
@@ -192,7 +203,8 @@ function renderGate() {
       install.textContent = 'Install as app';
       install.hidden = false;
     } else {
-      msg.textContent = 'Folder access works when the dashboard is installed as an app from the Claude desktop app on a Mac, Windows or Linux computer.';
+      msg.textContent = 'Installing isn\u2019t offered in this window. In the Claude desktop app on your PC or Mac, open Second Brain on its full page (or beside a chat, not in a pop-out window), come back to Files and press "Check again". You can also use "Install as app" in the artifact\u2019s menu (⋯).';
+      $('#files-recheck').hidden = false;
     }
     return;
   }
@@ -437,6 +449,7 @@ function bindFiles() {
   $('#files-install').addEventListener('click', async () => {
     const inst = FX.desk && FX.desk.install;
     if (!inst) return;
+    if (FX.installState !== 'installed' && FX.installState !== 'available') return;
     try {
       if (FX.installState === 'installed' && inst.open) { await inst.open(); return; }
       const r = await inst.request();
@@ -446,6 +459,13 @@ function bindFiles() {
         renderGate();
       } else if (r === 'failed' || r === 'unavailable') toast('Installing isn\u2019t possible here. Use "Install as app" in the Claude desktop app.');
     } catch { toast('Installing isn\u2019t possible here. Use "Install as app" in the Claude desktop app.'); }
+  });
+  $('#files-recheck').addEventListener('click', async () => {
+    if (FX.desk && FX.desk.fs) return refreshPermission();
+    if (!FX.desk) { try { FX.desk = await window.claude.use('desktop'); } catch { FX.desk = null; } if (FX.desk && FX.desk.fs) { location.reload(); return; } }
+    try { FX.installState = FX.desk && FX.desk.install ? await FX.desk.install.state() : 'unavailable'; } catch { FX.installState = 'unavailable'; }
+    renderGate();
+    toast(FX.installState === 'available' ? 'You can install it now' : 'Still not available in this window');
   });
   $('#files-grant').addEventListener('click', async () => {
     const d = FX.desk;
@@ -458,14 +478,15 @@ function bindFiles() {
 }
 
 async function initFiles() {
+  bindFiles();
+  renderFiles();
   if (!IN_CLAUDE) return; // the plain web version has no folder access
   let desk = null;
   try { desk = await window.claude.use('desktop'); } catch { desk = null; }
-  if (!desk) return;
   FX.desk = desk;
-  bindFiles();
+  FX.deskChecked = true;
+  if (!desk) { renderGate(); return; }
   if (desk.fs) {
-    $('#nav-files').hidden = false;
     setupWindow();
     setupNotify();
     try { FX.platform = await desk.os.platform(); } catch { FX.platform = ''; }
@@ -475,9 +496,6 @@ async function initFiles() {
     return;
   }
   try { FX.installState = desk.install ? await desk.install.state() : 'unavailable'; } catch { FX.installState = 'unavailable'; }
-  if (FX.installState === 'available' || FX.installState === 'installed') {
-    $('#nav-files').hidden = false;
-    renderFiles();
-  }
+  renderGate();
 }
 initFiles();

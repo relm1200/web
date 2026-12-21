@@ -567,7 +567,11 @@ await shot('mobile');
 
 // ---------------- Desktop app: your own folders (fake Claude desktop runtime over a temp folder) ----------------
 {
-  assert.equal(await page.locator('#nav-files').isVisible(), false, 'no Files section in the plain web version');
+  // Plain web version: Files explains where folders work
+  await page.goto(pageUrl + '#files');
+  assert.match(await page.textContent('#files-gate-msg'), /Claude desktop app/);
+  assert.equal(await page.locator('#files-main').isVisible(), false);
+  await page.goto(pageUrl + '#today');
   const home = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || '/tmp'), 'sb-home-'));
   const wavBytes = (secs) => {
     const rate = 8000, n = rate * secs, b = Buffer.alloc(44 + n * 2);
@@ -621,7 +625,7 @@ await shot('mobile');
         shell: { openPath: async (p) => { window.__opened.push(p); }, showItemInFolder: async (p) => { window.__shown.push(p); } },
         notification: { show: async ({ body }) => { window.__notes.push(body); } },
       };
-      const caps = { desktop, user: { id: async () => 'viewer-1' } };
+      const caps = { desktop: mode === 'none' ? null : desktop, user: { id: async () => 'viewer-1' } };
       window.claude = Object.freeze({ use: async (n) => { await new Promise((r) => setTimeout(r, 10)); return caps[n] || null; } });
     }, mode);
     const pg = await c.newPage();
@@ -636,6 +640,11 @@ await shot('mobile');
   await inst.pg.waitForSelector('#files-install:not([hidden])');
   assert.equal(await inst.pg.textContent('#files-install'), 'Install as app');
   await inst.c.close();
+  // Inside Claude where apps can't be installed (browser, phone): say what to do instead
+  const none = await openDesk('none');
+  await none.pg.waitForFunction(() => /can\u2019t install apps/.test(document.querySelector('#files-gate-msg').textContent));
+  assert.ok(await none.pg.locator('#files-recheck').isVisible());
+  await none.c.close();
 
   // Installed app
   const { c, pg } = await openDesk('app');
