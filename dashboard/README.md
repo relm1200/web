@@ -85,7 +85,14 @@ Show it as a **Board** (drag cards between status columns) or by **People** (eve
 
 ## Look
 
-The default **Liquid** theme uses a sci-fi HUD style across the whole dashboard. It has a fine grid behind everything, corner brackets on panels, and labels in tracked capitals. The clock and timer use instrument-style digits, and the focus timer has a turning ring. It keeps Liquid's navy, pink and soft-blue colors. The shortcut tiles are pastel-to-purple, with big centered icons. Text is set in Sora, a modern sans-serif font bundled with the dashboard (SIL Open Font License, see `fonts/OFL-Sora.txt`). The theme button in the sidebar still switches to Console or Light. Moving parts stop if your device is set to reduce motion.
+Click the theme button (◆) at the bottom of the sidebar, or **Theme** on a phone, to open the theme picker. Each theme has a small preview. Your choice applies right away and is saved on that device only, so your PC and tablet can each use a different theme.
+
+- **Ember** (the default): charcoal panels with an orange accent and green and red numbers, like the TP2OS dashboard. The menu is a side rail on wide screens.
+- **Liquid:** navy and pink glass with a sci-fi HUD frame. It has a fine grid, corner brackets and pastel-to-purple tiles, with text in Sora, a modern font bundled with the dashboard (SIL Open Font License, see `fonts/OFL-Sora.txt`).
+- **Console:** midnight-blue glass, like a game console menu.
+- **Light:** bright and clean, for daytime.
+
+A device that was on the old default (Liquid) moves to Ember once. Anything you pick after that is kept. Moving parts stop if your device is set to reduce motion.
 
 ## Mind Map
 

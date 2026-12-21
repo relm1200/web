@@ -129,7 +129,10 @@ const AREAS = { work: ['💼', 'Work'], home: ['🏠', 'Home'], personal: ['🙂
 const AREA_KEYS = Object.keys(AREAS);
 const PROJECT_STATUS = { todo: 'Not started', doing: 'In progress', waiting: 'Waiting on someone', blocked: 'Blocked', done: 'Done' };
 const SINGLETONS = ['top3', 'focus', 'settings'];
-const THEMES = ['liquid', 'console', 'light'];
+const THEMES = ['ember', 'liquid', 'console', 'light'];
+// Ember became the default in v2 of the theme list. A device still on the old default (Liquid)
+// moves to Ember once; after that, whatever the person picks is kept.
+const SKIN_VERSION_KEY = 'secondbrain.skinv';
 const EQ_FREQS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 const clampDb = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.round(Math.max(-12, Math.min(12, n)) * 2) / 2 : 0; };
 function normEq(e) {
@@ -151,7 +154,7 @@ function defaults() {
     tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [], mapnodes: [],
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
-    settings: { theme: 'liquid', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq() },
+    settings: { theme: 'ember', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq() },
     deleted: {},
     stamps: { top3: 0, focus: 0, settings: 0 },
   };
@@ -239,7 +242,7 @@ function normalize(raw) {
   }
   if (raw.settings) {
     const s = raw.settings;
-    d.settings.theme = THEMES.includes(s.theme) ? s.theme : 'liquid'; // old 'dark' default → new Liquid look
+    d.settings.theme = THEMES.includes(s.theme) ? s.theme : 'ember'; // unknown or old 'dark' → the default
     d.settings.work = clampInt(s.work, 1, 180, 25);
     d.settings.brk = clampInt(s.brk, 1, 60, 5);
     d.settings.remindTime = TIME_RE.test(s.remindTime) ? s.remindTime : '09:00';
@@ -401,18 +404,68 @@ function renderHeader() {
 }
 
 // Skins live on data-skin (not data-theme: the Claude page sets data-theme on <html> itself).
-const THEME_NAMES = { liquid: 'Liquid', console: 'Console', light: 'Light' };
-const THEME_ICONS = { liquid: '✦', console: '☾', light: '☀' };
+const THEME_NAMES = { liquid: 'Liquid', ember: 'Ember', console: 'Console', light: 'Light' };
+const THEME_ICONS = { liquid: '✦', ember: '◆', console: '☾', light: '☀' };
+const THEME_INFO = {
+  ember: 'Charcoal panels with an orange accent, like your TP2OS dashboard. The default.',
+  liquid: 'Navy and pink glass with the sci-fi HUD frame.',
+  console: 'Midnight-blue glass, like a game console menu.',
+  light: 'Bright and clean, for daytime.',
+};
+function migrateDefaultSkin() {
+  try {
+    if (localStorage.getItem(SKIN_VERSION_KEY) === '2') return;
+    if (state.settings.theme === 'liquid') { state.settings.theme = 'ember'; save(); }
+    localStorage.setItem(SKIN_VERSION_KEY, '2');
+  } catch { /* storage unavailable: keep the current theme */ }
+}
 function applyTheme() {
-  const t = THEMES.includes(state.settings.theme) ? state.settings.theme : 'liquid';
+  const t = THEMES.includes(state.settings.theme) ? state.settings.theme : 'ember';
   document.documentElement.dataset.skin = t;
-  const next = THEMES[(THEMES.indexOf(t) + 1) % THEMES.length];
+  document.documentElement.toggleAttribute('data-rail', t === 'liquid' || t === 'ember'); // side rail layout
   const btn = $('#theme-toggle');
   btn.textContent = THEME_ICONS[t];
-  btn.title = `Theme: ${THEME_NAMES[t]} (switch to ${THEME_NAMES[next]})`;
+  btn.title = `Theme: ${THEME_NAMES[t]}. Choose a theme`;
   btn.setAttribute('aria-label', btn.title);
+  $$('#theme-options .theme-opt').forEach((o) => o.setAttribute('aria-checked', String(o.dataset.theme === t)));
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'console' ? '#071231' : '#0d1040';
+  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'console' ? '#071231' : t === 'ember' ? '#23262d' : '#0d1040';
+}
+
+// Theme picker: one card per theme with a small preview; choosing applies at once.
+function setTheme(t) {
+  if (!THEMES.includes(t) || state.settings.theme === t) return;
+  state.settings.theme = t;
+  save();
+  applyTheme();
+}
+function openThemePicker() {
+  const box = $('#theme-options');
+  if (!box.childElementCount) {
+    for (const t of THEMES) {
+      box.append(h('button', {
+        type: 'button', class: 'theme-opt', role: 'radio', dataset: { theme: t },
+        onclick: () => setTheme(t),
+        onkeydown: (e) => {
+          const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+          if (!d) return;
+          e.preventDefault();
+          const next = THEMES[(THEMES.indexOf(t) + d + THEMES.length) % THEMES.length];
+          setTheme(next);
+          box.querySelector(`[data-theme="${next}"]`).focus();
+        },
+      },
+      h('span', { class: `theme-swatch sw-${t}`, 'aria-hidden': 'true' },
+        h('span', { class: 'sw-rail' }), h('span', { class: 'sw-card' }), h('span', { class: 'sw-card' }), h('span', { class: 'sw-pill' })),
+      h('span', { class: 'theme-name' }, THEME_ICONS[t] + ' ' + THEME_NAMES[t]),
+      h('span', { class: 'theme-desc small muted' }, THEME_INFO[t])));
+    }
+  }
+  applyTheme();
+  const dlg = $('#theme-dialog');
+  if (!dlg.open) dlg.showModal();
+  const cur = box.querySelector('[aria-checked="true"]');
+  if (cur) cur.focus();
 }
 
 /* ---------------- Today: Top 3 ---------------- */
@@ -2276,12 +2329,7 @@ function init() {
 
   // Player, theme, backup
   $('#player-close').addEventListener('click', closePlayer);
-  $('#theme-toggle').addEventListener('click', () => {
-    const cur = THEMES.indexOf(state.settings.theme);
-    state.settings.theme = THEMES[(cur + 1) % THEMES.length];
-    save();
-    applyTheme();
-  });
+  $('#theme-toggle').addEventListener('click', openThemePicker);
   $('#export-btn').addEventListener('click', exportBackup);
   $('#import-btn').addEventListener('click', () => $('#import-file').click());
   $('#import-file').addEventListener('change', (e) => { importBackup(e.target.files[0]); e.target.value = ''; });
@@ -2313,6 +2361,7 @@ function init() {
   rollover();
   if (!storage.ok) $('#storage-warning').hidden = false;
   else save();
+  migrateDefaultSkin();
   applyTheme();
   timerSetMode('work');
   showView();

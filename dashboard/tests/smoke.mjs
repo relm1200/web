@@ -1118,7 +1118,9 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await tab.pg.locator('#task-list li', { hasText: 'Buy milk' }).locator('button[aria-label="Delete task"]').click();
   await pc.pg.fill('#task-text', 'PC task');
   await pc.pg.click('#task-form button[type=submit]');
-  await pc.pg.click('#theme-toggle'); // Liquid → Console on the PC only
+  await pc.pg.click('#theme-toggle'); // theme picker: Liquid → Console on the PC only
+  await pc.pg.click('#theme-options [data-theme="console"]');
+  await pc.pg.click('#theme-dialog button[value="done"]');
   // Both devices may write at nearly the same moment (the PC's automatic sync is also running);
   // whichever write lost is re-uploaded on the next round.
   await syncAndWait(tab.pg);
@@ -1134,11 +1136,32 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
     assert.ok(notes.includes('Tablet idea'), `${name} has tablet note`);
   }
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'console');
-  assert.equal(await tab.pg.getAttribute('html', 'data-skin'), 'liquid', 'theme stays per device');
+  assert.equal(await tab.pg.getAttribute('html', 'data-skin'), 'ember', 'theme stays per device (tablet keeps the default, Ember)');
   await pc.pg.click('#theme-toggle');
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'second click: Light');
+  assert.ok(await pc.pg.isVisible('#theme-dialog'), 'theme picker opens');
+  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 4);
+  assert.equal(await pc.pg.getAttribute('#theme-options [data-theme="console"]', 'aria-checked'), 'true', 'current theme is marked');
+  await pc.pg.click('#theme-options [data-theme="light"]');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'picking Light applies it at once');
+  await pc.pg.keyboard.press('ArrowRight'); // arrows move through the themes (Light wraps to Ember)
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'ember', 'arrow key: Ember');
+  assert.equal(await pc.pg.getAttribute('html', 'data-rail'), '', 'Ember uses the side rail');
+  await pc.pg.keyboard.press('ArrowRight');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'arrow key: Liquid');
+  await pc.pg.click('#theme-dialog button[value="done"]');
+  assert.ok(!(await pc.pg.isVisible('#theme-dialog')), 'Done closes the picker');
+  await pc.pg.reload();
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'a chosen theme is kept (no switch back to the default)');
+
+  // A device still on the old default (Liquid, no skin version yet) moves to Ember once
+  await pc.pg.evaluate(() => localStorage.removeItem('secondbrain.skinv'));
+  await pc.pg.reload();
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'ember', 'old default Liquid moves to Ember');
   await pc.pg.click('#theme-toggle');
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'third click: back to Liquid');
+  await pc.pg.click('#theme-options [data-theme="liquid"]');
+  await pc.pg.click('#theme-dialog button[value="done"]');
+  await pc.pg.reload();
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'picking Liquid again is kept');
 
   // Top 3 typed on the PC today survives the tablet's new-day reset
   await pc.pg.fill('.top3-text[data-i="0"]', 'Ship it');
