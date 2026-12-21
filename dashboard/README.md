@@ -1,6 +1,6 @@
-# Second Brain: personal dashboard
+# Chadwick Core: personal dashboard
 
-A dark, game-console-style dashboard for time management and a "second brain", plus
+A dark, game-console-style dashboard for time management and a personal knowledge base ("second brain"), plus
 entertainment, music, favorite YouTube channels and research tools. Plain HTML, CSS and
 JavaScript: no build step, no accounts, no server.
 
@@ -68,7 +68,7 @@ How it works:
 - The theme (Liquid, Console or Light) stays per device. The token and passphrase are stored only on that device.
   Exported backups never include them.
 - To stop syncing on one device: Sync → *Turn off on this device*. To stop everywhere, also delete the
-  token (and, if you like, the "Second Brain sync (encrypted)" Gist) on GitHub.
+  token (and, if you like, the "Chadwick Core sync (encrypted)" Gist) on GitHub.
 
 Without sync, use **Export** (⤓) on one device and **Import** (⤒) on the other.
 
@@ -85,7 +85,7 @@ Show it as a **Board** (drag cards between status columns) or by **People** (eve
 
 ## Mind Map
 
-**Mind Map** in the menu shows your Second Brain as a map. Choose which map to see:
+**Mind Map** in the menu shows everything in Chadwick Core as a map. Choose which map to see:
 
 - **Everything:** one map with three branches from a center "Me" bubble: Research, Tasks & schedule, and Projects.
 - **Research:** your saved links, grouped by category, plus the resource notes from Brain.

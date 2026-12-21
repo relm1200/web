@@ -184,18 +184,18 @@ function renderGate() {
   grant.hidden = true;
   $('#files-recheck').hidden = true;
   if (!IN_CLAUDE) {
-    msg.textContent = 'Folders on your computer can be used when Second Brain runs as an app. Open your Second Brain in the Claude desktop app on your PC or Mac, go to Files and choose "Install as app".';
+    msg.textContent = 'Folders on your computer can be used when Chadwick Core runs as an app. Open Chadwick Core in the Claude desktop app on your PC or Mac, go to Files and choose "Install as app".';
     return;
   }
   if (!FX.deskChecked) { msg.textContent = 'Checking what this window can do…'; return; }
   if (!FX.desk) {
-    msg.textContent = 'This view of Claude can\u2019t install apps. Open Second Brain in the Claude desktop app on your PC or Mac (not a web browser or the phone or tablet app), then come back to Files. If you are already in the desktop app, update it to the latest version; desktop apps may also be turned off for your account.';
+    msg.textContent = 'This view of Claude can\u2019t install apps. Open Chadwick Core in the Claude desktop app on your PC or Mac (not a web browser or the phone or tablet app), then come back to Files. If you are already in the desktop app, update it to the latest version; desktop apps may also be turned off for your account.';
     $('#files-recheck').hidden = false;
     return;
   }
   if (!fsOn) {
     if (FX.installState === 'installed' && FX.desk.install.open) {
-      msg.textContent = 'The Second Brain app is installed on this computer. Open it to use your folders.';
+      msg.textContent = 'The Chadwick Core app is installed on this computer. Open it to use your folders.';
       install.textContent = 'Open app';
       install.hidden = false;
     } else if (FX.installState === 'available') {
@@ -203,7 +203,7 @@ function renderGate() {
       install.textContent = 'Install as app';
       install.hidden = false;
     } else {
-      msg.textContent = 'Installing isn\u2019t offered in this window. In the Claude desktop app on your PC or Mac, open Second Brain on its full page (or beside a chat, not in a pop-out window), come back to Files and press "Check again". You can also use "Install as app" in the artifact\u2019s menu (⋯).';
+      msg.textContent = 'Installing isn\u2019t offered in this window. In the Claude desktop app on your PC or Mac, open Chadwick Core on its full page (or beside a chat, not in a pop-out window), come back to Files and press "Check again". You can also use "Install as app" in the artifact\u2019s menu (⋯).';
       $('#files-recheck').hidden = false;
     }
     return;
@@ -455,7 +455,7 @@ function bindFiles() {
       const r = await inst.request();
       if (r === 'installed') {
         FX.installState = await inst.state().catch(() => 'installed');
-        toast('Installing… Open "Second Brain" from your apps when it\u2019s ready.');
+        toast('Installing… Open "Chadwick Core" from your apps when it\u2019s ready.');
         renderGate();
       } else if (r === 'failed' || r === 'unavailable') toast('Installing isn\u2019t possible here. Use "Install as app" in the Claude desktop app.');
     } catch { toast('Installing isn\u2019t possible here. Use "Install as app" in the Claude desktop app.'); }

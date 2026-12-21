@@ -1,6 +1,6 @@
 /* Mind maps: see your research, your tasks and schedule, and your projects as maps.
    Four maps to choose from: Everything, Research, Tasks & schedule, and Projects. They build
-   themselves from what's already in the Second Brain and stay up to date. On top of that you can
+   themselves from what's already in Chadwick Core and stay up to date. On top of that you can
    hang your own bubbles off any bubble (they sync like everything else), drag bubbles around (the
    arrangement is kept on this device, since screens differ), fold branches away, and search.
    There's also an Outline view of the same tree, handy on a phone.
@@ -16,7 +16,7 @@ const MM_H = 34, MM_ROOT_H = 50, MM_VGAP = 12, MM_SIDE_GAP = 26, MM_HGAP = 54, M
 const MM_LIMIT = { tasks: 25, steps: 6, items: 40 };
 
 const MM = {
-  map: 'all', mode: 'map', sel: null, q: '',
+  map: 'all', mode: 'orbit', sel: null, q: '',
   view: { x: 0, y: 0, k: 1 }, views: {}, // pan/zoom per map
   tree: null, index: new Map(), laid: new Map(), els: new Map(), edges: [],
   dirty: true,
@@ -28,11 +28,14 @@ const mmStore = {
 {
   const p = mmStore.get('secondbrain.mmap', {});
   if (MAP_KINDS.includes(p.map)) MM.map = p.map;
-  if (p.mode === 'outline') MM.mode = 'outline';
+  if (['orbit', 'map', 'outline'].includes(p.mode)) MM.mode = p.mode;
 }
 const mmPos = mmStore.get('secondbrain.mmpos', {});   // { map: { key: [dx, dy] } }  how far you moved a bubble
 const mmFold = mmStore.get('secondbrain.mmfold', {}); // { map: { key: true|false } } folded or unfolded by you
 const mmPrefs = () => mmStore.set('secondbrain.mmap', { map: MM.map, mode: MM.mode });
+// Orbit and Tree lay bubbles out differently, so each keeps its own moves and zoom
+const mmPosKey = () => (MM.mode === 'orbit' ? MM.map + '@orbit' : MM.map);
+const mmViewKey = () => MM.map + '@' + MM.mode;
 
 /* ---------------- Building the trees from your data ---------------- */
 function mmNode(key, label, kind, extra = {}) { return { key, label, kind, children: [], ...extra }; }
@@ -179,13 +182,13 @@ function mmMeasure(text, root) {
   mmCtx.font = `${root ? '600 17px' : '500 14px'} ${fam}`;
   return mmCtx.measureText(text).width;
 }
-function mmFit(text, root) {
-  const max = MM_MAXW - MM_PAD;
+function mmFit(text, root, maxW = MM_MAXW) {
+  const max = maxW - MM_PAD;
   let w = mmMeasure(text, root);
   if (w <= max) return { text, w: Math.ceil(w) + MM_PAD };
   let lo = 1, hi = text.length;
   while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (mmMeasure(text.slice(0, mid) + '…', root) <= max) lo = mid; else hi = mid - 1; }
-  return { text: text.slice(0, lo).trimEnd() + '…', w: MM_MAXW };
+  return { text: text.slice(0, lo).trimEnd() + '…', w: maxW };
 }
 function mmLayout(root) {
   const laid = new Map();
@@ -228,7 +231,7 @@ function mmWhere(key) {
   const L = MM.laid.get(key);
   if (!L) return null;
   let x = L.x, y = L.y;
-  const moved = mmPos[MM.map] || {};
+  const moved = mmPos[mmPosKey()] || {};
   for (let n = L.n; n; n = n.parent) { const o = moved[n.key]; if (o) { x += o[0]; y += o[1]; } }
   return { x, y };
 }
@@ -279,13 +282,18 @@ function mmDrawMap() {
     nodesG.append(g); MM.els.set(key, { g, n });
   }
   svg.querySelector('.mm-world').replaceChildren(edgesG, nodesG);
+  MM.decoG = null;
   mmPlace();
 }
 function mmPlace() {
+  if (MM.decoG) { const c = mmWhere(MM.tree.key); if (c) MM.decoG.setAttribute('transform', `translate(${c.x.toFixed(1)},${c.y.toFixed(1)})`); }
   for (const [key, { g }] of MM.els) { const p = mmWhere(key); g.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`); }
   for (const e of MM.edges) {
     const a = mmWhere(e.from), b = mmWhere(e.to);
-    e.path.setAttribute('d', mmEdgePath(a, b, MM.laid.get(e.from).n.w, MM.laid.get(e.to).n.w));
+    const d = MM.mode === 'orbit' ? mmOrbitEdge(a, b) : mmEdgePath(a, b, MM.laid.get(e.from).n.w, MM.laid.get(e.to).n.w);
+    e.path.setAttribute('d', d);
+    if (e.glow) e.glow.setAttribute('d', d);
+    if (e.flow) e.flow.setAttribute('d', d);
   }
   mmApplyView();
 }
@@ -298,7 +306,11 @@ function mmApplyView() {
 }
 function mmBounds() {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const [key, { n }] of MM.els) { const p = mmWhere(key); x0 = Math.min(x0, p.x - n.w / 2 - 30); x1 = Math.max(x1, p.x + n.w / 2 + 30); y0 = Math.min(y0, p.y - n.h / 2); y1 = Math.max(y1, p.y + n.h / 2); }
+  for (const [key, { n }] of MM.els) {
+    const p = mmWhere(key);
+    const e = MM.mode === 'orbit' && n.ext ? n.ext : [-n.w / 2 - 30, n.w / 2 + 30, -n.h / 2, n.h / 2];
+    x0 = Math.min(x0, p.x + e[0]); x1 = Math.max(x1, p.x + e[1]); y0 = Math.min(y0, p.y + e[2]); y1 = Math.max(y1, p.y + e[3]);
+  }
   return { x0, y0, x1, y1 };
 }
 function mmFitView() {
@@ -306,9 +318,14 @@ function mmFitView() {
   const W = svg.clientWidth, H = svg.clientHeight;
   if (!W || !H || !MM.els.size) return;
   const b = mmBounds();
-  const k = Math.max(W < 600 ? 0.38 : 0.5, Math.min(1.15, (W - 40) / (b.x1 - b.x0), (H - 40) / (b.y1 - b.y0)));
+  if (MM.mode === 'orbit') { // keep the core in the middle of the screen
+    const c = mmWhere(MM.tree.key);
+    const hw = Math.max(c.x - b.x0, b.x1 - c.x), hh = Math.max(c.y - b.y0, b.y1 - c.y);
+    b.x0 = c.x - hw; b.x1 = c.x + hw; b.y0 = c.y - hh; b.y1 = c.y + hh;
+  }
+  const k = Math.max(MM.mode === 'orbit' ? 0.28 : W < 600 ? 0.38 : 0.5, Math.min(1.15, (W - 40) / (b.x1 - b.x0), (H - 40) / (b.y1 - b.y0)));
   MM.view = { k, x: W / 2 - ((b.x0 + b.x1) / 2) * k, y: H / 2 - ((b.y0 + b.y1) / 2) * k };
-  MM.views[MM.map] = MM.view;
+  MM.views[mmViewKey()] = MM.view;
   mmApplyView();
 }
 function mmZoom(f, cx, cy) {
@@ -317,15 +334,230 @@ function mmZoom(f, cx, cy) {
   const v = MM.view;
   const k = Math.max(0.2, Math.min(3, v.k * f));
   MM.view = { k, x: cx - (cx - v.x) * (k / v.k), y: cy - (cy - v.y) * (k / v.k) };
-  MM.views[MM.map] = MM.view;
+  MM.views[mmViewKey()] = MM.view;
   mmApplyView();
 }
 function mmCenterOn(key) {
   const p = mmWhere(key); const svg = $('#mm-svg');
   if (!p || !svg.clientWidth) return;
   MM.view = { ...MM.view, x: svg.clientWidth / 2 - p.x * MM.view.k, y: svg.clientHeight / 2 - p.y * MM.view.k };
-  MM.views[MM.map] = MM.view;
+  MM.views[mmViewKey()] = MM.view;
   mmApplyView();
+}
+
+/* ---------------- Orbit: the circular "core" view ----------------
+   The center is a glowing core. The main branches sit on the first ring as badges, and
+   everything below them sits on rings further out, each branch keeping its own slice of the
+   circle. Rings, arcs and a radar sweep turn slowly, and pulses run along the lines from the
+   core outward. All of it stops for people who ask their system for less motion. */
+const MM_CORE_R = 78;
+const MM_ICON_RE = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})[\uFE0F\u200D\p{Extended_Pictographic}\p{Emoji_Modifier}]*)\s+/u;
+function mmSplitIcon(label) {
+  const m = label.match(MM_ICON_RE);
+  return m ? { icon: m[1], text: label.slice(m[0].length) } : { icon: '', text: label };
+}
+function mmOrbitLayout(root) {
+  const laid = new Map();
+  const vis = (n) => (mmFolded(n) ? [] : n.children);
+  let maxD = 0;
+  const prep = (n) => {
+    maxD = Math.max(maxD, n.depth);
+    if (n.depth === 1) {
+      const f = mmFit(mmSplitIcon(n.label).text.toUpperCase(), false);
+      n.shortU = f.text; const hw = Math.max(42, f.w * 0.92 / 2);
+      n.w = hw * 2; n.h = 80; n.ext = [-hw, hw, -42, 66];
+    } else if (n.depth > 1) {
+      const f = mmFit(n.label, false, n.children.length ? 190 : 175);
+      n.short = f.text; n.lw = f.w - MM_PAD * 0.8;
+      if (n.children.length) { n.w = Math.max(28, n.lw); n.h = 44; n.ext = [-Math.max(16, n.lw / 2), Math.max(16, n.lw / 2), -16, 36]; }
+      else { n.w = 2 * (n.lw + 18); n.h = 24; }
+    } else { n.w = n.h = MM_CORE_R * 2; n.ext = [-MM_CORE_R - 40, MM_CORE_R + 40, -MM_CORE_R - 40, MM_CORE_R + 40]; }
+    vis(n).forEach(prep);
+  };
+  prep(root);
+  const R = [0, 205];
+  for (let d = 2; d <= maxD; d++) R[d] = R[d - 1] + (d === 2 ? 165 : 205);
+  const arc = (n) => (n.depth === 1 ? Math.max(110, n.w + 24) : n.children.length ? Math.max(46, Math.min(n.lw + 10, 120)) : 24);
+  const need = (n) => { const own = arc(n) / R[n.depth]; const k = vis(n); return k.length ? Math.max(own, k.reduce((t, c) => t + need(c), 0)) : own; };
+  const kids = vis(root);
+  let total = kids.reduce((t, c) => t + need(c), 0);
+  const room = Math.PI * 2 * 0.94;
+  if (total > room) { const f = total / room; for (let d = 1; d < R.length; d++) R[d] *= f; total = room; }
+  const put = (n, ang) => {
+    const r = R[n.depth];
+    const x = r * Math.cos(ang), y = r * Math.sin(ang);
+    const side = Math.cos(ang) >= -1e-6 ? 1 : -1;
+    if (n.depth > 1 && !n.children.length) { // label runs outward along its spoke
+      const dx = Math.cos(ang) * (n.lw + 18), dy = Math.sin(ang) * (n.lw + 18);
+      n.ext = [Math.min(0, dx) - 12, Math.max(0, dx) + 12, Math.min(0, dy) - 12, Math.max(0, dy) + 12];
+    }
+    laid.set(n.key, { n, x, y, side, ang, r });
+  };
+  const place = (n, a0, a1, spread) => {
+    const k = vis(n);
+    if (!k.length) return;
+    const needs = k.map(need), sum = needs.reduce((t, v) => t + v, 0);
+    const scale = Math.min((a1 - a0) / sum, spread);
+    let a = (a0 + a1) / 2 - (sum * scale) / 2;
+    k.forEach((c, i) => {
+      const w = needs[i] * scale;
+      put(c, a + w / 2);
+      place(c, a, a + w, 1.35);
+      a += w;
+    });
+  };
+  laid.set(root.key, { n: root, x: 0, y: 0, side: 0, ang: 0, r: 0 });
+  if (kids.length) {
+    const first = need(kids[0]) * ((Math.PI * 2) / total);
+    const start = -Math.PI / 2 - first / 2; // first branch straight up
+    place(root, start, start + Math.PI * 2, Infinity);
+  }
+  MM.rings = R.slice(1, maxD + 1);
+  return laid;
+}
+function mmOrbitEdge(a, b) {
+  const ra = Math.hypot(a.x, a.y), rb = Math.hypot(b.x, b.y);
+  const ab = Math.atan2(b.y, b.x);
+  const aa = ra < 1 ? ab : Math.atan2(a.y, a.x);
+  const rm = (ra + rb) / 2;
+  const f = (v) => v.toFixed(1);
+  return `M${f(a.x)},${f(a.y)} C${f(rm * Math.cos(aa))},${f(rm * Math.sin(aa))} ${f(rm * Math.cos(ab))},${f(rm * Math.sin(ab))} ${f(b.x)},${f(b.y)}`;
+}
+function mmEnsureDefs(svg) {
+  if (svg.querySelector('#mm-core-grad')) return;
+  svg.prepend(sv('defs', {},
+    sv('radialGradient', { id: 'mm-core-grad', cx: '50%', cy: '42%', r: '62%' },
+      sv('stop', { offset: '0%', 'stop-color': '#bff6ff', 'stop-opacity': '.95' }),
+      sv('stop', { offset: '28%', 'stop-color': '#2fb6ff', 'stop-opacity': '.85' }),
+      sv('stop', { offset: '70%', 'stop-color': '#0a3f86', 'stop-opacity': '.92' }),
+      sv('stop', { offset: '100%', 'stop-color': '#031034', 'stop-opacity': '.98' })),
+    sv('radialGradient', { id: 'mm-badge-grad', cx: '50%', cy: '38%', r: '66%' },
+      sv('stop', { offset: '0%', 'stop-color': '#16407a' }),
+      sv('stop', { offset: '100%', 'stop-color': '#040c26' })),
+    sv('filter', { id: 'mm-glow', x: '-60%', y: '-60%', width: '220%', height: '220%' },
+      sv('feGaussianBlur', { stdDeviation: 5, result: 'b' }),
+      sv('feMerge', {}, sv('feMergeNode', { in: 'b' }), sv('feMergeNode', { in: 'SourceGraphic' })))));
+}
+const mmCirc = (r, part) => (2 * Math.PI * r * part).toFixed(1);
+function mmCore(n) {
+  const title = MM.map === 'all' ? 'CHADWICK CORE' : mmSplitIcon(n.label).text.toUpperCase();
+  // Long titles with a space go on two lines so they stay inside the disc.
+  const sp = title.length > 10 ? title.lastIndexOf(' ') : -1;
+  const lines = sp > 0 ? [title.slice(0, sp), title.slice(sp + 1)] : [title];
+  const longest = Math.max(...lines.map((l) => l.length));
+  const fs = Math.min(18, Math.max(9, 112 / (longest * 0.78)));
+  const R = MM_CORE_R;
+  return [
+    sv('circle', { class: 'mm-core-halo mm-pulse', r: R + 40 }),
+    sv('ellipse', { class: 'mm-core-orbit a mm-spin', rx: R + 56, ry: 30 }),
+    sv('ellipse', { class: 'mm-core-orbit b mm-spin rev slow', rx: R + 44, ry: 52 }),
+    sv('circle', { class: 'mm-core-ring mm-spin', r: R + 24, 'stroke-dasharray': '3 8' }),
+    sv('circle', { class: 'mm-core-arc mm-spin rev', r: R + 13, 'stroke-dasharray': `${mmCirc(R + 13, 0.3)} ${mmCirc(R + 13, 0.2)}` }),
+    sv('circle', { class: 'mm-core-disc', r: R, fill: 'url(#mm-core-grad)', filter: 'url(#mm-glow)' }),
+    sv('circle', { class: 'mm-core-grid', r: R - 11 }),
+    sv('circle', { class: 'mm-core-grid', r: R - 30 }),
+    ...lines.map((l, i) => sv('text', { class: 'mm-core-title', y: (lines.length > 1 ? -16 : -6) + i * (fs + 2), 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': fs.toFixed(1) }, l)),
+    sv('text', { class: 'mm-core-sub', y: lines.length > 1 ? 22 : 16, 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, 'MIND MAP'),
+    sv('text', { class: 'mm-core-sub dim', y: lines.length > 1 ? 37 : 32, 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, `${MM.index.size - 1} NODES`),
+  ];
+}
+function mmDrawOrbit() {
+  const svg = $('#mm-svg');
+  mmEnsureDefs(svg);
+  const rings = MM.rings || [];
+  const outer = (rings[rings.length - 1] || 205) + 130;
+  const deco = sv('g', { class: 'mm-deco', 'aria-hidden': 'true' });
+  for (let i = 0; i < 24; i++) {
+    const a = (i * Math.PI) / 12, r0 = MM_CORE_R + 60;
+    deco.append(sv('line', { class: 'mm-spoke' + (i % 6 ? '' : ' major'), x1: (Math.cos(a) * r0).toFixed(1), y1: (Math.sin(a) * r0).toFixed(1), x2: (Math.cos(a) * outer).toFixed(1), y2: (Math.sin(a) * outer).toFixed(1) }));
+  }
+  const sw = outer;
+  deco.append(sv('circle', { class: 'mm-sweep mm-spin slow', r: (sw / 2).toFixed(1), 'stroke-width': sw.toFixed(1), 'stroke-dasharray': `${mmCirc(sw / 2, 0.07)} ${mmCirc(sw / 2, 1)}` }));
+  rings.forEach((r, i) => deco.append(sv('circle', { class: 'mm-ring' + (i === 0 ? ' first' : ''), r: r.toFixed(1) })));
+  deco.append(sv('circle', { class: 'mm-ticks', r: outer.toFixed(1), 'stroke-dasharray': `1.6 ${(2 * Math.PI * outer / 144 - 1.6).toFixed(2)}` }));
+  deco.append(sv('circle', { class: 'mm-ticks major', r: outer.toFixed(1), 'stroke-dasharray': `2.4 ${(2 * Math.PI * outer / 24 - 2.4).toFixed(2)}` }));
+  deco.append(sv('circle', { class: 'mm-outer-arc mm-spin slow', r: (outer + 18).toFixed(1), 'stroke-dasharray': `${mmCirc(outer + 18, 0.12)} ${mmCirc(outer + 18, 0.13)}` }));
+  deco.append(sv('circle', { class: 'mm-outer-arc warm mm-spin rev slow', r: (outer + 30).toFixed(1), 'stroke-dasharray': `${mmCirc(outer + 30, 0.05)} ${mmCirc(outer + 30, 0.45)}` }));
+
+  const edgesG = sv('g', { class: 'mm-edges' + (MM.enter ? ' enter' : '') });
+  const nodesG = sv('g', { class: 'mm-nodes' + (MM.enter ? ' enter' : '') });
+  const busy = MM.laid.size > 160;
+  MM.els = new Map(); MM.edges = [];
+  for (const [key, L] of MM.laid) {
+    const n = L.n;
+    if (n.parent && MM.laid.has(n.parent.key)) {
+      const t = 't-' + (n.tone || 'blue'), main = n.depth === 1 ? ' main' : '';
+      const glow = sv('path', { class: `mm-edge-glow ${t}${main}` });
+      const path = sv('path', { class: `mm-edge ${t}${main}` });
+      edgesG.append(glow, path);
+      let flow = null;
+      if (!busy || n.depth === 1) { flow = sv('path', { class: `mm-flow ${t}${main}` }); edgesG.append(flow); }
+      MM.edges.push({ path, glow, flow, from: n.parent.key, to: key });
+    }
+    const folded = mmFolded(n);
+    const cls = ['mm-node', 'o-node', 'k-' + n.kind, 't-' + (n.tone || 'root'), 'd' + Math.min(n.depth, 4)];
+    if (n.done) cls.push('past');
+    if (n.late) cls.push('late');
+    if (n.kind === 'more') cls.push('muted');
+    if (MM.q) cls.push(mmMatches(n) ? 'hit' : 'dim');
+    if (MM.sel === key) cls.push('sel');
+    const label = n.label + (n.children.length ? (folded ? `, folded, ${n.children.length} inside` : `, ${n.children.length} inside`) : '');
+    const g = sv('g', { class: cls.join(' '), 'data-key': key, tabindex: n.kind === 'more' ? null : 0, role: n.kind === 'more' ? null : 'button', 'aria-label': label }, sv('title', {}, n.label));
+    const body = sv('g', { class: 'mm-body' });
+    const e = n.ext || [-20, 20, -20, 20];
+    body.append(sv('rect', { class: 'mm-hit', x: e[0], y: e[2], width: e[1] - e[0], height: e[3] - e[2], rx: 10 }));
+    if (n.kind === 'root') body.append(...mmCore(n));
+    else if (n.depth === 1) {
+      const { icon } = mmSplitIcon(n.label);
+      body.append(
+        sv('circle', { class: 'mm-badge-halo', r: 42 }),
+        sv('circle', { class: 'mm-badge-ring mm-spin', r: 37, 'stroke-dasharray': '12 5 2 5' }),
+        sv('circle', { class: 'mm-badge', r: 30, fill: 'url(#mm-badge-grad)', filter: 'url(#mm-glow)' }),
+        sv('circle', { class: 'mm-badge-inner', r: 23 }),
+        sv('text', { class: 'mm-icon', y: 1, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, icon || '◆'),
+        sv('text', { class: 'mm-blabel', y: 58, 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, n.shortU));
+    } else if (n.children.length) {
+      body.append(
+        sv('circle', { class: 'mm-dot-halo', r: 16 }),
+        sv('circle', { class: 'mm-hub', r: 10 }),
+        sv('circle', { class: 'mm-hub-dot', r: 3.5 }),
+        sv('text', { class: 'mm-label', y: 27, 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, n.short));
+    } else {
+      // outward along the spoke; on the left half turned around so it never reads upside down
+      const deg = (L.ang * 180) / Math.PI + (L.side > 0 ? 0 : 180);
+      const rot = `rotate(${deg.toFixed(2)})`;
+      body.firstChild.remove(); // swap the square hit area for one that follows the label
+      body.append(
+        sv('rect', { class: 'mm-hit', x: L.side > 0 ? -12 : -n.lw - 20, y: -12, width: n.lw + 32, height: 24, rx: 10, transform: rot }),
+        sv('circle', { class: 'mm-dot-halo', r: 11 }),
+        sv('circle', { class: 'mm-dot', r: 6 }),
+        sv('text', { class: 'mm-label', x: L.side * 15, y: 1, 'text-anchor': L.side > 0 ? 'start' : 'end', 'dominant-baseline': 'middle', transform: rot }, n.short));
+    }
+    g.append(body);
+    if (n.children.length && n.parent) {
+      const at = n.depth === 1 ? [27, -27] : [13, -13];
+      g.append(sv('g', { class: 'mm-fold', 'data-fold': key, transform: `translate(${at[0]},${at[1]})`, 'aria-hidden': 'true' },
+        sv('circle', { r: folded ? 10 : 8 }),
+        sv('text', { x: 0, y: 1, 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, folded ? String(Math.min(99, n.children.length)) : '−')));
+    }
+    nodesG.append(g); MM.els.set(key, { g, n });
+  }
+  svg.querySelector('.mm-world').replaceChildren(deco, edgesG, nodesG);
+  MM.decoG = deco;
+  mmPlace();
+}
+/* Readout in the corner: which map, and how much sits in each main branch */
+function mmReadout() {
+  const box = $('#mm-readout');
+  if (!box) return;
+  box.hidden = MM.mode !== 'orbit';
+  if (box.hidden) return;
+  const count = (n) => n.children.reduce((t, c) => t + 1 + count(c), 0);
+  box.replaceChildren(
+    h('div', { class: 'mm-ro-head' }, h('span', { class: 'mm-ro-dot', 'aria-hidden': 'true' }), 'Core online'),
+    h('div', { class: 'mm-ro-map' }, (MM_MAPS[MM.map] || MM_MAPS.all)[1]),
+    ...MM.tree.children.slice(0, 6).map((c) => h('div', { class: 'mm-ro-line t-' + (c.tone || 'blue') },
+      h('span', {}, mmSplitIcon(c.label).text), h('b', {}, String(count(c))))));
 }
 
 /* ---------------- Outline (same tree as a list) ---------------- */
@@ -387,7 +619,7 @@ function mmRenderPanel() {
   if (n.kind === 'resource' && safeUrl(n.ref.url)) acts.append(h('a', { class: 'btn primary', href: safeUrl(n.ref.url), target: '_blank', rel: 'noopener noreferrer' }, 'Open link ↗'));
   else if (n.kind !== 'mine' && n.kind !== 'root' && n.kind !== 'more' && (n.ref || n.go)) acts.append(h('button', { type: 'button', class: 'primary', onclick: () => mmGo(n) }, 'Open'));
   if (n.children.length && n.parent) acts.append(h('button', { type: 'button', onclick: () => { mmSetFold(n.key, !mmFolded(n)); MM.dirty = true; renderMindMap(); } }, mmFolded(n) ? 'Unfold branch' : 'Fold branch'));
-  if (MM.mode === 'map') acts.append(h('button', { type: 'button', class: 'ghost', onclick: () => mmCenterOn(n.key) }, 'Center'));
+  if (MM.mode !== 'outline') acts.append(h('button', { type: 'button', class: 'ghost', onclick: () => mmCenterOn(n.key) }, 'Center'));
   if (acts.childNodes.length) parts.push(acts);
 
   if (n.kind !== 'more') {
@@ -475,16 +707,19 @@ function renderMindMap() {
   }
   const hits = MM.q ? [...index.values()].filter(mmMatches).length : 0;
   $('#mm-count').textContent = MM.q ? (hits ? `${hits} found` : 'Nothing found') : `${index.size} bubbles`;
-  $('#mm-canvas').hidden = MM.mode !== 'map';
+  $('#mm-canvas').hidden = MM.mode === 'outline';
   $('#mm-outline').hidden = MM.mode !== 'outline';
-  $$('.mm-maponly').forEach((el) => { el.hidden = MM.mode !== 'map'; });
-  if (MM.mode === 'map') {
-    MM.laid = mmLayout(root);
-    mmDrawMap();
-    if (MM.views[MM.map]) { MM.view = MM.views[MM.map]; mmApplyView(); } else mmFitView();
+  $$('.mm-maponly').forEach((el) => { el.hidden = MM.mode === 'outline'; });
+  $('#mm-canvas').classList.toggle('hud', MM.mode === 'orbit');
+  if (MM.mode !== 'outline') {
+    if (MM.mode === 'orbit') { MM.laid = mmOrbitLayout(root); mmDrawOrbit(); }
+    else { MM.laid = mmLayout(root); mmDrawMap(); }
+    if (MM.views[mmViewKey()]) { MM.view = MM.views[mmViewKey()]; mmApplyView(); } else mmFitView();
+    MM.enter = false;
   } else {
     $('#mm-outline').replaceChildren(h('ul', { class: 'mm-tree' }, mmOutline(root)));
   }
+  mmReadout();
   mmRenderPanel();
 }
 window.renderMindMap = renderMindMap;
@@ -521,7 +756,7 @@ function bindMindMap() {
     const p = local(e);
     if (node) {
       const key = node.dataset.key;
-      const o = (mmPos[MM.map] || {})[key] || [0, 0];
+      const o = (mmPos[mmPosKey()] || {})[key] || [0, 0];
       act = { type: 'node', key, sx: p.x, sy: p.y, o: [...o], moved: false };
     } else {
       act = { type: 'pan', sx: p.x, sy: p.y, vx: MM.view.x, vy: MM.view.y, moved: false };
@@ -539,13 +774,13 @@ function bindMindMap() {
     } else if (act.type === 'pan') {
       if (Math.hypot(p.x - act.sx, p.y - act.sy) > 3) act.moved = true;
       MM.view = { ...MM.view, x: act.vx + p.x - act.sx, y: act.vy + p.y - act.sy };
-      MM.views[MM.map] = MM.view;
+      MM.views[mmViewKey()] = MM.view;
       mmApplyView();
     } else if (act.type === 'node') {
       const dx = (p.x - act.sx) / MM.view.k, dy = (p.y - act.sy) / MM.view.k;
       if (!act.moved && Math.hypot(p.x - act.sx, p.y - act.sy) < 5) return;
       act.moved = true;
-      (mmPos[MM.map] ||= {})[act.key] = [act.o[0] + dx, act.o[1] + dy];
+      (mmPos[mmPosKey()] ||= {})[act.key] = [act.o[0] + dx, act.o[1] + dy];
       svg.classList.add('dragging');
       mmPlace();
     }
@@ -576,7 +811,7 @@ function bindMindMap() {
     if (node && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); mmSelect(node.dataset.key); return; }
     const step = 60;
     const pan = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
-    if (pan && !node) { e.preventDefault(); MM.view = { ...MM.view, x: MM.view.x + pan[0], y: MM.view.y + pan[1] }; MM.views[MM.map] = MM.view; mmApplyView(); }
+    if (pan && !node) { e.preventDefault(); MM.view = { ...MM.view, x: MM.view.x + pan[0], y: MM.view.y + pan[1] }; MM.views[mmViewKey()] = MM.view; mmApplyView(); }
     if (e.key === '+' || e.key === '=') { e.preventDefault(); mmZoom(1.2); }
     if (e.key === '-' || e.key === '_') { e.preventDefault(); mmZoom(1 / 1.2); }
   });
@@ -584,12 +819,12 @@ function bindMindMap() {
   $('#mm-maps').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-mmap]');
     if (!b || b.dataset.mmap === MM.map) return;
-    MM.map = b.dataset.mmap; MM.sel = null; mmPrefs(); renderMindMap();
+    MM.map = b.dataset.mmap; MM.sel = null; MM.enter = true; mmPrefs(); renderMindMap();
   });
   $('#mm-modes').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-mmode]');
     if (!b) return;
-    MM.mode = b.dataset.mmode; mmPrefs(); renderMindMap();
+    MM.mode = b.dataset.mmode; MM.enter = true; mmPrefs(); renderMindMap();
   });
   $('#mm-outline').addEventListener('click', (e) => {
     const b = e.target.closest('.mm-o-item');
@@ -603,9 +838,9 @@ function bindMindMap() {
   $('#mm-zoom-out').addEventListener('click', () => mmZoom(1 / 1.25));
   $('#mm-fit').addEventListener('click', mmFitView);
   $('#mm-tidy').addEventListener('click', () => {
-    delete mmPos[MM.map]; delete mmFold[MM.map];
+    delete mmPos[mmPosKey()]; delete mmFold[MM.map];
     mmStore.set('secondbrain.mmpos', mmPos); mmStore.set('secondbrain.mmfold', mmFold);
-    delete MM.views[MM.map];
+    delete MM.views[mmViewKey()];
     renderMindMap(); toast('Map tidied up');
   });
   $('#mm-new').addEventListener('click', () => {
@@ -613,8 +848,8 @@ function bindMindMap() {
     const inp = $('#mm-add-text');
     if (inp) { inp.scrollIntoView({ block: 'nearest' }); inp.focus(); }
   });
-  window.addEventListener('hashchange', () => { if (location.hash === '#mindmap') requestAnimationFrame(renderMindMap); });
-  window.addEventListener('resize', () => { if (!$('#view-mindmap').hidden && !MM.views[MM.map]) mmFitView(); });
+  window.addEventListener('hashchange', () => { if (location.hash === '#mindmap') { MM.enter = true; requestAnimationFrame(renderMindMap); } });
+  window.addEventListener('resize', () => { if (!$('#view-mindmap').hidden && !MM.views[mmViewKey()]) mmFitView(); });
 }
 
 function initMindMap() {

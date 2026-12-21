@@ -471,6 +471,21 @@ await shot('mobile');
   // Everything: one center with the three main branches
   await node('root:all').waitFor();
   for (const k of ['root:research', 'root:tasks', 'root:projects']) assert.equal(await node(k).count(), 1, k);
+  // Orbit is the default: a core in the middle, rings, moving links, and a readout
+  assert.equal(await mm.evaluate(() => MM.mode), 'orbit');
+  assert.ok(await mm.locator('#mm-canvas.hud').isVisible());
+  assert.equal(await mm.locator('#mm-svg .mm-core-disc').count(), 1);
+  assert.ok(await mm.locator('#mm-svg .mm-ring').count() >= 1);
+  assert.ok(await mm.locator('#mm-svg .mm-flow').count() >= 3);
+  assert.match(await mm.textContent('#mm-readout'), /Core online/i);
+  assert.ok(await mm.evaluate(() => { const c = mmWhere('root:all'); return ['root:research', 'root:tasks', 'root:projects'].every((k) => { const p = mmWhere(k); return Math.abs(Math.hypot(p.x - c.x, p.y - c.y) - MM.rings[0]) < 1; }); }), 'main branches sit on the first ring');
+  // Tree view still there, with its own layout; back to Orbit
+  await mm.click('#mm-modes button[data-mmode="map"]');
+  assert.equal(await mm.locator('#mm-canvas.hud').count(), 0);
+  assert.equal(await mm.locator('#mm-svg .mm-core-disc').count(), 0);
+  assert.equal(await mm.isVisible('#mm-readout'), false);
+  await mm.click('#mm-modes button[data-mmode="orbit"]');
+  await mm.locator('#mm-svg .mm-core-disc').waitFor();
   assert.match(await mm.textContent('#mm-count'), /bubbles/);
   // Research map: categories and saved links
   await mm.click('#mm-maps button[data-mmap="research"]');
@@ -526,10 +541,11 @@ await shot('mobile');
   await mm.mouse.up();
   const after = await node('res:r-k8s').boundingBox();
   assert.ok(Math.abs(after.y - before.y - 60) < 3 && Math.abs(after.x - before.x - 40) < 3, 'child follows the dragged bubble');
-  assert.ok(await mm.evaluate(() => !!JSON.parse(localStorage.getItem('secondbrain.mmpos')).research['res:cat:it']));
+  assert.ok(await mm.evaluate(() => !!JSON.parse(localStorage.getItem('secondbrain.mmpos'))[mmPosKey()]['res:cat:it']));
+  assert.equal(await mm.evaluate(() => mmPosKey()), 'research@orbit');
   assert.equal(await mm.locator('#mm-panel-body h4.mm-p-title').count(), 0, 'a drag is not a click');
   await mm.click('#mm-tidy');
-  assert.equal(await mm.evaluate(() => (JSON.parse(localStorage.getItem('secondbrain.mmpos')).research)), undefined);
+  assert.equal(await mm.evaluate(() => (JSON.parse(localStorage.getItem('secondbrain.mmpos'))[mmPosKey()])), undefined);
   assert.ok(await mm.evaluate(() => { const p = mmWhere('res:r-k8s'), L = MM.laid.get('res:r-k8s'); return p.x === L.x && p.y === L.y; }));
   // Zoom buttons
   const z0 = await mm.evaluate(() => MM.view.k);
@@ -961,7 +977,7 @@ await shot('mobile');
   assert.ok(await sp.evaluate(() => !!navigator.serviceWorker.controller));
   await sctx.setOffline(true);
   await sp.reload();
-  assert.equal(await sp.textContent('.brand'), '◎Second Brain');
+  assert.equal(await sp.textContent('.brand'), '◎Chadwick Core');
   await sctx.setOffline(false);
   await sctx.close();
   server.close();

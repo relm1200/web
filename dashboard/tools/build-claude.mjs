@@ -22,7 +22,7 @@ for (const re of drop) {
   if (!re.test(html)) throw new Error('build-claude: expected to find ' + re);
   html = html.replace(re, '');
 }
-const search = 'A personal "second brain" dashboard with a console-style dark interface: today\'s tasks, Top 3, a focus timer, '
+const search = 'Chadwick Core: a personal dashboard with a console-style dark interface: today\'s tasks, Top 3, a focus timer, '
   + 'a calendar with recurring tasks and reminders, notes, and lists for shows, games, music, YouTube channels and research links. '
   + 'You add and tick off tasks, plan your day and keep notes; it saves to your account and works on desktop and tablet.';
 html = html.replace('</title>', `</title>\n  <meta name="claude:search" content="${search.replace(/"/g, '&quot;')}">`);

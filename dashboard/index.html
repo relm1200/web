@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Second Brain">
+  <meta name="apple-mobile-web-app-title" content="Chadwick Core">
   <link rel="manifest" href="manifest.webmanifest">
   <!-- Desktop app permissions (used only when installed as an app from the Claude desktop app) -->
   <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
@@ -16,14 +16,14 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org; frame-src https://www.youtube-nocookie.com https://open.spotify.com; media-src 'self' blob:; connect-src 'self' https://en.wikipedia.org https://api.github.com https://gist.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Second Brain</title>
+  <title>Chadwick Core</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">◎</span><span>Second Brain</span></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">◎</span><span>Chadwick Core</span></div>
     <nav class="nav" aria-label="Sections">
       <a href="#today" data-view="today"><span class="ico" aria-hidden="true">☀️</span><span class="lbl">Today</span><span class="badge" id="badge-today"></span></a>
       <a href="#calendar" data-view="calendar"><span class="ico" aria-hidden="true">📅</span><span class="lbl">Calendar</span></a>
@@ -78,7 +78,7 @@
       <h2 id="h-today" class="sr-only">Today</h2>
       <nav class="hub" aria-label="Shortcuts">
         <a class="tile t-cal" href="#calendar"><span class="tile-ico" aria-hidden="true">📅</span><span class="tile-name">Calendar</span><span class="tile-sub" id="tile-cal"></span></a>
-        <a class="tile t-brain" href="#brain"><span class="tile-ico" aria-hidden="true">🧠</span><span class="tile-name">Second Brain</span><span class="tile-sub" id="tile-brain"></span></a>
+        <a class="tile t-brain" href="#brain"><span class="tile-ico" aria-hidden="true">🧠</span><span class="tile-name">Brain</span><span class="tile-sub" id="tile-brain"></span></a>
         <a class="tile t-ent" href="#entertainment"><span class="tile-ico" aria-hidden="true">🎮</span><span class="tile-name">Watch &amp; Play</span><span class="tile-sub" id="tile-ent"></span></a>
         <a class="tile t-music" href="#music"><span class="tile-ico" aria-hidden="true">🎧</span><span class="tile-name">Music</span><span class="tile-sub" id="tile-music"></span></a>
         <a class="tile t-yt" href="#youtube"><span class="tile-ico" aria-hidden="true">▶️</span><span class="tile-name">YouTube</span><span class="tile-sub" id="tile-yt"></span></a>
@@ -256,7 +256,7 @@
     <!-- BRAIN -->
     <section class="view" id="view-brain" data-view="brain" aria-labelledby="h-brain" hidden>
       <div class="view-head">
-        <h2 id="h-brain">Second Brain</h2>
+        <h2 id="h-brain">Brain</h2>
         <div class="row">
           <input type="search" id="note-search" placeholder="Search notes…  ( / )" aria-label="Search notes">
           <button id="new-note" class="primary" type="button">New note</button>
@@ -445,8 +445,9 @@
         <h2 id="h-mindmap">Mind Map</h2>
         <div class="row">
           <div class="seg" id="mm-modes" role="group" aria-label="Show as">
-            <button type="button" data-mmode="map">Map</button>
-            <button type="button" data-mmode="outline">Outline</button>
+            <button type="button" data-mmode="orbit" title="Circular view around a glowing core">Orbit</button>
+            <button type="button" data-mmode="map" title="Classic left-and-right branches">Tree</button>
+            <button type="button" data-mmode="outline" title="Indented list, easiest on a phone">Outline</button>
           </div>
           <button id="mm-new" class="primary" type="button">＋ Bubble</button>
         </div>
@@ -464,6 +465,7 @@
       <div class="grid">
         <article class="card span-8 mm-card">
           <div id="mm-canvas" class="mm-canvas">
+            <div id="mm-readout" class="mm-readout" aria-hidden="true" hidden></div>
             <svg id="mm-svg" class="mm-svg" tabindex="0" role="application" aria-label="Mind map. Drag to move around, scroll to zoom, Tab to go through the bubbles." xmlns="http://www.w3.org/2000/svg"><g class="mm-world"></g></svg>
             <div class="mm-tools mm-maponly" role="group" aria-label="Map view">
               <button id="mm-zoom-out" type="button" class="icon-btn" aria-label="Zoom out" title="Zoom out">−</button>
@@ -620,7 +622,7 @@
       <ol class="sync-steps small">
         <li>Create a GitHub token: open
           <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">new fine-grained token ↗</a>,
-          name it &ldquo;Second Brain&rdquo;, pick an expiration, and under <em>Permissions → Account → Gists</em> choose <strong>Read and write</strong>.
+          name it &ldquo;Chadwick Core&rdquo;, pick an expiration, and under <em>Permissions → Account → Gists</em> choose <strong>Read and write</strong>.
           Nothing else is needed. Generate it and copy it.</li>
         <li>Paste it below and choose a passphrase you&rsquo;ll remember. <strong>It can&rsquo;t be recovered.</strong></li>
         <li>On your other device, do the same with the <strong>same passphrase</strong> (the same token is fine).</li>

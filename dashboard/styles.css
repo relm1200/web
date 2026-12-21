@@ -1,5 +1,5 @@
 /* =====================================================================
-   Second Brain: console-style UI
+   Chadwick Core: console-style UI
    Deep midnight gradients, frosted glass, large focusable tiles with a
    bright focus glow, pill controls and light, airy type.
    ===================================================================== */
@@ -1290,3 +1290,153 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 @media (max-width: 900px) and (min-width: 761px) {
   .nav a { padding: .3rem .32rem; font-size: .64rem; }
 }
+
+/* ================= Mind Map: Orbit (holographic core) =================
+   A dark display panel in every theme, cyan light with warm orange accents. */
+.mm-canvas.hud {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(30, 120, 230, .28) 0%, rgba(8, 32, 78, .55) 38%, rgba(2, 8, 26, .96) 78%),
+    #020818;
+  border: 1px solid rgba(63, 208, 255, .38);
+  box-shadow: inset 0 0 70px rgba(25, 130, 255, .22), 0 0 26px rgba(25, 130, 255, .16);
+}
+.mm-canvas.hud::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(rgba(63, 208, 255, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(63, 208, 255, .05) 1px, transparent 1px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px);
+  background-size: 44px 44px, 44px 44px, auto;
+}
+.mm-canvas.hud::after {
+  content: ""; position: absolute; inset: 9px; pointer-events: none;
+  --b: rgba(63, 208, 255, .85);
+  background:
+    linear-gradient(var(--b), var(--b)) top left / 26px 2px no-repeat, linear-gradient(var(--b), var(--b)) top left / 2px 26px no-repeat,
+    linear-gradient(var(--b), var(--b)) top right / 26px 2px no-repeat, linear-gradient(var(--b), var(--b)) top right / 2px 26px no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom left / 26px 2px no-repeat, linear-gradient(var(--b), var(--b)) bottom left / 2px 26px no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom right / 26px 2px no-repeat, linear-gradient(var(--b), var(--b)) bottom right / 2px 26px no-repeat;
+}
+.mm-canvas.hud .mm-svg { position: relative; z-index: 1; }
+.mm-canvas.hud .mm-tools { z-index: 2; background: rgba(3, 14, 40, .82); border-color: rgba(63, 208, 255, .45); box-shadow: 0 0 18px rgba(25, 130, 255, .25); }
+.mm-canvas.hud .mm-tools, .mm-canvas.hud .mm-tools button { color: #cdefff; }
+.mm-canvas.hud .mm-tools button { background: rgba(63, 208, 255, .08); border-color: rgba(63, 208, 255, .3); }
+.mm-canvas.hud .mm-tools button:hover { background: rgba(63, 208, 255, .22); }
+
+/* corner readout */
+.mm-readout {
+  position: absolute; left: 1.2rem; top: 1.1rem; z-index: 2; pointer-events: none;
+  font: 600 .68rem/1.55 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: .16em; text-transform: uppercase;
+  color: #9fe6ff; text-shadow: 0 0 8px rgba(63, 208, 255, .6); min-width: 12rem;
+}
+.mm-readout { background: rgba(2, 10, 30, .62); border: 1px solid rgba(63, 208, 255, .25); border-radius: 10px; padding: .55rem .75rem; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.mm-ro-head { display: flex; align-items: center; gap: .45rem; color: #4dffc8; text-shadow: 0 0 8px rgba(77, 255, 200, .6); }
+.mm-ro-dot { width: .5rem; height: .5rem; border-radius: 50%; background: #4dffc8; box-shadow: 0 0 10px #4dffc8; animation: mmPulseDot 1.8s ease-in-out infinite; }
+.mm-ro-map { color: #fff; font-size: .8rem; margin: .1rem 0 .35rem; }
+.mm-ro-line { display: flex; justify-content: space-between; gap: 1rem; border-left: 2px solid var(--mc); padding-left: .5rem; margin-top: .15rem; }
+.mm-ro-line b { color: var(--mc); font-weight: 700; }
+
+/* tones on the display: cool cyans with a warm accent */
+.mm-canvas.hud .t-pink, .mm-readout .t-pink { --mc: #ff9f43; }
+.mm-canvas.hud .t-blue, .mm-readout .t-blue { --mc: #3fd0ff; }
+.mm-canvas.hud .t-green, .mm-readout .t-green { --mc: #45ffc6; }
+.mm-canvas.hud .t-amber, .mm-readout .t-amber { --mc: #ffd04d; }
+.mm-canvas.hud .t-violet, .mm-readout .t-violet { --mc: #8fb6ff; }
+.mm-canvas.hud .t-teal, .mm-readout .t-teal { --mc: #2ff2ff; }
+.mm-canvas.hud .t-root { --mc: #3fd0ff; }
+
+/* backdrop */
+.hud .mm-spoke { stroke: rgba(63, 208, 255, .07); stroke-width: 1; }
+.hud .mm-spoke.major { stroke: rgba(63, 208, 255, .14); }
+.hud .mm-ring { fill: none; stroke: rgba(63, 208, 255, .2); stroke-width: 1; stroke-dasharray: 2 7; }
+.hud .mm-ring.first { stroke: rgba(63, 208, 255, .34); stroke-dasharray: none; }
+.hud .mm-ticks { fill: none; stroke: rgba(63, 208, 255, .45); stroke-width: 7; }
+.hud .mm-ticks.major { stroke: rgba(63, 208, 255, .85); stroke-width: 12; }
+.hud .mm-outer-arc { fill: none; stroke: rgba(63, 208, 255, .5); stroke-width: 2.5; }
+.hud .mm-outer-arc.warm { stroke: rgba(255, 159, 67, .75); stroke-width: 3.5; }
+.hud .mm-sweep { fill: none; stroke: #3fd0ff; stroke-opacity: .045; }
+
+/* links: a soft glow, a fine line, and pulses running outward */
+.hud .mm-edge-glow { fill: none; stroke: var(--mc); stroke-opacity: .1; stroke-width: 7; stroke-linecap: round; }
+.hud .mm-edge-glow.main { stroke-width: 11; stroke-opacity: .14; }
+.hud .mm-edge { stroke-opacity: .55; stroke-width: 1.3; }
+.hud .mm-edge.main { stroke-width: 2.2; stroke-opacity: .8; }
+.hud .mm-flow { fill: none; stroke: var(--mc); stroke-width: 2; stroke-dasharray: 2 16; stroke-linecap: round; animation: mmFlow 1.5s linear infinite; }
+.hud .mm-flow.main { stroke-width: 3.2; stroke: #fff; stroke-opacity: .85; filter: drop-shadow(0 0 3px var(--mc)); }
+
+/* the core */
+.hud .mm-core-halo { fill: #3fd0ff; fill-opacity: .1; }
+.hud .mm-core-orbit { fill: none; stroke-width: 2; }
+.hud .mm-core-orbit.a { stroke: #ff9f43; stroke-opacity: .85; }
+.hud .mm-core-orbit.b { stroke: #3fd0ff; stroke-opacity: .55; stroke-dasharray: 26 8; }
+.hud .mm-core-ring { fill: none; stroke: #7fe3ff; stroke-opacity: .75; stroke-width: 2; }
+.hud .mm-core-arc { fill: none; stroke: #ff9f43; stroke-width: 3.5; stroke-linecap: round; }
+.hud .mm-core-disc { stroke: #b6f3ff; stroke-width: 2; }
+.hud .mm-core-grid { fill: none; stroke: rgba(255, 255, 255, .22); stroke-width: 1; stroke-dasharray: 1 5; }
+.hud .mm-core-title { fill: #fff; font-weight: 800; letter-spacing: .16em; paint-order: stroke; stroke: rgba(0, 40, 90, .55); stroke-width: 3px; }
+.hud .mm-core-sub { fill: #d4f6ff; font-size: 9.5px; font-weight: 700; letter-spacing: .32em; }
+.hud .mm-core-sub.dim { fill: #8fd8f5; font-size: 8.5px; letter-spacing: .26em; }
+
+/* main branches: badges on the first ring */
+.hud .mm-badge-halo { fill: var(--mc); fill-opacity: .1; transition: fill-opacity .2s; }
+.hud .mm-badge-ring { fill: none; stroke: var(--mc); stroke-opacity: .85; stroke-width: 1.6; }
+.hud .mm-badge { stroke: var(--mc); stroke-width: 2.2; }
+.hud .mm-badge-inner { fill: none; stroke: var(--mc); stroke-opacity: .35; }
+.hud .mm-icon { font-size: 22px; }
+.hud .mm-blabel { fill: var(--mc); font-size: 12.5px; font-weight: 800; letter-spacing: .14em; paint-order: stroke; stroke: #020818; stroke-width: 4px; }
+
+/* everything further out */
+.hud .mm-dot-halo { fill: var(--mc); fill-opacity: .14; transition: fill-opacity .2s; }
+.hud .mm-dot { fill: var(--mc); stroke: rgba(255, 255, 255, .6); stroke-width: 1; }
+.hud .mm-hub { fill: #04102c; stroke: var(--mc); stroke-width: 2.2; }
+.hud .mm-hub-dot { fill: var(--mc); }
+.hud .mm-label { fill: #d6f3ff; font-size: 14px; font-weight: 500; paint-order: stroke; stroke: #020818; stroke-width: 4px; stroke-linejoin: round; }
+.hud .k-group .mm-label, .hud .k-day .mm-label, .hud .k-project .mm-label { font-weight: 700; fill: #eafaff; }
+.mm-canvas.hud .mm-node rect.mm-hit { fill: transparent; fill-opacity: 0; stroke: none; }
+.hud .mm-node text { pointer-events: none; }
+.hud .mm-node:hover .mm-dot-halo, .hud .mm-node:hover .mm-badge-halo { fill-opacity: .38; }
+.mm-canvas.hud .mm-node:focus-visible rect.mm-hit { stroke: #3fd0ff; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.hud .mm-node.sel .mm-dot, .hud .mm-node.sel .mm-hub, .hud .mm-node.sel .mm-badge { stroke: #fff; stroke-width: 3; }
+.hud .mm-node.sel .mm-dot-halo, .hud .mm-node.sel .mm-badge-halo { fill-opacity: .45; }
+.hud .mm-node.sel { filter: drop-shadow(0 0 8px var(--mc)); }
+.hud .mm-node.hit .mm-dot, .hud .mm-node.hit .mm-hub, .hud .mm-node.hit .mm-badge { stroke: #ffd04d; stroke-width: 3; }
+.hud .mm-node.hit .mm-label { fill: #ffe9a6; }
+.hud .mm-node.dim { opacity: .18; }
+.hud .mm-node.past { opacity: .45; }
+.hud .mm-node.late .mm-dot { fill: #ff5b6e; }
+.hud .mm-node.late .mm-dot-halo { fill: #ff5b6e; }
+.hud .mm-node.muted .mm-dot { fill: none; stroke: var(--mc); stroke-dasharray: 2 2; }
+.hud .mm-node.muted .mm-label { fill: #7fa9c4; font-style: italic; }
+.hud .k-mine .mm-dot, .hud .k-mine .mm-hub { fill: #04102c; stroke: var(--mc); stroke-width: 2.2; stroke-dasharray: 3 2; }
+.hud .k-mine .mm-label { fill: #fff; }
+.hud .mm-fold circle { fill: #04102c; stroke: var(--mc); stroke-width: 1.6; }
+.hud .mm-fold text { fill: #eafaff; font-size: 10px; }
+.hud .mm-fold:hover circle { fill: var(--mc); }
+.hud .mm-fold:hover text { fill: #020818; }
+
+/* motion */
+.hud .mm-spin { transform-box: fill-box; transform-origin: center; animation: mmSpin 26s linear infinite; }
+.hud .mm-spin.slow { animation-duration: 60s; }
+.hud .mm-spin.rev { animation-direction: reverse; }
+.hud .mm-badge-ring.mm-spin { animation-duration: 18s; }
+.hud .mm-pulse { transform-box: fill-box; transform-origin: center; animation: mmPulse 3.2s ease-in-out infinite; }
+.hud .enter .o-node { animation: mmIn .55s ease-out both; }
+.hud .enter .o-node.d1 { animation-delay: .12s; }
+.hud .enter .o-node.d2 { animation-delay: .26s; }
+.hud .enter .o-node.d3, .hud .enter .o-node.d4 { animation-delay: .4s; }
+.hud .mm-edges.enter { animation: mmIn .7s .1s ease-out both; }
+@keyframes mmSpin { to { transform: rotate(360deg); } }
+@keyframes mmFlow { to { stroke-dashoffset: -18; } }
+@keyframes mmPulse { 0%, 100% { opacity: .55; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes mmPulseDot { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+@keyframes mmIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .hud .mm-spin, .hud .mm-pulse, .hud .mm-flow, .mm-ro-dot, .hud .enter .o-node, .hud .mm-edges.enter { animation: none; }
+}
+
+/* The map gets more of the width on big screens */
+@media (min-width: 1301px) {
+  #view-mindmap .mm-card { grid-column: span 9; }
+  #view-mindmap .mm-panel { grid-column: span 3; }
+}
+@media (max-width: 760px) { .mm-readout { display: none; } }

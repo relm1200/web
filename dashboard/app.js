@@ -1,5 +1,5 @@
 /*
- * Second Brain dashboard
+ * Chadwick Core dashboard
  * Plain JavaScript, no dependencies. All data lives in this browser (localStorage)
  * and can be exported/imported as a JSON backup.
  *
@@ -275,7 +275,7 @@ function seed(s) {
   const now = Date.now();
   s.notes.push({
     id: 'seed-welcome', type: 'inbox', pinned: true, tags: ['start-here'], createdAt: now, updatedAt: 0,
-    title: 'Welcome to your Second Brain',
+    title: 'Welcome to Chadwick Core',
     body: [
       'How to use this dashboard:',
       '',
@@ -803,7 +803,7 @@ function snooze(t, minutes) {
 function pendingAlerts() { return state.tasks.filter((t) => t.alert && !t.done); }
 function idleTitle() {
   const n = pendingAlerts().length;
-  return n ? `(${n}) Reminder · Second Brain` : 'Second Brain';
+  return n ? `(${n}) Reminder · Chadwick Core` : 'Chadwick Core';
 }
 
 function renderAlerts() {
@@ -1435,7 +1435,8 @@ async function wikiShow(title, others, reqId = ++wikiRequest) {
    ciphertext. Each device pulls, merges item by item, and pushes the result. */
 const SYNC_CFG_KEY = 'secondbrain.sync';
 const SYNC_FILE = 'secondbrain-sync.json';
-const SYNC_DESC = 'Second Brain sync (encrypted)';
+const SYNC_DESC = 'Chadwick Core sync (encrypted)';
+const SYNC_DESC_OLD = 'Second Brain sync (encrypted)'; // Gists made before the rename
 const KDF_ITERATIONS = 310000;
 const TOMBSTONE_MS = 90 * 24 * 60 * 60 * 1000;
 
@@ -1518,7 +1519,7 @@ async function encryptState(st, saltB64) {
 async function decryptState(text) {
   let blob;
   try { blob = JSON.parse(text); } catch { throw new SyncError('format', 'The sync file is damaged.'); }
-  if (!blob || blob.format !== 'secondbrain-sync') throw new SyncError('format', 'The sync file is not a Second Brain sync file.');
+  if (!blob || blob.format !== 'secondbrain-sync') throw new SyncError('format', 'The sync file is not a Chadwick Core sync file.');
   const iter = Number.isInteger(blob.iter) && blob.iter >= 100000 && blob.iter <= 5000000 ? blob.iter : KDF_ITERATIONS;
   try {
     const key = await syncKey(blob.salt, iter);
@@ -1552,7 +1553,7 @@ async function gh(pathname, { method = 'GET', body, etag } = {}) {
 async function findGist() {
   for (let page = 1; page <= 5; page++) {
     const list = await (await gh(`/gists?per_page=100&page=${page}`)).json();
-    const hit = list.find((g) => g.description === SYNC_DESC && g.files && g.files[SYNC_FILE]);
+    const hit = list.find((g) => (g.description === SYNC_DESC || g.description === SYNC_DESC_OLD) && g.files && g.files[SYNC_FILE]);
     if (hit) return hit.id;
     if (list.length < 100) return null;
   }
@@ -2011,7 +2012,7 @@ async function importBackup(file) {
     renderAll();
     toast('Backup restored');
   } catch {
-    toast("That file isn't a Second Brain backup");
+    toast("That file isn't a Chadwick Core backup");
   }
 }
 
@@ -2208,7 +2209,7 @@ function init() {
   $('#notif-enable').addEventListener('click', async () => {
     if (window.deskNotify && window.deskNotify.state !== 'unavailable') {
       const st = await window.deskNotify.request();
-      if (st === 'granted') { toast('Desktop alerts are on 🔔'); window.deskNotify.show('Second Brain\nReminders will appear like this.'); }
+      if (st === 'granted') { toast('Desktop alerts are on 🔔'); window.deskNotify.show('Chadwick Core\nReminders will appear like this.'); }
       else toast('Desktop alerts not allowed. In-page reminders still work.');
       renderReminders();
       return;
@@ -2216,7 +2217,7 @@ function init() {
     try {
       const result = await Notification.requestPermission();
       if (result !== 'granted') toast('Desktop alerts not allowed. In-page reminders still work.');
-      else { toast('Desktop alerts are on 🔔'); showNotification('Second Brain', { body: 'Reminders will appear like this.', tag: 'secondbrain-test' }); }
+      else { toast('Desktop alerts are on 🔔'); showNotification('Chadwick Core', { body: 'Reminders will appear like this.', tag: 'secondbrain-test' }); }
     } catch { toast('This browser can\u2019t show desktop alerts here. In-page reminders still work.'); }
     renderReminders();
   });
