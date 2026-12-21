@@ -85,7 +85,7 @@ Show it as a **Board** (drag cards between status columns) or by **People** (eve
 
 ## Look
 
-The default **Liquid** theme uses a sci-fi HUD style across the whole dashboard. It has a fine grid behind everything, corner brackets on panels, and labels in tracked capitals. The clock and timer use instrument-style digits, and the focus timer has a turning ring. It keeps Liquid's navy, pink and soft-blue colors. The theme button in the sidebar still switches to Console or Light. Moving parts stop if your device is set to reduce motion.
+The default **Liquid** theme uses a sci-fi HUD style across the whole dashboard. It has a fine grid behind everything, corner brackets on panels, and labels in tracked capitals. The clock and timer use instrument-style digits, and the focus timer has a turning ring. The shortcut tiles are HUD panels too, each with a ringed icon and its own pastel as an accent. It keeps Liquid's navy, pink and soft-blue colors. The theme button in the sidebar still switches to Console or Light. Moving parts stop if your device is set to reduce motion.
 
 ## Mind Map
 
