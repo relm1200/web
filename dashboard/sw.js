@@ -1,9 +1,9 @@
 /* Service worker: makes the dashboard installable and usable offline, and shows reminder
    notifications on devices (tablets, phones) that only allow them from a service worker. */
 'use strict';
-const CACHE = 'secondbrain-v4';
+const CACHE = 'secondbrain-v5';
 const SHELL = [
-  './', './index.html', './styles.css', './app.js', './manifest.webmanifest',
+  './', './index.html', './styles.css', './app.js', './music.js', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 

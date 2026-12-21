@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://upload.wikimedia.org; frame-src https://www.youtube-nocookie.com https://open.spotify.com; connect-src 'self' https://en.wikipedia.org https://api.github.com https://gist.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://upload.wikimedia.org; frame-src https://www.youtube-nocookie.com https://open.spotify.com; media-src 'self' blob:; connect-src 'self' https://en.wikipedia.org https://api.github.com https://gist.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Second Brain</title>
   <link rel="stylesheet" href="styles.css">
@@ -257,8 +257,54 @@
     <!-- MUSIC -->
     <section class="view" id="view-music" data-view="music" aria-labelledby="h-music" hidden>
       <div class="view-head"><h2 id="h-music">Music</h2></div>
+      <article class="card mp" id="mp-card" aria-labelledby="h-mp">
+        <div class="mp-top">
+          <div class="mp-now">
+            <canvas id="mp-viz" class="mp-viz" aria-hidden="true"></canvas>
+            <div class="mp-meta">
+              <h3 id="h-mp" class="sr-only">Music player</h3>
+              <div id="mp-title" class="mp-title">Nothing playing</div>
+              <div id="mp-artist" class="mp-artist-line muted small"></div>
+            </div>
+            <div class="mp-seek">
+              <span id="mp-cur" class="mp-time">0:00</span>
+              <input id="mp-seek" type="range" min="0" max="1000" value="0" aria-label="Position in song">
+              <span id="mp-dur" class="mp-time">0:00</span>
+            </div>
+            <div class="mp-controls">
+              <button id="mp-shuffle" class="icon-btn mp-toggle" type="button" aria-pressed="false" aria-label="Shuffle" title="Shuffle">⤮</button>
+              <button id="mp-prev" class="icon-btn mp-skip" type="button" aria-label="Previous" title="Previous">⏮</button>
+              <button id="mp-play" class="mp-play" type="button" aria-label="Play">▶</button>
+              <button id="mp-next" class="icon-btn mp-skip" type="button" aria-label="Next" title="Next">⏭</button>
+              <button id="mp-repeat" class="icon-btn mp-toggle" type="button" aria-pressed="false" aria-label="Repeat: off" title="Repeat: off">🔁</button>
+            </div>
+            <label class="mp-vol"><span aria-hidden="true">🔈</span><input id="mp-volume" type="range" min="0" max="100" value="80" aria-label="Volume"><span aria-hidden="true">🔊</span></label>
+          </div>
+          <div class="mp-eq">
+            <div class="mp-eq-head">
+              <h4>Equalizer</h4>
+              <label class="switch"><input type="checkbox" id="eq-on"> <span>On</span></label>
+              <span class="grow"></span>
+              <select id="eq-preset" aria-label="EQ preset"></select>
+              <button id="eq-reset" class="ghost" type="button">Reset</button>
+            </div>
+            <div id="eq-bands" class="eq-bands" role="group" aria-label="Equalizer bands"></div>
+            <p class="muted small eq-hint">Drag a slider up to boost or down to cut (±12 dB). Double-tap (or double-click) a slider to reset it to 0. A built-in limiter keeps boosts from distorting.</p>
+          </div>
+        </div>
+        <div class="mp-lib-head">
+          <h4>Your music <span id="mp-count" class="count"></span></h4>
+          <input id="mp-filter" type="search" placeholder="Search songs…" aria-label="Search songs">
+          <button id="mp-add" class="primary" type="button">＋ Add music</button>
+          <input type="file" id="mp-files" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.webm" multiple hidden>
+        </div>
+        <p id="mp-store-note" class="muted small mp-note"></p>
+        <ul id="mp-list" class="list mp-list"></ul>
+      </article>
+
       <article class="card">
-        <p class="muted small">Paste a YouTube, YouTube Music or Spotify link and it plays right here while you work. Other links open in a new tab.</p>
+        <h3>Saved links</h3>
+        <p class="muted small">Save songs, albums and playlists from YouTube, YouTube Music, Spotify or anywhere else. Links open in a new tab; on the web version, YouTube and Spotify links can also play right here (▶).</p>
         <form id="music-form" class="inline-form" autocomplete="off">
           <input id="music-title" placeholder="Song, album, playlist…" required maxlength="140" aria-label="Title">
           <input id="music-url" type="text" inputmode="url" placeholder="https://… (optional)" aria-label="Link">
@@ -339,6 +385,12 @@
 </div>
 
 <!-- Mini player: keeps playing while you switch sections -->
+<div id="np-dock" class="np-dock" hidden>
+  <button id="np-play" class="mp-play sm" type="button" aria-label="Play">▶</button>
+  <a href="#music" class="np-info" title="Open the music player"><span id="np-title" class="np-title"></span><span id="np-artist" class="np-artist"></span></a>
+  <button id="np-next" class="icon-btn" type="button" aria-label="Next song">⏭</button>
+</div>
+
 <div id="player" class="player" hidden>
   <div class="player-head">
     <span id="player-title" class="player-title"></span>
@@ -460,5 +512,6 @@
 <div id="alerts" class="alerts" aria-live="assertive"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
+<script src="music.js"></script>
 </body>
 </html>

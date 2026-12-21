@@ -86,6 +86,18 @@ Without sync, use **Export** (⤓) on one device and **Import** (⤒) on the oth
 
 Shortcuts: **Ctrl/Cmd + K** quick capture, **/** search notes. Click any task to edit it.
 
+## Music player
+
+The Music section has a player for songs stored on your PC or tablet:
+- **Add music** (or drag files onto the player on a PC) to pick MP3, M4A/AAC, WAV, OGG/Opus or FLAC files.
+  They're saved in that browser on that device. They aren't uploaded anywhere, so add them on each device
+  you want to play them on. FLAC and OGG don't play on some older iPads.
+- Play/pause, previous/next, seek, volume, shuffle and repeat (all or one song). A now-playing bar stays at the
+  bottom while you use other sections, and tablet lock-screen controls work where the browser allows.
+- **10-band equalizer** (31 Hz–16 kHz, ±12 dB) with a preamp, presets (Bass boost, Vocal, Rock, Pop, Hip-hop,
+  Electronic, Jazz, Classical, Loudness, Podcast…), an on/off switch and a limiter so boosts don't distort.
+  Your EQ settings sync between devices along with the rest of your data.
+
 ## Reminders
 
 - Give a task a due date (and optionally a time), then choose when to be reminded: at the due

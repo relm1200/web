@@ -353,6 +353,81 @@ await shot('mobile');
 }
 
 
+// ---------------- Music player: files from this device + 10-band EQ ----------------
+{
+  // Small real WAV files (a sine tone) so the browser actually decodes and plays them.
+  const wav = (seconds, freq) => {
+    const rate = 8000; const n = Math.round(seconds * rate); const b = Buffer.alloc(44 + n * 2);
+    b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+    b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+    for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(2 * Math.PI * freq * i / rate) * 8000), 44 + i * 2);
+    return b;
+  };
+  const mctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+  const mp = await mctx.newPage();
+  mp.on('pageerror', (e) => errors.push('music: ' + e.message));
+  await mp.goto(pageUrl + '#music');
+  await mp.waitForFunction(() => MP.dbTried);
+  assert.match(await mp.textContent('#mp-list'), /No music on this device yet/);
+  await mp.setInputFiles('#mp-files', [
+    { name: 'Daft Artist - Song One.wav', mimeType: 'audio/wav', buffer: wav(4, 440) },
+    { name: '02 - Song Two.wav', mimeType: 'audio/wav', buffer: wav(4, 660) },
+    { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not audio') },
+  ]);
+  await mp.waitForFunction(() => MP.tracks.length === 2);
+  assert.match(await mp.textContent('#toast'), /Added 2 songs \(1 skipped/);
+  assert.deepEqual(await mp.evaluate(() => MP.tracks.map((t) => [t.artist, t.title])), [['Daft Artist', 'Song One'], ['', 'Song Two']]);
+
+  // Play: audio runs through the EQ graph
+  await mp.locator('#mp-list li', { hasText: 'Song One' }).locator('.mp-row-play').click();
+  await mp.waitForFunction(() => MP.cur && !MP.audio.paused && MP.audio.currentTime > 0.2, null, { timeout: 10000 });
+  assert.equal(await mp.textContent('#mp-title'), 'Song One');
+  assert.equal(await mp.evaluate(() => MP.nodes.filters.length), 10);
+  assert.equal(await mp.getAttribute('#mp-play', 'aria-label'), 'Pause');
+
+  // EQ: presets, manual sliders, on/off; settings saved
+  await mp.selectOption('#eq-preset', 'bass');
+  assert.deepEqual(await mp.evaluate(() => MP.nodes.filters.map((f) => f.gain.value)), [6, 5, 4, 2, 0, 0, 0, 0, 0, 0]);
+  await mp.locator('.eq-slider[data-band="9"]').evaluate((el) => { el.value = '4.5'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
+  assert.equal(await mp.evaluate(() => MP.nodes.filters[9].gain.value), 4.5);
+  assert.equal(await mp.evaluate(() => state.settings.eq.preset), 'custom');
+  assert.equal(await mp.inputValue('#eq-preset'), 'custom');
+  await mp.uncheck('#eq-on');
+  assert.deepEqual(await mp.evaluate(() => MP.nodes.filters.map((f) => f.gain.value)), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  await mp.check('#eq-on');
+  assert.equal(await mp.evaluate(() => MP.nodes.filters[0].gain.value), 6);
+  // Volume goes through the graph too
+  await mp.locator('#mp-volume').evaluate((el) => { el.value = '25'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  assert.equal(await mp.evaluate(() => MP.nodes.vol.gain.value), 0.25);
+  if (shots) { await mp.waitForTimeout(400); await mp.screenshot({ path: path.join(shots, 'music-player.png') }); }
+
+  // Elsewhere in the app, a now-playing bar keeps control
+  await mp.goto(pageUrl + '#today');
+  assert.ok(await mp.locator('#np-dock').isVisible());
+  assert.equal(await mp.textContent('#np-title'), 'Song One');
+  await mp.click('#np-next');
+  await mp.waitForFunction(() => MP.tracks.find((t) => t.id === MP.cur).title === 'Song Two' && !MP.audio.paused);
+  if (shots) await mp.screenshot({ path: path.join(shots, 'music-dock.png') });
+  await mp.click('#np-play'); // pause
+  await mp.waitForFunction(() => MP.audio.paused);
+
+  // Songs stay on this device after a reload; EQ settings too
+  await mp.reload();
+  await mp.goto(pageUrl + '#music');
+  await mp.waitForFunction(() => MP.tracks.length === 2);
+  assert.equal(await mp.evaluate(() => state.settings.eq.bands[9]), 4.5);
+  assert.match(await mp.textContent('#mp-store-note'), /saved on this device/);
+  // Remove one (in-page confirm)
+  await mp.locator('#mp-list li', { hasText: 'Song Two' }).locator('button[aria-label^="Remove"]').click();
+  await mp.click('#confirm-ok');
+  await mp.waitForFunction(() => MP.tracks.length === 1);
+  await mp.reload();
+  await mp.waitForFunction(() => MP.dbTried);
+  assert.equal(await mp.evaluate(() => MP.tracks.length), 1);
+  await mctx.close();
+}
+
+
 // ---------------- Inside Claude: saved to the Claude account, shared by PC and tablet ----------------
 {
   // A stand-in for Claude's page runtime: one shared document store (kept here in Node) that both
@@ -461,6 +536,11 @@ await shot('mobile');
   const w = writes;
   await pc.pg.waitForTimeout(2500);
   assert.equal(writes, w, 'no writes while idle');
+
+  // EQ settings follow you between devices (the songs themselves stay on each device)
+  await pc.pg.goto(pageUrl + '#music');
+  await pc.pg.selectOption('#eq-preset', 'rock');
+  await tab.pg.waitForFunction(() => state.settings.eq.preset === 'rock' && state.settings.eq.bands[0] === 4, null, { timeout: 15000 });
 
   // Research and players degrade to links; backup goes through Claude's download
   await tab.pg.goto(pageUrl + '#research');

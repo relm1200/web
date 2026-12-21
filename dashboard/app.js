@@ -122,6 +122,18 @@ const REPEAT_VALUES = REPEAT_OPTIONS.map((o) => o[0]);
 // Synced data: lists merge item by item; these single objects merge as a whole.
 const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources'];
 const SINGLETONS = ['top3', 'focus', 'settings'];
+const EQ_FREQS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+const clampDb = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.round(Math.max(-12, Math.min(12, n)) * 2) / 2 : 0; };
+function normEq(e) {
+  const o = { on: true, preamp: 0, bands: EQ_FREQS.map(() => 0), preset: 'flat' };
+  if (e && typeof e === 'object') {
+    o.on = e.on !== false;
+    o.preamp = clampDb(e.preamp);
+    if (Array.isArray(e.bands)) o.bands = o.bands.map((_, i) => clampDb(e.bands[i]));
+    o.preset = (typeof e.preset === 'string' && /^[a-z]{1,20}$/.test(e.preset)) ? e.preset : 'custom';
+  }
+  return o;
+}
 const RESOURCE_CATS = { it: '💻 IT & tech', gaming: '🎮 Gaming', learning: '📘 Learning', general: '🌐 General' };
 
 function defaults() {
@@ -131,7 +143,7 @@ function defaults() {
     tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [],
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
-    settings: { theme: 'dark', work: 25, brk: 5, remindTime: '09:00', remindSound: true },
+    settings: { theme: 'dark', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq() },
     deleted: {},
     stamps: { top3: 0, focus: 0, settings: 0 },
   };
@@ -202,6 +214,7 @@ function normalize(raw) {
     d.settings.brk = clampInt(s.brk, 1, 60, 5);
     d.settings.remindTime = TIME_RE.test(s.remindTime) ? s.remindTime : '09:00';
     d.settings.remindSound = s.remindSound !== false;
+    d.settings.eq = normEq(s.eq);
   }
   if (raw.deleted && typeof raw.deleted === 'object') {
     for (const [k, v] of Object.entries(raw.deleted)) if (typeof k === 'string' && k.length <= 64 && Number.isFinite(v)) d.deleted[k] = v;
@@ -1876,6 +1889,7 @@ function renderAll() {
   renderReminders();
   renderAlerts();
   renderBadges();
+  if (typeof window.renderEq === 'function') window.renderEq(); // music player (music.js)
 }
 
 /* ---------------- Confirm (in-page; browser pop-ups are blocked inside Claude) ---------------- */
