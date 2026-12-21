@@ -565,6 +565,148 @@ await shot('mobile');
 }
 
 
+// ---------------- Desktop app: your own folders (fake Claude desktop runtime over a temp folder) ----------------
+{
+  assert.equal(await page.locator('#nav-files').isVisible(), false, 'no Files section in the plain web version');
+  const home = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || '/tmp'), 'sb-home-'));
+  const wavBytes = (secs) => {
+    const rate = 8000, n = rate * secs, b = Buffer.alloc(44 + n * 2);
+    b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+    b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+    for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / 8) * 8000), 44 + i * 2);
+    return b;
+  };
+  fs.mkdirSync(path.join(home, 'Music', 'sub'), { recursive: true });
+  fs.mkdirSync(path.join(home, 'Documents'), { recursive: true });
+  fs.writeFileSync(path.join(home, 'Music', 'Folder Artist - First Tune.wav'), wavBytes(3));
+  fs.writeFileSync(path.join(home, 'Music', 'sub', '02 - Deep Cut.wav'), wavBytes(3));
+  fs.writeFileSync(path.join(home, 'Music', '.hidden.wav'), wavBytes(1));
+  fs.writeFileSync(path.join(home, 'Documents', 'plan.pdf'), '%PDF-1.4 test');
+  const real = (p) => (p.startsWith('~/') ? path.join(home, p.slice(2)) : p);
+  const fsOp = async (_s, op, p) => {
+    const rp = real(p);
+    if (!rp.startsWith(home)) throw new Error('EACCES: outside the test home');
+    try {
+      if (op === 'exists') return fs.existsSync(rp);
+      if (op === 'stat') { const st = fs.statSync(rp); return { size: st.size, isFile: st.isFile(), isDirectory: st.isDirectory(), mtimeMs: st.mtimeMs }; }
+      if (op === 'readdir') return fs.readdirSync(rp, { withFileTypes: true }).map((d) => ({ name: d.name, isFile: d.isFile(), isDirectory: d.isDirectory(), isSymbolicLink: false }));
+      if (op === 'read') return fs.readFileSync(rp).toString('base64');
+    } catch (e) { throw new Error(`${e.code || 'EIO'}: ${e.message}`); }
+    throw new Error('EINVAL: ' + op);
+  };
+  const openDesk = async (mode) => {
+    const c = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+    await c.exposeBinding('__fs', fsOp);
+    await c.addInitScript((mode) => {
+      window.__opened = []; window.__shown = []; window.__notes = []; window.__icon = '';
+      // Read lazily: like the real app, permissions outlive a reload
+      const load = () => JSON.parse(localStorage.getItem('__perm') || '{"full-access":"prompt","notifications":"prompt"}');
+      let perms = null;
+      const keep = () => localStorage.setItem('__perm', JSON.stringify(perms));
+      const all = () => { perms = perms || load(); return { 'full-access': perms['full-access'], notifications: perms.notifications, overlay: 'unavailable', shortcuts: 'unavailable', 'menu-bar': 'unavailable' }; };
+      const desktop = mode === 'install' ? { install: { state: async () => 'available', request: async () => 'installed' } } : {
+        install: { state: async () => 'installed' },
+        permissions: {
+          state: async (n) => (n ? all()[n] : all()),
+          request: async (names) => { all(); for (const n of names) perms[n] = 'granted'; keep(); return all(); },
+          manage: async () => {},
+        },
+        window: { setOptions: async (o) => ({ applied: 'now', reloading: false, options: o }) },
+        app: { dock: { setIcon: async (png) => { window.__icon = png; return { written: true }; } } },
+        os: { platform: async () => 'linux' },
+        fs: {
+          stat: (p) => window.__fs('stat', p), readdir: (p) => window.__fs('readdir', p), exists: (p) => window.__fs('exists', p),
+          readFile: async (p) => Uint8Array.from(atob(await window.__fs('read', p)), (ch) => ch.charCodeAt(0)),
+        },
+        shell: { openPath: async (p) => { window.__opened.push(p); }, showItemInFolder: async (p) => { window.__shown.push(p); } },
+        notification: { show: async ({ body }) => { window.__notes.push(body); } },
+      };
+      const caps = { desktop, user: { id: async () => 'viewer-1' } };
+      window.claude = Object.freeze({ use: async (n) => { await new Promise((r) => setTimeout(r, 10)); return caps[n] || null; } });
+    }, mode);
+    const pg = await c.newPage();
+    pg.on('pageerror', (e) => errors.push(`desktop-${mode}: ` + e.message));
+    await pg.goto(pageUrl + '#files');
+    return { c, pg };
+  };
+
+  // Inside Claude but not installed: offer the install
+  const inst = await openDesk('install');
+  await inst.pg.waitForSelector('#nav-files:not([hidden])');
+  await inst.pg.waitForSelector('#files-install:not([hidden])');
+  assert.equal(await inst.pg.textContent('#files-install'), 'Install as app');
+  await inst.c.close();
+
+  // Installed app
+  const { c, pg } = await openDesk('app');
+  await pg.waitForSelector('#files-grant:not([hidden])');
+  assert.match(await pg.textContent('#files-gate-msg'), /never deletes or changes your files/);
+  await pg.click('#files-grant');
+  await pg.waitForSelector('#files-main:not([hidden])');
+  await pg.waitForFunction(() => window.__icon.startsWith('data:image/png'));
+  await pg.click('#folder-quick button:has-text("Music")');
+  await pg.waitForSelector('#fb-list li:has-text("First Tune.wav")');
+  assert.ok(await pg.locator('#fb-list li', { hasText: 'sub' }).count(), 'subfolder listed');
+  assert.equal(await pg.locator('#fb-list li', { hasText: 'hidden' }).count(), 0, 'hidden files skipped');
+  await pg.waitForFunction(() => MP.folderTracks.length === 2);
+  // Into a subfolder and back with the breadcrumb
+  await pg.locator('#fb-list li', { hasText: 'sub' }).locator('.task-open').click();
+  await pg.waitForSelector('#fb-list li:has-text("Deep Cut")');
+  await pg.click('#fb-crumbs button:has-text("Music")');
+  await pg.waitForSelector('#fb-list li:has-text("First Tune")');
+
+  // Songs from the folder play in the music player, read from disk
+  await pg.goto(pageUrl + '#music');
+  await pg.waitForSelector('#mp-folder-wrap:not([hidden])');
+  assert.equal(await pg.locator('#mp-folder-list li[data-id]').count(), 2);
+  assert.match(await pg.textContent('#mp-folder-note'), /2 songs in 1 folder/);
+  await pg.locator('#mp-folder-list li', { hasText: 'First Tune' }).locator('.mp-row-play').click();
+  await pg.waitForFunction(() => MP.cur && MP.cur.startsWith('f:') && !MP.audio.paused);
+  await pg.waitForFunction(() => document.querySelector('#mp-title').textContent === 'First Tune');
+  assert.equal(await pg.textContent('#mp-artist'), 'Folder Artist');
+  await pg.click('#mp-next');
+  await pg.waitForFunction(() => /Deep Cut/.test(document.querySelector('#mp-title').textContent));
+  await pg.click('#mp-play');
+  assert.equal(await pg.evaluate(() => MP.tracks.length), 0, 'nothing was copied into the browser');
+
+  // Documents open in their own app; pin one to Today
+  await pg.goto(pageUrl + '#files');
+  await pg.fill('#folder-path', '~/Documents');
+  await pg.selectOption('#folder-kind', 'docs');
+  await pg.click('#folder-form button[type=submit]');
+  await pg.waitForSelector('#fb-list li:has-text("plan.pdf")');
+  await pg.locator('#fb-list li', { hasText: 'plan.pdf' }).locator('.task-open').click();
+  await pg.waitForFunction(() => window.__opened.some((p) => p.endsWith('plan.pdf')));
+  await pg.locator('#fb-list li', { hasText: 'plan.pdf' }).locator('button[aria-label^="Pin"]').click();
+  await pg.fill('#folder-path', '~/Nope');
+  await pg.click('#folder-form button[type=submit]');
+  await pg.waitForFunction(() => /isn’t there anymore/.test(document.querySelector('#toast').textContent));
+  await pg.goto(pageUrl + '#today');
+  await pg.waitForSelector('#pins-card:not([hidden])');
+  await pg.click('#pins-list button:has-text("plan.pdf")');
+  await pg.waitForFunction(() => window.__opened.filter((p) => p.endsWith('plan.pdf')).length === 2);
+
+  // Reminders use the computer's notifications
+  await pg.waitForSelector('#notif-enable:not([hidden])');
+  await pg.click('#notif-enable');
+  await pg.waitForFunction(() => window.__notes.some((n) => /Reminders will appear/.test(n)));
+  assert.match(await pg.textContent('#notif-status'), /Desktop alerts on/);
+
+  // Everything is remembered on this computer
+  await pg.reload();
+  await pg.waitForSelector('#pins-card:not([hidden])');
+  await pg.waitForFunction(() => MP.folderTracks.length === 2);
+  await pg.goto(pageUrl + '#files');
+  assert.equal(await pg.locator('#folder-list li').count(), 2);
+  // Removing a folder only takes it off the list
+  await pg.locator('#folder-list li', { hasText: 'Music' }).locator('button[aria-label^="Remove"]').click();
+  await pg.waitForFunction(() => MP.folderTracks.length === 0 && !MP.folderOn);
+  assert.ok(fs.existsSync(path.join(home, 'Music', 'Folder Artist - First Tune.wav')));
+  if (shots) await pg.screenshot({ path: path.join(shots, 'desktop-files.png') });
+  await c.close();
+  fs.rmSync(home, { recursive: true, force: true });
+}
+
 // ---------------- Installable app + offline (served over http) ----------------
 {
   const root = path.join(here, '..');

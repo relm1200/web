@@ -72,6 +72,18 @@ How it works:
 
 Without sync, use **Export** (⤓) on one device and **Import** (⤒) on the other.
 
+## Desktop app: your own folders
+
+Inside Claude, the dashboard can be installed as an app on a Mac, Windows or Linux computer (Claude desktop app → open the dashboard → **Files** → **Install as app**, or **Install as app** in the artifact's menu). The installed app gets a **Files** section:
+
+- **Your folders:** add folders such as `~/Music`, `~/Videos` or `~/Documents` (or use the quick-add buttons) and browse them. The list is kept on that computer only.
+- **Music:** songs in folders marked *Music* appear in the music player under "From your folders", with the same EQ. They play straight from disk; nothing is copied.
+- **Videos** play in a window in the dashboard (very large ones open in your usual player). **Other files** open in their own app, or show in their folder.
+- **Pin** any file or folder (☆) to see it on Today under **Quick files**.
+- **Reminders** can use the computer's own notifications.
+
+The first time, the app asks to *allow folder access*. Claude's prompt says the app could run programs and change files, because that's what the permission covers in general. This dashboard only reads folders you add, opens files you click, and never deletes, moves or changes files or runs programs. In a browser, on a tablet or on the GitHub Pages copy, the Files section stays hidden.
+
 ## Themes
 
 The theme button in the menu (✦ / ☾ / ☀; **Theme** on phones) cycles through three looks:

@@ -10,6 +10,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Second Brain">
   <link rel="manifest" href="manifest.webmanifest">
+  <!-- Desktop app permissions (used only when installed as an app from the Claude desktop app) -->
+  <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org; frame-src https://www.youtube-nocookie.com https://open.spotify.com; media-src 'self' blob:; connect-src 'self' https://en.wikipedia.org https://api.github.com https://gist.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
@@ -30,6 +32,7 @@
       <a href="#music" data-view="music"><span class="ico" aria-hidden="true">🎵</span><span class="lbl">Music</span></a>
       <a href="#youtube" data-view="youtube"><span class="ico" aria-hidden="true">▶️</span><span class="lbl">YouTube</span></a>
       <a href="#research" data-view="research"><span class="ico" aria-hidden="true">🔎</span><span class="lbl">Research</span></a>
+      <a href="#files" data-view="files" id="nav-files" hidden><span class="ico" aria-hidden="true">📁</span><span class="lbl">Files</span></a>
     </nav>
     <div class="sidebar-foot">
       <span id="clock" class="clock" aria-label="Current time"></span>
@@ -177,6 +180,14 @@
           <p class="muted small">Things you captured. Open one to sort it into a Project, Area or Resource.</p>
           <ul id="inbox-list" class="inbox"></ul>
         </article>
+
+        <article class="card span-12" id="pins-card" hidden>
+          <div class="card-head">
+            <h3>Quick files</h3>
+            <a href="#files" class="link">Open Files →</a>
+          </div>
+          <ul id="pins-list" class="pins"></ul>
+        </article>
       </div>
     </section>
 
@@ -300,6 +311,15 @@
         </div>
         <p id="mp-store-note" class="muted small mp-note"></p>
         <ul id="mp-list" class="list mp-list"></ul>
+        <div id="mp-folder-wrap" hidden>
+          <div class="mp-lib-head">
+            <h4>From your folders <span id="mp-folder-count" class="count"></span></h4>
+            <button id="mp-rescan" type="button">↻ Rescan</button>
+            <a href="#files" class="link">Manage folders →</a>
+          </div>
+          <p id="mp-folder-note" class="muted small mp-note"></p>
+          <ul id="mp-folder-list" class="list mp-list"></ul>
+        </div>
       </article>
 
       <article class="card">
@@ -378,6 +398,48 @@
           </form>
           <div class="chips" id="resource-filters" role="group" aria-label="Category filter"></div>
           <ul id="resource-list" class="list"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- FILES (desktop app only) -->
+    <section class="view" id="view-files" data-view="files" aria-labelledby="h-files" hidden>
+      <div class="view-head"><h2 id="h-files">Files</h2></div>
+      <article class="card" id="files-gate">
+        <h3>Use your own folders</h3>
+        <p id="files-gate-msg" class="muted">Install this dashboard as an app from the Claude desktop app. The app can then read the folders you choose on your computer: music, videos and the files you use every day.</p>
+        <div class="row">
+          <button id="files-install" class="primary" type="button" hidden>Install as app</button>
+          <button id="files-grant" class="primary" type="button" hidden>Allow folder access</button>
+        </div>
+      </article>
+      <div class="grid" id="files-main" hidden>
+        <article class="card span-4">
+          <h3>Your folders</h3>
+          <p class="muted small">Folders are remembered on this computer only.</p>
+          <ul id="folder-list" class="list folder-list"></ul>
+          <form id="folder-form" class="folder-form" autocomplete="off">
+            <input id="folder-path" placeholder="Folder path, e.g. ~/Music" required maxlength="1000" aria-label="Folder path">
+            <div class="row">
+              <select id="folder-kind" aria-label="What's in it">
+                <option value="music">Music</option>
+                <option value="video">Videos</option>
+                <option value="docs">Documents</option>
+                <option value="any">Anything</option>
+              </select>
+              <button class="primary" type="submit">Add folder</button>
+            </div>
+          </form>
+          <p class="muted small">Quick add:</p>
+          <div id="folder-quick" class="chips"></div>
+        </article>
+        <article class="card span-8">
+          <div class="card-head">
+            <nav id="fb-crumbs" class="crumbs" aria-label="Folder path"></nav>
+            <input id="fb-filter" type="search" placeholder="Filter this folder…" aria-label="Filter files">
+          </div>
+          <div class="chips" id="fb-kinds" role="group" aria-label="File type"></div>
+          <ul id="fb-list" class="list fb-list"><li class="empty">Add a folder, then pick it to see its files.</li></ul>
         </article>
       </div>
     </section>
@@ -498,6 +560,14 @@
   </form>
 </dialog>
 
+<dialog id="video-dialog" class="video-dialog" aria-labelledby="video-title">
+  <div class="video-head">
+    <span id="video-title" class="player-title"></span>
+    <button id="video-close" class="icon-btn" type="button" aria-label="Close video">✕</button>
+  </div>
+  <video id="video-el" controls playsinline></video>
+</dialog>
+
 <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-msg">
   <form method="dialog" class="dialog-form">
     <p id="confirm-msg"></p>
@@ -513,5 +583,6 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 <script src="music.js"></script>
+<script src="files.js"></script>
 </body>
 </html>

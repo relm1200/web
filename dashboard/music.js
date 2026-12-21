@@ -26,6 +26,9 @@ const MP = {
   db: null, dbTried: false, tracks: [], cur: null, url: '', audio: new Audio(),
   ctx: null, nodes: null, graphFailed: false, shuffle: false, repeat: 'off', volume: 0.8,
   seeking: false, filter: '', raf: 0,
+  // Songs found in the folders connected in the desktop app (files.js). They are read from disk when
+  // played and never copied into this browser's storage.
+  folderTracks: [], folderOn: false, folderNote: '',
 };
 window.MP = MP;
 MP.audio.preload = 'metadata';
@@ -152,12 +155,16 @@ function applyVolume() {
 }
 
 /* ---------- playback ---------- */
-const curTrack = () => MP.tracks.find((t) => t.id === MP.cur) || null;
+const findTrack = (id) => MP.tracks.find((t) => t.id === id) || MP.folderTracks.find((t) => t.id === id) || null;
+const curTrack = () => (MP.cur ? findTrack(MP.cur) : null);
 async function playTrack(id) {
-  const t = MP.tracks.find((x) => x.id === id);
+  const t = findTrack(id);
   if (!t) return;
   let blob = t.blob;
-  if (!blob && MP.db) { try { blob = (await idb('readonly', (s) => s.get(id))).blob; } catch { blob = null; } }
+  if (t.path) {
+    try { blob = await window.readLocalFile(t.path, t.type); }
+    catch (e) { toast(window.fileErrorText ? window.fileErrorText(e) : 'Couldn\u2019t read that file'); return; }
+  } else if (!blob && MP.db) { try { blob = (await idb('readonly', (s) => s.get(id))).blob; } catch { blob = null; } }
   if (!blob) { toast('That file is no longer on this device'); return; }
   if (MP.url) URL.revokeObjectURL(MP.url);
   MP.url = URL.createObjectURL(blob);
@@ -179,7 +186,7 @@ async function resume() {
   renderTransport();
 }
 function togglePlay() {
-  if (!MP.cur) { const first = queue()[0]; if (first) playTrack(first.id); else $('#mp-files').click(); return; }
+  if (!MP.cur) { const first = MP.tracks[0] || MP.folderTracks[0]; if (first) playTrack(first.id); else $('#mp-files').click(); return; }
   if (MP.audio.paused) resume(); else MP.audio.pause();
 }
 function stop() {
@@ -191,7 +198,7 @@ function stop() {
   MP.cur = null;
   renderPlayer();
 }
-function queue() { return MP.tracks; }
+function queue() { const t = curTrack(); return t && t.path ? MP.folderTracks : MP.tracks; }
 function step(dir, auto = false) {
   const q = queue();
   if (!q.length) return;
@@ -231,7 +238,7 @@ function renderTransport() {
     b.setAttribute('aria-label', playing ? 'Pause' : 'Play');
   }
   $('#mp-title').textContent = t ? t.title : 'Nothing playing';
-  $('#mp-artist').textContent = t ? (t.artist || ' ') : (MP.tracks.length ? 'Pick a song below, or press play' : 'Add songs from this device to start');
+  $('#mp-artist').textContent = t ? (t.artist || ' ') : (MP.tracks.length || MP.folderTracks.length ? 'Pick a song below, or press play' : 'Add songs from this device to start');
   $('#np-title').textContent = t ? t.title : '';
   $('#np-artist').textContent = t ? t.artist : '';
   $('#np-dock').hidden = !t || location.hash === '#music';
@@ -242,7 +249,7 @@ function renderTransport() {
   const rl = { off: 'Repeat: off', all: 'Repeat: all', one: 'Repeat: this song' }[MP.repeat];
   $('#mp-repeat').title = rl;
   $('#mp-repeat').setAttribute('aria-label', rl);
-  $$('#mp-list li[data-id]').forEach((li) => {
+  $$('.mp-list li[data-id]').forEach((li) => {
     const on = li.dataset.id === MP.cur;
     li.classList.toggle('playing', on);
     const btn = li.querySelector('.mp-row-play');
@@ -263,14 +270,25 @@ function renderPlayer() {
   const shown = MP.tracks.filter((t) => !q || (t.title + ' ' + t.artist).toLowerCase().includes(q));
   $('#mp-count').textContent = MP.tracks.length || '';
   const list = $('#mp-list');
-  list.replaceChildren(...shown.map((t) => h('li', { 'data-id': t.id },
+  const row = (t, removable) => h('li', { 'data-id': t.id, title: t.path || '' },
     h('button', { class: 'icon-btn mp-row-play', type: 'button', 'aria-label': 'Play ' + t.title,
       onclick: () => { if (MP.cur === t.id) togglePlay(); else playTrack(t.id); } }, '▶'),
     h('span', { class: 'title' }, t.title),
     t.artist && h('span', { class: 'meta mp-artist' }, t.artist),
     t.duration ? h('span', { class: 'meta' }, fmtTime(t.duration)) : null,
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Remove ' + t.title, onclick: () => removeTrack(t) }, '✕'),
-  )));
+    removable && h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Remove ' + t.title, onclick: () => removeTrack(t) }, '✕'),
+  );
+  list.replaceChildren(...shown.map((t) => row(t, true)));
+  $('#mp-folder-wrap').hidden = !MP.folderOn;
+  if (MP.folderOn) {
+    const fshown = MP.folderTracks.filter((t) => !q || (t.title + ' ' + t.artist + ' ' + t.path).toLowerCase().includes(q));
+    $('#mp-folder-count').textContent = MP.folderTracks.length || '';
+    $('#mp-folder-note').textContent = MP.folderNote;
+    const flist = $('#mp-folder-list');
+    flist.replaceChildren(...fshown.slice(0, 500).map((t) => row(t, false)));
+    if (fshown.length > 500) flist.append(h('li', { class: 'empty' }, `Showing 500 of ${fshown.length}. Search to find the rest.`));
+    if (!fshown.length && MP.folderTracks.length) flist.append(h('li', { class: 'empty' }, 'No songs match.'));
+  }
   if (!shown.length) {
     list.append(h('li', { class: 'empty' }, MP.tracks.length ? 'No songs match.'
       : 'No music on this device yet. Press "Add music" to pick songs (MP3, M4A, AAC, WAV, OGG, FLAC…)' + (matchMedia('(pointer: fine)').matches ? ' or drop them here.' : '.')));
@@ -385,6 +403,7 @@ function initPlayer() {
   card.addEventListener('drop', (e) => { e.preventDefault(); card.classList.remove('drop'); addFiles(e.dataTransfer.files); });
   $('#mp-filter').addEventListener('input', (e) => { MP.filter = e.target.value; renderPlayer(); });
 
+  $('#mp-rescan').addEventListener('click', () => { if (window.rescanMusicFolders) window.rescanMusicFolders(true); });
   $('#mp-play').addEventListener('click', togglePlay);
   $('#np-play').addEventListener('click', togglePlay);
   $('#mp-next').addEventListener('click', () => step(1));
@@ -412,7 +431,7 @@ function initPlayer() {
     const t = curTrack();
     if (t && Number.isFinite(a.duration) && Math.abs((t.duration || 0) - a.duration) > 0.5) {
       t.duration = a.duration;
-      if (MP.db) { try { await idb('readwrite', (s) => s.put(t)); } catch { /* ignore */ } }
+      if (MP.db && !t.path) { try { await idb('readwrite', (s) => s.put(t)); } catch { /* ignore */ } }
       renderPlayer();
     }
     renderTime();

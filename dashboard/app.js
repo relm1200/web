@@ -342,7 +342,7 @@ function toast(msg) {
 }
 
 /* ---------------- Views / navigation ---------------- */
-const VIEWS = ['today', 'calendar', 'brain', 'entertainment', 'music', 'youtube', 'research'];
+const VIEWS = ['today', 'calendar', 'brain', 'entertainment', 'music', 'youtube', 'research', 'files'];
 function showView() {
   const name = location.hash.slice(1);
   const view = VIEWS.includes(name) ? name : 'today';
@@ -700,11 +700,16 @@ function reminderBody(t) {
 }
 
 function notifyDesktop(tasks) {
-  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const dn = window.deskNotify; // set by files.js when running as an installed desktop app
+  const viaApp = dn && dn.state === 'granted';
+  if (!viaApp && (!('Notification' in window) || Notification.permission !== 'granted')) return;
   const items = tasks.length > 3
     ? [{ title: `⏰ ${tasks.length} task reminders`, body: tasks.slice(0, 5).map((t) => '• ' + t.text).join('\n'), tag: 'secondbrain-many' }]
     : tasks.map((t) => ({ title: '⏰ ' + t.text, body: reminderBody(t), tag: 'secondbrain-' + t.id }));
-  for (const it of items) showNotification(it.title, { body: it.body, tag: it.tag });
+  for (const it of items) {
+    if (viaApp) dn.show(`${it.title}\n${it.body}`);
+    else showNotification(it.title, { body: it.body, tag: it.tag });
+  }
 }
 
 /* Tablets and phones only allow notifications from a service worker; desktops also allow the
@@ -791,8 +796,10 @@ function renderReminders() {
 
   const status = $('#notif-status');
   const btn = $('#notif-enable');
+  const dn = window.deskNotify;
   const supported = 'Notification' in window && !IN_CLAUDE;
-  const perm = supported ? Notification.permission : 'unsupported';
+  const perm = dn && dn.state !== 'unavailable' ? (dn.state === 'prompt' ? 'default' : dn.state)
+    : supported ? Notification.permission : 'unsupported';
   status.textContent = { granted: 'Desktop alerts on', denied: 'Desktop alerts blocked', default: 'In-page alerts', unsupported: 'In-page alerts' }[perm];
   status.className = 'tag' + (perm === 'granted' ? ' on' : '');
   btn.hidden = perm !== 'default';
@@ -2137,6 +2144,13 @@ function init() {
   $('#task-remind').value = '0';
   $('#cal-task-remind').value = '0';
   $('#notif-enable').addEventListener('click', async () => {
+    if (window.deskNotify && window.deskNotify.state !== 'unavailable') {
+      const st = await window.deskNotify.request();
+      if (st === 'granted') { toast('Desktop alerts are on 🔔'); window.deskNotify.show('Second Brain\nReminders will appear like this.'); }
+      else toast('Desktop alerts not allowed. In-page reminders still work.');
+      renderReminders();
+      return;
+    }
     try {
       const result = await Notification.requestPermission();
       if (result !== 'granted') toast('Desktop alerts not allowed. In-page reminders still work.');
