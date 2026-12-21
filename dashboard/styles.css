@@ -1109,3 +1109,83 @@ dialog::backdrop { background: rgba(2, 5, 14, .6); backdrop-filter: blur(6px); }
   .proj-board { grid-template-columns: repeat(5, minmax(250px, 82vw)); scroll-snap-type: x mandatory; }
   .proj-col { scroll-snap-align: start; }
 }
+
+/* ================= Structure & balance =================
+   One rhythm everywhere: the same gap between cards, the same column split on
+   every Today row (wide left, narrow right), forms whose rows fill the card,
+   and empty states that sit in the middle of their card. */
+:root { --gap: 1.15rem; }
+.grid { gap: var(--gap); align-items: stretch; }
+.grid > .card { min-width: 0; display: flex; flex-direction: column; }
+.grid > .card > .list:last-child,
+.grid > .card > .timeline:last-child { flex: 1; }
+
+/* Cards stacked directly in a view (Music, Watch & Play, Files) get the same gap as grid cards. */
+.view > .card + .card,
+.view > .card + .grid,
+.view > .grid + .card,
+.view > .grid + .grid { margin-top: var(--gap); }
+.view > .hub { margin-bottom: var(--gap); }
+
+/* Section header: title on the left, actions on the right, same height in every section. */
+.view-head { min-height: 3rem; }
+.view-head h2 { margin: 0; }
+
+/* Forms: every wrapped row fills the card edge to edge instead of leaving a ragged right side. */
+.inline-form { align-items: stretch; }
+.inline-form > input, .inline-form > select { flex: 1 1 8.5rem; min-width: 0; }
+.inline-form > input:first-child:not([type="time"]):not([type="date"]) { flex: 3 1 14rem; }
+.inline-form > input[type="time"], .inline-form > input[type="date"] { flex: 1 1 8rem; }
+.inline-form > button { flex: 0 0 auto; min-width: 5.5rem; }
+#block-label, #cal-block-label { flex: 2 1 6rem; }
+.inline-form > input[type="time"]:first-child { flex: 1 1 7rem; }
+
+/* Empty states: centered text in every list (flex rows left-aligned them before). */
+.list li.empty, .timeline li.empty { display: block; text-align: center; }
+.grid > .card > .list:last-child:has(> li.empty:only-child),
+.grid > .card > .timeline:last-child:has(> li.empty:only-child) { display: flex; flex-direction: column; justify-content: center; }
+
+/* Focus timer in the narrower right column: ring and controls stay side by side, centered. */
+.today-focus .timer-body {
+  flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: center;
+  column-gap: 1.3rem; row-gap: .9rem;
+}
+.today-focus .timer-side { display: contents; }
+.today-focus .ring { grid-row: 1 / span 2; width: 150px; height: 150px; }
+.today-focus .timer-display { font-size: 2.2rem; }
+.today-focus .timer-side > .row:first-child { grid-column: 2; align-self: end; }
+.today-focus .stat { grid-column: 2; align-self: start; }
+.today-focus .timer-side > .row.small { grid-column: 1 / -1; justify-content: center; }
+@media (max-width: 420px) {
+  .today-focus .timer-body { grid-template-columns: 1fr; justify-items: center; }
+  .today-focus .ring { grid-row: auto; }
+  .today-focus .timer-side > .row:first-child, .today-focus .stat { grid-column: 1; }
+}
+/* Task form: two rows (what + when / how), each filling the card; controls size to their content. */
+.inline-form > .form-row { display: flex; flex-wrap: wrap; gap: .5rem; flex: 1 1 100%; min-width: 0; }
+.form-row > input { flex: 1 1 auto; min-width: 0; }
+.form-row > select, .form-row > #task-area { flex: 1 1 0; min-width: 5.5rem; max-width: none; padding-left: .75rem; padding-right: .35rem; font-size: .88rem; }
+.form-row > #task-text { flex: 3 1 9rem; }
+.form-row > input[type="date"], .form-row > input[type="time"] { flex: 1 1 8rem; }
+.form-row > button { flex: 0 0 auto; min-width: 5.5rem; }
+/* Narrow laptop widths with the side rail: smaller timer ring so the buttons stay beside it. */
+@media (min-width: 1101px) and (max-width: 1300px) {
+  .today-focus .ring { width: 124px; height: 124px; }
+  .today-focus .timer-display { font-size: 1.8rem; }
+  .today-focus .timer-body { column-gap: 1rem; }
+  .today-focus .timer-side > .row:first-child { flex-wrap: nowrap; }
+  #task-form .form-row > button { flex: 1 1 100%; }
+}
+
+
+/* Projects board: all five columns fit the width and share one height. */
+@media (min-width: 1101px) {
+  .proj-board { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; overflow-x: visible; }
+  .proj-col { min-height: 240px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .proj-board { grid-template-columns: repeat(5, minmax(210px, 1fr)); align-items: stretch; }
+}
+.proj-filters { margin-bottom: var(--gap); }
+.proj-col-head > span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#proj-search { flex: 1 1 200px; max-width: none; }

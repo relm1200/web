@@ -117,7 +117,7 @@ const PRIORITIES = ['high', 'normal', 'low'];
 const REMIND_OPTIONS = [[-1, 'No reminder'], [0, 'At due time'], [5, '5 min before'], [15, '15 min before'], [30, '30 min before'], [60, '1 hour before'], [1440, '1 day before']];
 const REMIND_VALUES = REMIND_OPTIONS.map((o) => o[0]);
 const TIME_RE = /^\d{2}:\d{2}$/;
-const REPEAT_OPTIONS = [['', 'Doesn\u2019t repeat'], ['daily', 'Every day'], ['weekdays', 'Every weekday (Mon\u2013Fri)'], ['weekly', 'Every week'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Every month'], ['yearly', 'Every year']];
+const REPEAT_OPTIONS = [['', 'No repeat'], ['daily', 'Every day'], ['weekdays', 'Weekdays (Mon\u2013Fri)'], ['weekly', 'Every week'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Every month'], ['yearly', 'Every year']];
 const REPEAT_VALUES = REPEAT_OPTIONS.map((o) => o[0]);
 // Synced data: lists merge item by item; these single objects merge as a whole.
 const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources', 'projects'];

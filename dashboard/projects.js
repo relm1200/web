@@ -83,7 +83,7 @@ function renderBoard(list) {
     const extra = st === 'done' && items.length > 12 ? items.length - 12 : 0;
     if (extra) items = items.slice(0, 12);
     const col = h('section', { class: 'proj-col col-' + st, 'data-status': st, 'aria-label': PROJECT_STATUS[st] },
-      h('header', { class: 'proj-col-head' }, h('span', { 'aria-hidden': 'true' }, STATUS_ICON[st]), h('span', {}, PROJECT_STATUS[st]),
+      h('header', { class: 'proj-col-head' }, h('span', { 'aria-hidden': 'true' }, STATUS_ICON[st]), h('span', { title: PROJECT_STATUS[st] }, st === 'waiting' ? 'Waiting' : PROJECT_STATUS[st]),
         h('span', { class: 'count' }, String(list.filter((p) => p.status === st).length))),
       ...items.map(projectCard),
       extra ? h('p', { class: 'muted small' }, `+ ${extra} more done`) : null,

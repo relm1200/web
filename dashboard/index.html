@@ -83,8 +83,8 @@
         <a class="tile t-yt" href="#youtube"><span class="tile-ico" aria-hidden="true">▶️</span><span class="tile-name">YouTube</span><span class="tile-sub" id="tile-yt"></span></a>
         <a class="tile t-research" href="#research"><span class="tile-ico" aria-hidden="true">🔎</span><span class="tile-name">Research</span><span class="tile-sub" id="tile-research"></span></a>
       </nav>
-      <div class="grid">
-        <article class="card span-5">
+      <div class="grid today-grid">
+        <article class="card span-7 today-top3">
           <h3>Top 3 for today</h3>
           <p class="muted small">If you only finish these, today is a win.</p>
           <ol class="top3">
@@ -94,7 +94,7 @@
           </ol>
         </article>
 
-        <article class="card span-7">
+        <article class="card span-5 today-focus">
           <div class="card-head">
             <h3>Focus timer</h3>
             <div class="seg" role="group" aria-label="Timer mode">
@@ -133,9 +133,12 @@
             </div>
           </div>
           <form id="task-form" class="inline-form" autocomplete="off">
+            <div class="form-row">
             <input id="task-text" placeholder="Add a task…" required maxlength="200" aria-label="Task">
             <input type="date" id="task-due" aria-label="Due date">
             <input type="time" id="task-time" aria-label="Due time">
+            </div>
+            <div class="form-row">
             <select id="task-remind" class="remind-select" aria-label="Reminder"></select>
             <select id="task-repeat" class="repeat-select" aria-label="Repeat"></select>
             <select id="task-priority" aria-label="Priority">
@@ -145,6 +148,7 @@
             </select>
             <select id="task-area" aria-label="Area"></select>
             <button class="primary" type="submit">Add</button>
+            </div>
           </form>
           <ul id="task-list" class="list"></ul>
           <button id="clear-done" class="link" type="button" hidden>Clear completed</button>
@@ -158,21 +162,6 @@
             <button class="primary" type="submit">Add</button>
           </form>
           <ul id="block-list" class="timeline"></ul>
-        </article>
-
-        <article class="card span-5" id="reminders-card">
-          <div class="card-head">
-            <h3>Reminders</h3>
-            <span id="notif-status" class="tag"></span>
-          </div>
-          <p class="muted small">Reminders go off while this dashboard is open in a browser tab.</p>
-          <div class="reminder-settings">
-            <button id="notif-enable" type="button">🔔 Turn on desktop alerts</button>
-            <label class="check small"><input type="checkbox" id="remind-sound"> Sound</label>
-            <label class="small">Tasks without a time remind at <input type="time" id="remind-default" aria-label="Default reminder time for tasks without a time"></label>
-          </div>
-          <h4 class="sub">Coming up</h4>
-          <ul id="reminder-list" class="list"></ul>
         </article>
 
         <article class="card span-12" id="proj-today-card" hidden>
@@ -190,6 +179,21 @@
           </div>
           <p class="muted small">Things you captured. Open one to sort it into a Project, Area or Resource.</p>
           <ul id="inbox-list" class="inbox"></ul>
+        </article>
+
+        <article class="card span-5" id="reminders-card">
+          <div class="card-head">
+            <h3>Reminders</h3>
+            <span id="notif-status" class="tag"></span>
+          </div>
+          <p class="muted small">Reminders go off while this dashboard is open in a browser tab.</p>
+          <div class="reminder-settings">
+            <button id="notif-enable" type="button">🔔 Turn on desktop alerts</button>
+            <label class="check small"><input type="checkbox" id="remind-sound"> Sound</label>
+            <label class="small">Tasks without a time remind at <input type="time" id="remind-default" aria-label="Default reminder time for tasks without a time"></label>
+          </div>
+          <h4 class="sub">Coming up</h4>
+          <ul id="reminder-list" class="list"></ul>
         </article>
 
         <article class="card span-12" id="pins-card" hidden>
