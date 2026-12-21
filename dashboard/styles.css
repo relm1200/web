@@ -2217,3 +2217,49 @@ svg.ic.ttl { flex: none; width: 1.3em; height: 1.3em; stroke-width: 1.8; --ic-st
 :root[data-skin="ember"] .mp-pl-info h4 { color: #fff; }
 /* Now-playing bar on other pages: a black plate with a lit orange rim */
 :root[data-skin="ember"] .np-dock { background: #121317; border-color: rgba(242, 106, 31, .2); box-shadow: 0 18px 44px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 154, 77, .3), inset 0 -2px 0 rgba(242, 106, 31, .75), 0 0 26px rgba(242, 96, 20, .16); }
+
+/* ---- Calendar, mech armor edition (Ember) ----
+   Day cells are dark armor plates; today has a lit orange rim, the chosen day an
+   orange outline, weekends a deeper plate. */
+:root[data-skin="ember"] .cal-week { color: #8e939c; }
+:root[data-skin="ember"] .cal-week > :first-child,
+:root[data-skin="ember"] .cal-week > :last-child { color: #ff9a4d; }
+:root[data-skin="ember"] .cal-day {
+  background: linear-gradient(180deg, #1c1d22, #15161a);
+  border-color: rgba(255, 255, 255, .06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+:root[data-skin="ember"] .cal-grid > .cal-day:nth-child(7n + 1),
+:root[data-skin="ember"] .cal-grid > .cal-day:nth-child(7n) { background: linear-gradient(180deg, #17181c, #111215); }
+:root[data-skin="ember"] .cal-day:hover {
+  background: linear-gradient(180deg, #22232a, #18191d);
+  border-color: rgba(242, 106, 31, .35);
+  box-shadow: inset 0 1px 0 rgba(255, 154, 77, .38), 0 6px 16px rgba(0, 0, 0, .35);
+}
+:root[data-skin="ember"] .cal-day.other { opacity: .3; }
+:root[data-skin="ember"] .cal-day.today {
+  border-color: rgba(242, 106, 31, .55);
+  box-shadow: inset 0 1px 0 rgba(255, 154, 77, .45), inset 0 -3px 0 rgba(242, 106, 31, .85), 0 0 18px rgba(242, 96, 20, .22);
+  background: linear-gradient(180deg, rgba(242, 106, 31, .12), #16171b 70%);
+}
+:root[data-skin="ember"] .cal-day.selected {
+  border-color: #f26a1f;
+  box-shadow: 0 0 0 1px #f26a1f, inset 0 1px 0 rgba(255, 154, 77, .45), 0 0 22px rgba(242, 96, 20, .35);
+  background: linear-gradient(180deg, #24252b, #18191d);
+}
+:root[data-skin="ember"] .cal-day.today.selected {
+  box-shadow: 0 0 0 1px #f26a1f, inset 0 1px 0 rgba(255, 154, 77, .45), inset 0 -3px 0 rgba(242, 106, 31, .85), 0 0 24px rgba(242, 96, 20, .4);
+}
+:root[data-skin="ember"] .cal-day.drop { background: rgba(242, 106, 31, .18); border-color: #ff9a4d; }
+:root[data-skin="ember"] .cal-item { background: rgba(255, 255, 255, .055); border-left-color: #f26a1f; color: #e9e1da; }
+:root[data-skin="ember"] .cal-item.low { border-left-color: #8e939c; }
+:root[data-skin="ember"] .cal-item.block { border-left-color: #dfe2e8; color: #b9bdc5; }
+:root[data-skin="ember"] .cal-more { color: #ffb071; }
+:root[data-skin="ember"] .cal-dots { background: #f26a1f; box-shadow: 0 0 8px rgba(242, 106, 31, .8); }
+:root[data-skin="ember"] .cal-month { color: #f1f1f2; letter-spacing: .01em; }
+:root[data-skin="ember"] .cal-side .sub { color: #ff9a4d; border-top: 1px solid rgba(242, 106, 31, .16); padding-top: .9rem; }
+:root[data-skin="ember"] .cal-side h3 + form + .sub,
+:root[data-skin="ember"] .cal-side .sub:first-of-type { border-top: 0; padding-top: 0; }
+:root[data-skin="ember"] .timeline li { border-left-color: rgba(242, 106, 31, .28); }
+:root[data-skin="ember"] .timeline li:not(.empty)::before { background: #0e0f12; border-color: rgba(242, 106, 31, .55); }
+:root[data-skin="ember"] .timeline li.now::before { background: #f26a1f; border-color: #ffd2b0; box-shadow: 0 0 12px rgba(242, 106, 31, .8); }
