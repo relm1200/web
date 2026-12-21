@@ -1440,3 +1440,136 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
   #view-mindmap .mm-panel { grid-column: span 3; }
 }
 @media (max-width: 760px) { .mm-readout { display: none; } }
+
+/* =====================================================================
+   HUD layer for the Liquid skin: the mind map's sci-fi HUD look across
+   the whole dashboard, in Liquid's own colors (navy, pink, soft blue).
+   It adds grid lines, corner brackets, tracked uppercase labels, glow
+   lines and orbit rings; colors stay as they are.
+   ===================================================================== */
+:root[data-skin="liquid"] {
+  --hud-pink: rgba(245, 139, 191, .9);
+  --hud-blue: rgba(142, 197, 255, .75);
+  --hud-line: rgba(142, 197, 255, .16);
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --radius: 18px;
+}
+/* Fine grid and scanlines over the backdrop */
+:root[data-skin="liquid"] body::after {
+  opacity: 1; animation: none; background-size: auto; background-position: 0 0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(5, 6, 30, .16) 0 1px, transparent 1px 3px),
+    linear-gradient(var(--hud-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hud-line) 1px, transparent 1px),
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(5, 6, 30, .55));
+  background-size: auto, 56px 56px, 56px 56px, auto;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .55));
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .55));
+}
+
+/* Corner brackets on panels */
+:root[data-skin="liquid"] .card::after,
+:root[data-skin="liquid"] dialog::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 0;
+  --c: var(--hud-pink); --l: 16px; --w: 2px;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) left top / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) right top / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) right top / var(--w) var(--l),
+    linear-gradient(var(--hud-blue), var(--hud-blue)) left bottom / var(--l) var(--w),
+    linear-gradient(var(--hud-blue), var(--hud-blue)) left bottom / var(--w) var(--l),
+    linear-gradient(var(--hud-blue), var(--hud-blue)) right bottom / var(--l) var(--w),
+    linear-gradient(var(--hud-blue), var(--hud-blue)) right bottom / var(--w) var(--l);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 4px rgba(245, 139, 191, .55));
+}
+:root[data-skin="liquid"] dialog::after { inset: 6px; }
+:root[data-skin="liquid"] .card.mm-card::after { display: none; } /* the map draws its own frame */
+:root[data-skin="liquid"] .card { border-color: rgba(142, 197, 255, .2); box-shadow: var(--shadow), inset 0 0 0 1px rgba(255, 255, 255, .03), inset 0 1px 24px rgba(142, 197, 255, .06); }
+:root[data-skin="liquid"] .card::before {
+  background:
+    linear-gradient(90deg, transparent, rgba(245, 139, 191, .55) 30%, rgba(142, 197, 255, .55) 70%, transparent) top / 100% 1px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, .05), transparent 26%);
+}
+
+/* Headings: tracked, uppercase readout labels */
+:root[data-skin="liquid"] h1 { font-family: inherit; font-weight: 300; text-transform: uppercase; letter-spacing: .1em; font-size: clamp(1.6rem, 3vw, 2.35rem); text-shadow: 0 0 22px rgba(245, 139, 191, .35), 0 2px 18px rgba(9, 11, 44, .55); }
+:root[data-skin="liquid"] .view-head h2 { font-family: inherit; font-weight: 600; text-transform: uppercase; letter-spacing: .18em; font-size: 1.3rem; display: flex; align-items: center; gap: .7rem; }
+:root[data-skin="liquid"] .view-head h2::before { content: ""; width: 1.6rem; height: 2px; background: linear-gradient(90deg, #f58bbf, #8ec5ff); box-shadow: 0 0 10px rgba(245, 139, 191, .7); }
+:root[data-skin="liquid"] .card-head h3,
+:root[data-skin="liquid"] .card > h3 { font-family: inherit; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; font-size: .92rem; color: #ffe3f0; display: flex; align-items: center; gap: .6rem; }
+:root[data-skin="liquid"] .card-head h3::before,
+:root[data-skin="liquid"] .card > h3::before { content: ""; flex: none; width: .5rem; height: .5rem; border: 2px solid #f58bbf; transform: rotate(45deg); box-shadow: 0 0 8px rgba(245, 139, 191, .8); }
+:root[data-skin="liquid"] .dialog-form h3 { font-family: inherit; text-transform: uppercase; letter-spacing: .14em; font-size: 1.05rem; font-weight: 600; }
+:root[data-skin="liquid"] .topbar p { font-family: var(--mono); text-transform: uppercase; letter-spacing: .14em; font-size: .82rem; color: #cfe4ff; }
+:root[data-skin="liquid"] .topbar p::before { content: "● "; color: #f58bbf; text-shadow: 0 0 8px #f58bbf; animation: hudBlink 2.4s ease-in-out infinite; }
+:root[data-skin="liquid"] .topbar { position: relative; padding-bottom: 1rem; }
+:root[data-skin="liquid"] .topbar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(245, 139, 191, .8), rgba(142, 197, 255, .5) 45%, transparent) left bottom / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(142, 197, 255, .5) 0 1px, transparent 1px 14px) left bottom / 40% 5px no-repeat;
+}
+
+/* Numbers read like instruments */
+:root[data-skin="liquid"] .clock,
+:root[data-skin="liquid"] .timer-display,
+:root[data-skin="liquid"] .badge { font-family: var(--mono); letter-spacing: .04em; }
+@media (min-width: 1101px) {
+  :root[data-skin="liquid"] .clock { font-family: var(--mono); font-size: 1.3rem; letter-spacing: .08em; text-shadow: 0 0 12px rgba(142, 197, 255, .5); }
+  :root[data-skin="liquid"] .brand { font-family: inherit; font-weight: 700; font-size: .86rem; text-transform: uppercase; letter-spacing: .1em; }
+  :root[data-skin="liquid"] .sidebar::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    --l: 20px;
+    background:
+      linear-gradient(var(--hud-pink), var(--hud-pink)) left top / var(--l) 2px,
+      linear-gradient(var(--hud-pink), var(--hud-pink)) left top / 2px var(--l),
+      linear-gradient(var(--hud-blue), var(--hud-blue)) right bottom / var(--l) 2px,
+      linear-gradient(var(--hud-blue), var(--hud-blue)) right bottom / 2px var(--l);
+    background-repeat: no-repeat;
+  }
+}
+
+/* Brand mark: a small core with a turning ring */
+:root[data-skin="liquid"] .brand-mark { position: relative; }
+:root[data-skin="liquid"] .brand-mark::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%; pointer-events: none;
+  border: 1.5px dashed rgba(142, 197, 255, .8); border-top-color: #f58bbf;
+  animation: hudSpin 14s linear infinite;
+}
+
+/* Navigation: active item gets a glow rail */
+:root[data-skin="liquid"] .nav a { letter-spacing: .03em; }
+:root[data-skin="liquid"] .nav a.active { box-shadow: 0 6px 20px rgba(230, 85, 154, .35), 0 0 0 1px rgba(255, 255, 255, .25) inset; }
+
+/* Focus timer: tick ring and an orbiting arc */
+:root[data-skin="liquid"] .ring { position: relative; margin: 20px; }
+:root[data-skin="liquid"] .ring::before,
+:root[data-skin="liquid"] .ring::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+:root[data-skin="liquid"] .ring::before {
+  inset: -11px;
+  background: repeating-conic-gradient(rgba(142, 197, 255, .6) 0 1deg, transparent 1deg 7.5deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 90%, #000 91%);
+  mask-image: radial-gradient(closest-side, transparent 90%, #000 91%);
+}
+:root[data-skin="liquid"] .ring::after {
+  inset: -19px; border: 2px solid transparent; border-top-color: #f58bbf; border-right-color: rgba(245, 139, 191, .35);
+  filter: drop-shadow(0 0 6px rgba(245, 139, 191, .8));
+  animation: hudSpin 16s linear infinite;
+}
+
+/* Tiles keep their pastel colors, with a thin frame */
+:root[data-skin="liquid"] .tile { outline: 1px solid rgba(255, 255, 255, .35); outline-offset: 3px; }
+:root[data-skin="liquid"] .tile-sub { font-family: var(--mono); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Controls: crisper edges and a glow on focus */
+:root[data-skin="liquid"] input:not([type="range"]):not([type="checkbox"]):focus,
+:root[data-skin="liquid"] select:focus,
+:root[data-skin="liquid"] textarea:focus { box-shadow: 0 0 0 1px rgba(245, 139, 191, .6), 0 0 16px rgba(245, 139, 191, .35); }
+:root[data-skin="liquid"] .primary,
+:root[data-skin="liquid"] .chips button,
+:root[data-skin="liquid"] .seg button { letter-spacing: .04em; }
+
+@keyframes hudSpin { to { transform: rotate(1turn); } }
+@keyframes hudBlink { 50% { opacity: .35; } }
