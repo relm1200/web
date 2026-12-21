@@ -150,7 +150,7 @@ The heading font is DM Serif Display (SIL Open Font License, see `fonts/OFL-DM-S
 | **Brain** | Notes organized as Inbox, Projects, Areas, Resources and Archive, with tags, pinning and search |
 | **Watch & Play** | Movies, shows, games, books and podcasts with a status and a 1–5 star rating |
 | **Music** | Saved songs and playlists. YouTube, YouTube Music and Spotify links play in a mini player that keeps going while you switch sections |
-| **YouTube** | Favorite channels by @handle with categories, plus a Watch later queue |
+| **YouTube** | Favorite channels by @handle with categories, a Watch later queue, an Armored Core VI hub (beginner tips, builds, boss guides, story and endings, challenges), a Gaming card, and Topics: save your own topics with a few searches each, or add a ready-made one (Tech & IT, AI, Trading & forex, Personal finance, Home & DIY, Music). Every button is a YouTube search that opens in a new tab |
 | **Research** | Wikipedia preview (save to Brain in one click), one-box search across general, gaming review and IT sources, reference links, saved resources |
 
 Shortcuts: **Ctrl/Cmd + K** quick capture, **/** search notes. Click any task to edit it.

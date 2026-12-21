@@ -120,7 +120,7 @@ const TIME_RE = /^\d{2}:\d{2}$/;
 const REPEAT_OPTIONS = [['', 'No repeat'], ['daily', 'Every day'], ['weekdays', 'Weekdays (Mon\u2013Fri)'], ['weekly', 'Every week'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Every month'], ['yearly', 'Every year']];
 const REPEAT_VALUES = REPEAT_OPTIONS.map((o) => o[0]);
 // Synced data: lists merge item by item; these single objects merge as a whole.
-const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources', 'projects', 'mapnodes'];
+const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources', 'projects', 'mapnodes', 'yttopics'];
 // Mind maps (mindmap.js): which maps exist, and the colors your own bubbles can have
 const MAP_KINDS = ['all', 'research', 'tasks', 'projects'];
 const MAP_COLORS = ['pink', 'blue', 'green', 'amber', 'violet', 'teal'];
@@ -151,7 +151,7 @@ function defaults() {
   const today = dateKey();
   return {
     version: SCHEMA_VERSION,
-    tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [], mapnodes: [],
+    tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [], mapnodes: [], yttopics: [],
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
     settings: { theme: 'ember', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq() },
@@ -230,6 +230,12 @@ function normalize(raw) {
     text: str(x.text, 140).trim(), note: str(x.note, 2000), color: MAP_COLORS.includes(x.color) ? x.color : '',
     createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0),
   }).slice(0, 500);
+  // YouTube topics: a name and a few saved searches each
+  d.yttopics = arr(raw.yttopics, (x) => str(x.name).trim() && {
+    id: id(x), name: str(x.name, 40).trim(),
+    terms: (Array.isArray(x.terms) ? x.terms : []).map((t) => str(t, 60).trim()).filter(Boolean).slice(0, 12),
+    createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0),
+  }).slice(0, 60);
   if (raw.top3 && Array.isArray(raw.top3.items) && isDate(raw.top3.date)) {
     d.top3 = {
       date: raw.top3.date,
@@ -1318,6 +1324,88 @@ function renderVideos() {
 }
 
 
+/* ---------------- YouTube: game hub, gaming and topics ----------------
+   Every button is a YouTube search link that opens in a new tab. Nothing is fetched from this page. */
+const ytSearchUrl = (q) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+const AC6_PREFIX = 'Armored Core 6 ';
+const AC6_GROUPS = [
+  { group: 'Start here', items: ['beginner tips', 'things I wish I knew', 'best early game build', 'best controls and settings', 'how stagger works'] },
+  { group: 'Builds & assembly', items: ['best builds', 'meta build', 'tank treads build', 'reverse joint build', 'quad legs build', 'lightweight build', 'weapon tier list', 'best boosters and generators'] },
+  { group: 'Boss guides', items: ['HC helicopter boss', 'Juggernaut boss', 'Smart Cleaner boss', 'Balteus boss', 'Sea Spider boss', 'Ice Worm boss', 'Ibis boss', 'final boss'] },
+  { group: 'Story & endings', items: ['story explained', 'lore explained', 'Coral explained', 'Fires of Raven ending', 'Liberator of Rubicon ending', 'Alea Iacta Est ending', 'New Game Plus guide'] },
+  { group: 'Challenges & extras', items: ['S rank all missions', 'arena guide', 'hidden parts locations', 'combat logs locations', 'PvP', 'no damage', 'speedrun'] },
+  { group: 'Look & listen', items: ['AC design showcase', 'emblem and decal tutorial', 'photo mode', 'soundtrack'] },
+];
+const GAMING_GROUPS = [
+  { group: 'News & releases', items: ['gaming news this week', 'upcoming games', 'new game trailers', 'game reviews', 'best games of the year'] },
+  { group: 'FromSoftware & soulslike', items: ['FromSoftware', 'Elden Ring', 'Elden Ring Nightreign', 'Dark Souls 3', 'Sekiro', 'Bloodborne', 'soulslike tips'] },
+  { group: 'Mecha & action', items: ['best mecha games', 'Titanfall 2', 'MechWarrior 5', 'Gundam games', 'Zone of the Enders'] },
+  { group: 'Platforms & setup', items: ['PS5 tips', 'PC gaming', 'Steam sale picks', 'gaming setup tour', 'best gaming controller'] },
+  { group: 'Indie & hidden gems', items: ['best indie games', 'hidden gem games', 'roguelike games', 'cozy games'] },
+  { group: 'Deep dives', items: ['game lore explained', 'speedrun explained', 'video game soundtrack', 'game design analysis'] },
+];
+// Ready-made topics you can add with one click. Fixed ids, so adding one on two devices never doubles it.
+const SUGGESTED_TOPICS = [
+  { id: 'topic-tech', name: 'Tech & IT', terms: ['homelab setup', 'Windows 11 tips', 'networking basics', 'cybersecurity news', 'PowerShell tutorial'] },
+  { id: 'topic-ai', name: 'AI', terms: ['AI news this week', 'Claude AI tutorial', 'AI tools for productivity', 'prompt engineering'] },
+  { id: 'topic-trading', name: 'Trading & forex', terms: ['forex trading strategy', 'stock market news today', 'technical analysis', 'TradingView tutorial'] },
+  { id: 'topic-money', name: 'Personal finance', terms: ['budgeting tips', 'retirement planning', 'investing for beginners', 'TSP explained'] },
+  { id: 'topic-home', name: 'Home & DIY', terms: ['home repair DIY', 'smart home setup', 'lawn care tips', 'garage organization'] },
+  { id: 'topic-music', name: 'Music', terms: ['live concert', 'new music this week', 'music production tips', 'vinyl collection'] },
+];
+const ytLink = (label, q) => h('a', { class: 'yt-chip', href: ytSearchUrl(q), target: '_blank', rel: 'noopener noreferrer', title: 'Search YouTube: ' + q }, label);
+function ytGroups(groups, prefix = '') {
+  return groups.map((g) => h('div', { class: 'yt-group' },
+    h('h4', {}, g.group),
+    h('div', { class: 'row' }, ...g.items.map((t) => ytLink(cap(t), prefix + t))),
+  ));
+}
+function renderTopics() {
+  const grid = $('#topic-grid');
+  const items = [...state.yttopics].sort((a, b) => a.createdAt - b.createdAt || a.name.localeCompare(b.name));
+  grid.replaceChildren(...items.map((t) => h('div', { class: 'topic' },
+    h('div', { class: 'topic-head' },
+      h('a', { class: 'topic-name', href: ytSearchUrl(t.name), target: '_blank', rel: 'noopener noreferrer', title: 'Search YouTube: ' + t.name }, t.name),
+      h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Remove topic ' + t.name, onclick: () => { state.yttopics = state.yttopics.filter((x) => x !== t); commit(); } }, '✕'),
+    ),
+    t.terms.length ? h('div', { class: 'row' }, ...t.terms.map((q) => ytLink(cap(q), q))) : h('p', { class: 'muted small' }, 'Click the name to search it.'),
+  )));
+  if (!items.length) grid.append(h('div', { class: 'empty' }, 'Add your own topics above, or pick one of the ready-made ones below.'));
+  const have = new Set(state.yttopics.map((t) => t.id));
+  const left = SUGGESTED_TOPICS.filter((t) => !have.has(t.id));
+  $('#topic-suggest').replaceChildren(...(left.length ? [
+    h('h4', {}, 'Ready-made topics'),
+    h('div', { class: 'row' }, ...left.map((t) => h('button', { type: 'button', class: 'suggest', onclick: () => {
+      state.yttopics.push({ id: t.id, name: t.name, terms: [...t.terms], createdAt: Date.now() });
+      commit();
+      toast(t.name + ' added');
+    } }, '+ ', t.name))),
+  ] : []));
+}
+function initYouTubeExtras() {
+  $('#ac6-groups').replaceChildren(...ytGroups(AC6_GROUPS, AC6_PREFIX));
+  $('#gaming-groups').replaceChildren(...ytGroups(GAMING_GROUPS));
+  const searchForm = (form, input, prefix) => $(form).addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = $(input).value.trim();
+    if (!q) { $(input).focus(); toast('Type something to search first'); return; }
+    window.open(ytSearchUrl(prefix + q), '_blank', 'noopener,noreferrer');
+  });
+  searchForm('#ac6-form', '#ac6-q', AC6_PREFIX);
+  searchForm('#yt-search-form', '#yt-q', '');
+  $('#topic-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('#topic-name').value.trim().slice(0, 40);
+    if (!name) return;
+    if (state.yttopics.some((t) => t.name.toLowerCase() === name.toLowerCase())) { toast('You already have a topic called ' + name); return; }
+    const terms = $('#topic-terms').value.split(',').map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 12);
+    state.yttopics.push({ id: uid(), name, terms, createdAt: Date.now() });
+    e.target.reset();
+    commit();
+  });
+}
+
+
 /* ---------------- Research ---------------- */
 // {q} is replaced with the URL-encoded query. Sources open in a new tab; nothing is sent from this page
 // except the Wikipedia preview, which calls Wikipedia's public API directly.
@@ -2008,6 +2096,7 @@ function renderAll() {
   renderMusic();
   renderChannels();
   renderVideos();
+  renderTopics();
   renderResources();
   renderReminders();
   renderAlerts();
@@ -2210,6 +2299,8 @@ function init() {
     e.target.reset();
     commit();
   });
+
+  initYouTubeExtras();
 
   // Watch later
   $('#video-form').addEventListener('submit', (e) => {

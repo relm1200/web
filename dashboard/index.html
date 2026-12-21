@@ -380,6 +380,39 @@
           </form>
           <ul id="video-list" class="list"></ul>
         </article>
+        <article class="card span-7 yt-hub" aria-labelledby="h-ac6">
+          <div class="card-head">
+            <div>
+              <p class="yt-kicker">Featured game</p>
+              <h3 id="h-ac6">Armored Core VI: Fires of Rubicon</h3>
+            </div>
+          </div>
+          <form id="ac6-form" class="inline-form yt-search" autocomplete="off" role="search">
+            <input id="ac6-q" type="search" placeholder="Search Armored Core VI videos (a boss, a part, a build…)" maxlength="120" aria-label="Search Armored Core VI videos">
+            <button class="primary" type="submit">Search</button>
+          </form>
+          <div id="ac6-groups" class="yt-groups"></div>
+        </article>
+        <article class="card span-5" aria-labelledby="h-gaming">
+          <h3 id="h-gaming">Gaming</h3>
+          <div id="gaming-groups" class="yt-groups"></div>
+        </article>
+        <article class="card span-12" aria-labelledby="h-topics">
+          <div class="card-head">
+            <h3 id="h-topics">Topics</h3>
+            <form id="yt-search-form" class="inline-form yt-search yt-search-all" autocomplete="off" role="search">
+              <input id="yt-q" type="search" placeholder="Search all of YouTube" maxlength="120" aria-label="Search YouTube">
+              <button type="submit">Search</button>
+            </form>
+          </div>
+          <form id="topic-form" class="inline-form" autocomplete="off">
+            <input id="topic-name" placeholder="New topic (e.g. Cooking)" required maxlength="40" aria-label="Topic name">
+            <input id="topic-terms" placeholder="Searches, separated by commas (e.g. quick dinners, meal prep)" maxlength="400" aria-label="Searches for this topic">
+            <button class="primary" type="submit">Add topic</button>
+          </form>
+          <div id="topic-grid" class="topic-grid"></div>
+          <div id="topic-suggest" class="topic-suggest"></div>
+        </article>
       </div>
     </section>
 

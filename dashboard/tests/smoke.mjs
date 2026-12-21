@@ -150,6 +150,22 @@ await page.click('#video-form button');
 await page.click('#video-list button[aria-label="Play here"]');
 assert.match(await page.getAttribute('#player iframe', 'src'), /^https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ/);
 await page.click('#player-close');
+// Armored Core VI hub, Gaming and Topics: search links, plus your own saved topics
+assert.equal(await page.getAttribute('#ac6-groups a.yt-chip >> text=Balteus boss', 'href'), 'https://www.youtube.com/results?search_query=Armored%20Core%206%20Balteus%20boss');
+assert.ok(await page.locator('#gaming-groups a.yt-chip').count() >= 20);
+assert.equal(await page.locator('#topic-grid .topic').count(), 0);
+await page.click('#topic-suggest button.suggest >> text=Tech & IT');
+assert.equal(await page.locator('#topic-grid .topic').count(), 1);
+assert.equal(await page.locator('#topic-suggest button.suggest >> text=Tech & IT').count(), 0);
+await page.fill('#topic-name', 'Cooking');
+await page.fill('#topic-terms', 'quick dinners, meal prep,  ');
+await page.click('#topic-form button');
+assert.equal(await page.locator('#topic-grid .topic').count(), 2);
+assert.equal(await page.locator('#topic-grid .topic >> nth=1').locator('a.yt-chip').count(), 2);
+await page.reload();
+assert.equal(await page.locator('#topic-grid .topic').count(), 2);
+await page.click('#topic-grid button[aria-label="Remove topic Cooking"]');
+assert.equal(await page.locator('#topic-grid .topic').count(), 1);
 await shot('youtube');
 
 // Research: Wikipedia preview, save to Brain, saved resources, source buttons

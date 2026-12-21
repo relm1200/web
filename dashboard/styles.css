@@ -1968,3 +1968,49 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 /* Video player window */
 :root[data-skin="ember"] .video-dialog { border-color: rgba(255, 122, 51, .35); }
 :root[data-skin="ember"] .video-head h3 { font-weight: 700; }
+
+/* ---- YouTube: Armored Core VI hub, Gaming, Topics ---- */
+.yt-kicker { margin: 0 0 .2rem; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; color: var(--accent); }
+.yt-groups { display: flex; flex-direction: column; gap: .95rem; }
+.yt-hub .yt-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .95rem 1.2rem; }
+.yt-group h4, .topic-suggest h4 { margin: 0 0 .45rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.yt-group .row, .topic .row, .topic-suggest .row { gap: .4rem; }
+a.yt-chip, .topic-suggest button.suggest {
+  display: inline-block; font-size: .84rem; padding: .3rem .8rem; border-radius: 999px; text-decoration: none;
+  background: var(--glass-2); border: 1px solid var(--border); color: var(--text); line-height: 1.35;
+  transition: background .2s, color .2s, box-shadow .2s, border-color .2s;
+}
+a.yt-chip:hover, a.yt-chip:focus-visible, .topic-suggest button.suggest:hover { background: #fff; color: var(--on-white); border-color: #fff; }
+.yt-search-all { margin: 0; flex: 1 1 18rem; max-width: 26rem; }
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .8rem; }
+.topic-grid .empty { grid-column: 1 / -1; }
+.topic { display: flex; flex-direction: column; gap: .55rem; padding: .85rem .95rem; border-radius: var(--radius-sm); background: var(--glass); border: 1px solid var(--border); }
+.topic-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.topic-name { font-weight: 700; color: var(--text); text-decoration: none; }
+.topic-name:hover { text-decoration: underline; }
+.topic-head .icon-btn { opacity: .55; }
+.topic:hover .topic-head .icon-btn, .topic-head .icon-btn:focus-visible { opacity: 1; }
+.topic-suggest:not(:empty) { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--border); }
+:root[data-skin="light"] a.yt-chip:hover, :root[data-skin="light"] .topic-suggest button.suggest:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Ember: the hub gets an orange edge and warm chips */
+:root[data-skin="ember"] .yt-hub { box-shadow: inset 0 3px 0 var(--accent), var(--shadow, 0 10px 30px rgba(0,0,0,.3)); }
+:root[data-skin="ember"] .yt-hub h3 { color: var(--text); font-size: 1.05rem; letter-spacing: .06em; }
+:root[data-skin="ember"] a.yt-chip, :root[data-skin="ember"] .topic-suggest button.suggest { background: #30333b; border-color: transparent; }
+:root[data-skin="ember"] a.yt-chip:hover, :root[data-skin="ember"] a.yt-chip:focus-visible,
+:root[data-skin="ember"] .topic-suggest button.suggest:hover { background: var(--ember-grad); color: #fff; border-color: transparent; box-shadow: 0 0 16px rgba(255, 122, 51, .35); }
+:root[data-skin="ember"] .yt-hub .yt-group h4 { color: #ffa366; }
+:root[data-skin="ember"] .topic { background: #2a2d35; border-color: rgba(255, 255, 255, .05); box-shadow: inset 3px 0 0 rgba(255, 122, 51, .55); }
+:root[data-skin="ember"] .topic-name { font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; font-size: .86rem; }
+:root[data-skin="ember"] .topic-suggest button.suggest { color: #ffa366; }
+#topic-form > #topic-name { flex: 1 1 11rem; }
+#topic-form > #topic-terms { flex: 3 1 16rem; }
+/* Balance: side-by-side cards end level. Their groups spread evenly over the shared height
+   instead of leaving a gap at the bottom of the shorter card. */
+.grid > .card > .yt-groups:last-child { flex: 1; justify-content: space-between; }
+.yt-hub > .yt-groups:last-child { align-content: space-between; }
+/* Saved topics fill the whole row: no empty slot at the end */
+.topic-grid { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+/* Same breathing room under every card title on this page */
+#view-youtube .card > h3, #view-youtube .card > .card-head { margin-bottom: 1rem; }
+#view-youtube .yt-hub .card-head h3 { margin: 0; }
