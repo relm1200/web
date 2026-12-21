@@ -316,7 +316,9 @@ function startViz() {
     else for (let i = 0; i < data.length; i++) data[i] = 90 + 60 * Math.sin(Date.now() / 300 + i / 3);
     const bars = 40; const gap = 3; const bw = (w - gap * (bars - 1)) / bars;
     const grad = g.createLinearGradient(0, hgt, 0, 0);
-    grad.addColorStop(0, '#3d7bff'); grad.addColorStop(0.6, '#74a6ff'); grad.addColorStop(1, '#e8f0ff');
+    const cs = getComputedStyle(document.documentElement);
+    const col = (v, d) => cs.getPropertyValue(v).trim() || d;
+    grad.addColorStop(0, col('--viz-a', '#3d7bff')); grad.addColorStop(0.6, col('--viz-b', '#74a6ff')); grad.addColorStop(1, col('--viz-c', '#e8f0ff'));
     g.fillStyle = grad;
     for (let i = 0; i < bars; i++) {
       const v = data[Math.min(data.length - 1, Math.floor((i / bars) ** 1.4 * data.length))] / 255;

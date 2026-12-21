@@ -65,12 +65,22 @@ How it works:
 - Changes **merge item by item**: edits to different tasks or notes on both devices are all kept,
   and deletions carry over. If the same item is edited on both devices, the newest edit wins. If two
   devices upload at the same moment, the one that lost re-uploads a few seconds later.
-- The theme (light/dark) stays per device. The token and passphrase are stored only on that device.
+- The theme (Liquid, Console or Light) stays per device. The token and passphrase are stored only on that device.
   Exported backups never include them.
 - To stop syncing on one device: Sync → *Turn off on this device*. To stop everywhere, also delete the
   token (and, if you like, the "Second Brain sync (encrypted)" Gist) on GitHub.
 
 Without sync, use **Export** (⤓) on one device and **Import** (⤒) on the other.
+
+## Themes
+
+The theme button in the menu (✦ / ☾ / ☀; **Theme** on phones) cycles through three looks:
+
+- **Liquid** (default): pastel liquid-marble background, deep navy glass cards, serif headings, a pink accent and a left-hand menu rail on desktop and landscape tablets.
+- **Console**: the original midnight-blue look with a top menu bar.
+- **Light**: a bright version for daytime.
+
+The heading font is DM Serif Display (SIL Open Font License, see `fonts/OFL-DM-Serif-Display.txt`), bundled locally so it works offline. The background (`img/liquid-bg.jpg`) is generated for this project.
 
 ## Sections
 

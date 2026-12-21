@@ -731,7 +731,7 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await tab.pg.locator('#task-list li', { hasText: 'Buy milk' }).locator('button[aria-label="Delete task"]').click();
   await pc.pg.fill('#task-text', 'PC task');
   await pc.pg.click('#task-form button[type=submit]');
-  await pc.pg.click('#theme-toggle'); // light on the PC only
+  await pc.pg.click('#theme-toggle'); // Liquid → Console on the PC only
   // Both devices may write at nearly the same moment (the PC's automatic sync is also running);
   // whichever write lost is re-uploaded on the next round.
   await syncAndWait(tab.pg);
@@ -746,8 +746,12 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
     const notes = await d.pg.evaluate(() => state.notes.map((n) => n.title));
     assert.ok(notes.includes('Tablet idea'), `${name} has tablet note`);
   }
-  assert.equal(await pc.pg.getAttribute('html', 'data-theme'), 'light');
-  assert.equal(await tab.pg.getAttribute('html', 'data-theme'), 'dark', 'theme stays per device');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'console');
+  assert.equal(await tab.pg.getAttribute('html', 'data-skin'), 'liquid', 'theme stays per device');
+  await pc.pg.click('#theme-toggle');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'second click: Light');
+  await pc.pg.click('#theme-toggle');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'third click: back to Liquid');
 
   // Top 3 typed on the PC today survives the tablet's new-day reset
   await pc.pg.fill('.top3-text[data-i="0"]', 'Ship it');

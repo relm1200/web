@@ -122,6 +122,7 @@ const REPEAT_VALUES = REPEAT_OPTIONS.map((o) => o[0]);
 // Synced data: lists merge item by item; these single objects merge as a whole.
 const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources'];
 const SINGLETONS = ['top3', 'focus', 'settings'];
+const THEMES = ['liquid', 'console', 'light'];
 const EQ_FREQS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 const clampDb = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.round(Math.max(-12, Math.min(12, n)) * 2) / 2 : 0; };
 function normEq(e) {
@@ -143,7 +144,7 @@ function defaults() {
     tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [],
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
-    settings: { theme: 'dark', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq() },
+    settings: { theme: 'liquid', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq() },
     deleted: {},
     stamps: { top3: 0, focus: 0, settings: 0 },
   };
@@ -209,7 +210,7 @@ function normalize(raw) {
   }
   if (raw.settings) {
     const s = raw.settings;
-    d.settings.theme = s.theme === 'light' ? 'light' : 'dark';
+    d.settings.theme = THEMES.includes(s.theme) ? s.theme : 'liquid'; // old 'dark' default → new Liquid look
     d.settings.work = clampInt(s.work, 1, 180, 25);
     d.settings.brk = clampInt(s.brk, 1, 60, 5);
     d.settings.remindTime = TIME_RE.test(s.remindTime) ? s.remindTime : '09:00';
@@ -358,13 +359,19 @@ function renderHeader() {
   $('#clock').textContent = now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
 
+// Skins live on data-skin (not data-theme: the Claude page sets data-theme on <html> itself).
+const THEME_NAMES = { liquid: 'Liquid', console: 'Console', light: 'Light' };
+const THEME_ICONS = { liquid: '✦', console: '☾', light: '☀' };
 function applyTheme() {
-  const t = state.settings.theme;
-  document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
-  const next = t === 'light' ? 'dark' : 'light';
-  $('#theme-toggle').textContent = next === 'light' ? '☀' : '☾';
-  $('#theme-toggle').title = `Switch to ${next} theme`;
-  $('#theme-toggle').setAttribute('aria-label', `Switch to ${next} theme`);
+  const t = THEMES.includes(state.settings.theme) ? state.settings.theme : 'liquid';
+  document.documentElement.dataset.skin = t;
+  const next = THEMES[(THEMES.indexOf(t) + 1) % THEMES.length];
+  const btn = $('#theme-toggle');
+  btn.textContent = THEME_ICONS[t];
+  btn.title = `Theme: ${THEME_NAMES[t]} (switch to ${THEME_NAMES[next]})`;
+  btn.setAttribute('aria-label', btn.title);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'console' ? '#071231' : '#0d1040';
 }
 
 /* ---------------- Today: Top 3 ---------------- */
@@ -2193,7 +2200,8 @@ function init() {
   // Player, theme, backup
   $('#player-close').addEventListener('click', closePlayer);
   $('#theme-toggle').addEventListener('click', () => {
-    state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light';
+    const cur = THEMES.indexOf(state.settings.theme);
+    state.settings.theme = THEMES[(cur + 1) % THEMES.length];
     save();
     applyTheme();
   });

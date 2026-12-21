@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist', 'claude');
 fs.rmSync(out, { recursive: true, force: true });
-fs.mkdirSync(path.join(out, 'icons'), { recursive: true });
+for (const d of ['icons', 'fonts', 'img']) fs.mkdirSync(path.join(out, d), { recursive: true });
 
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const drop = [
@@ -27,5 +27,5 @@ const search = 'A personal "second brain" dashboard with a console-style dark in
   + 'You add and tick off tasks, plan your day and keep notes; it saves to your account and works on desktop and tablet.';
 html = html.replace('</title>', `</title>\n  <meta name="claude:search" content="${search.replace(/"/g, '&quot;')}">`);
 fs.writeFileSync(path.join(out, 'index.html'), html);
-for (const f of ['app.js', 'music.js', 'styles.css', 'icons/icon.svg', 'icons/icon-192.png']) fs.copyFileSync(path.join(root, f), path.join(out, f));
+for (const f of ['app.js', 'music.js', 'styles.css', 'icons/icon.svg', 'icons/icon-192.png', 'fonts/dm-serif-display-400.woff2', 'fonts/OFL-DM-Serif-Display.txt', 'img/liquid-bg.jpg']) fs.copyFileSync(path.join(root, f), path.join(out, f));
 console.log('Built', path.relative(process.cwd(), out));
