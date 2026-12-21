@@ -1231,13 +1231,18 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   assert.equal(await tab.pg.getAttribute('html', 'data-skin'), 'ember', 'theme stays per device (tablet keeps the default, Ember)');
   await pc.pg.click('#theme-toggle');
   assert.ok(await pc.pg.isVisible('#theme-dialog'), 'theme picker opens');
-  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 4);
+  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 5);
   assert.equal(await pc.pg.getAttribute('#theme-options [data-theme="console"]', 'aria-checked'), 'true', 'current theme is marked');
   await pc.pg.click('#theme-options [data-theme="light"]');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'picking Light applies it at once');
   await pc.pg.keyboard.press('ArrowRight'); // arrows move through the themes (Light wraps to Ember)
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'ember', 'arrow key: Ember');
   assert.equal(await pc.pg.getAttribute('html', 'data-rail'), '', 'Ember uses the side rail');
+  await pc.pg.keyboard.press('ArrowRight');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'volcano', 'arrow key: Volcano');
+  assert.equal(await pc.pg.getAttribute('html', 'data-rail'), '', 'Volcano uses the side rail');
+  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#0d1a2c', 'Volcano sets the browser bar color');
+  assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily.split(',')[0].replace(/"/g, '')), 'DM Serif Display', 'Volcano uses the serif title');
   await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'arrow key: Liquid');
   await pc.pg.click('#theme-dialog button[value="done"]');

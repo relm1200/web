@@ -129,7 +129,7 @@ const AREAS = { work: ['💼', 'Work'], home: ['🏠', 'Home'], personal: ['🙂
 const AREA_KEYS = Object.keys(AREAS);
 const PROJECT_STATUS = { todo: 'Not started', doing: 'In progress', waiting: 'Waiting on someone', blocked: 'Blocked', done: 'Done' };
 const SINGLETONS = ['top3', 'focus', 'settings'];
-const THEMES = ['ember', 'liquid', 'console', 'light'];
+const THEMES = ['ember', 'volcano', 'liquid', 'console', 'light'];
 // Ember became the default in v2 of the theme list. A device still on the old default (Liquid)
 // moves to Ember once; after that, whatever the person picks is kept.
 const SKIN_VERSION_KEY = 'secondbrain.skinv';
@@ -410,10 +410,11 @@ function renderHeader() {
 }
 
 // Skins live on data-skin (not data-theme: the Claude page sets data-theme on <html> itself).
-const THEME_NAMES = { liquid: 'Liquid', ember: 'Ember', console: 'Console', light: 'Light' };
-const THEME_ICONS = { liquid: '✦', ember: '◆', console: '☾', light: '☀' };
+const THEME_NAMES = { liquid: 'Liquid', ember: 'Ember', volcano: 'Volcano', console: 'Console', light: 'Light' };
+const THEME_ICONS = { liquid: '✦', ember: '◆', volcano: '▲', console: '☾', light: '☀' };
 const THEME_INFO = {
   ember: 'Charcoal panels with an orange accent, like your TP2OS dashboard. The default.',
+  volcano: 'Midnight navy with gold outlines, cream and lava orange, and a serif title.',
   liquid: 'Navy and pink glass with the sci-fi HUD frame.',
   console: 'Midnight-blue glass, like a game console menu.',
   light: 'Bright and clean, for daytime.',
@@ -428,14 +429,14 @@ function migrateDefaultSkin() {
 function applyTheme() {
   const t = THEMES.includes(state.settings.theme) ? state.settings.theme : 'ember';
   document.documentElement.dataset.skin = t;
-  document.documentElement.toggleAttribute('data-rail', t === 'liquid' || t === 'ember'); // side rail layout
+  document.documentElement.toggleAttribute('data-rail', t === 'liquid' || t === 'ember' || t === 'volcano'); // side rail layout
   const btn = $('#theme-toggle');
   btn.textContent = THEME_ICONS[t];
   btn.title = `Theme: ${THEME_NAMES[t]}. Choose a theme`;
   btn.setAttribute('aria-label', btn.title);
   $$('#theme-options .theme-opt').forEach((o) => o.setAttribute('aria-checked', String(o.dataset.theme === t)));
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'console' ? '#071231' : t === 'ember' ? '#111215' : '#0d1040';
+  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'console' ? '#071231' : t === 'ember' ? '#111215' : t === 'volcano' ? '#0d1a2c' : '#0d1040';
 }
 
 // Theme picker: one card per theme with a small preview; choosing applies at once.
