@@ -87,7 +87,7 @@ Show it as a **Board** (drag cards between status columns) or by **People** (eve
 
 Click the theme button (◆) at the bottom of the sidebar, or **Theme** on a phone, to open the theme picker. Each theme has a small preview. Your choice applies right away and is saved on that device only, so your PC and tablet can each use a different theme.
 
-- **Ember** (the default): charcoal panels with an orange accent and green and red numbers, like the TP2OS dashboard. The menu is a side rail on wide screens.
+- **Ember** (the default): charcoal panels with an orange accent and green and red numbers, like the TP2OS dashboard. The menu is a side rail on wide screens. The Mind Map's Orbit view matches: an orange core on charcoal, with Research in orange, Tasks in gold and Projects in green.
 - **Liquid:** navy and pink glass with a sci-fi HUD frame. It has a fine grid, corner brackets and pastel-to-purple tiles, with text in Sora, a modern font bundled with the dashboard (SIL Open Font License, see `fonts/OFL-Sora.txt`).
 - **Console:** midnight-blue glass, like a game console menu.
 - **Light:** bright and clean, for daytime.

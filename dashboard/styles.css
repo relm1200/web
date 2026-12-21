@@ -1813,3 +1813,81 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 .sw-ember .sw-rail, .sw-ember .sw-card { background: #2f323a; }
 .sw-ember .sw-card:nth-child(2) { background: linear-gradient(120deg, #ff9142, #ff5a2a); }
 .sw-ember .sw-pill { background: linear-gradient(120deg, #ff9142, #ff5a2a); }
+
+/* ---- Mind map HUD in Ember colors: charcoal canvas, orange core, warm branches ---- */
+:root[data-skin="ember"] .mm-canvas.hud {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(255, 122, 51, .14) 0%, rgba(42, 45, 53, .6) 40%, rgba(27, 29, 34, .98) 80%),
+    #1b1d22;
+  border-color: rgba(255, 122, 51, .3);
+  box-shadow: inset 0 0 70px rgba(255, 106, 40, .12), 0 0 22px rgba(255, 106, 40, .1);
+}
+:root[data-skin="ember"] .mm-canvas.hud::before {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px);
+}
+:root[data-skin="ember"] .mm-canvas.hud::after { --b: rgba(255, 122, 51, .85); }
+:root[data-skin="ember"] .mm-canvas.hud .mm-tools { background: rgba(30, 32, 38, .92); border-color: rgba(255, 122, 51, .35); box-shadow: 0 0 16px rgba(255, 106, 40, .18); }
+:root[data-skin="ember"] .mm-canvas.hud .mm-tools,
+:root[data-skin="ember"] .mm-canvas.hud .mm-tools button { color: #ffe1cc; }
+:root[data-skin="ember"] .mm-canvas.hud .mm-tools button { background: rgba(255, 122, 51, .08); border-color: rgba(255, 122, 51, .3); }
+:root[data-skin="ember"] .mm-canvas.hud .mm-tools button:hover { background: rgba(255, 122, 51, .22); }
+:root[data-skin="ember"] .mm-canvas.hud .mm-readout { color: #ffc39e; text-shadow: 0 0 8px rgba(255, 122, 51, .4); background: rgba(27, 29, 34, .82); border-color: rgba(255, 122, 51, .25); }
+:root[data-skin="ember"] .mm-ro-head { color: #4fd08a; text-shadow: 0 0 8px rgba(79, 208, 138, .5); }
+:root[data-skin="ember"] .mm-ro-dot { background: #4fd08a; box-shadow: 0 0 10px #4fd08a; }
+
+/* Branch tones: Research orange, Tasks gold, Projects green, then apricot, sand, peach */
+:root[data-skin="ember"] .mm-canvas.hud .t-pink, :root[data-skin="ember"] .mm-readout .t-pink { --mc: #ff7a33; }
+:root[data-skin="ember"] .mm-canvas.hud .t-blue, :root[data-skin="ember"] .mm-readout .t-blue { --mc: #ffc145; }
+:root[data-skin="ember"] .mm-canvas.hud .t-green, :root[data-skin="ember"] .mm-readout .t-green { --mc: #4fd08a; }
+:root[data-skin="ember"] .mm-canvas.hud .t-amber, :root[data-skin="ember"] .mm-readout .t-amber { --mc: #ffa366; }
+:root[data-skin="ember"] .mm-canvas.hud .t-violet, :root[data-skin="ember"] .mm-readout .t-violet { --mc: #e9d5c0; }
+:root[data-skin="ember"] .mm-canvas.hud .t-teal, :root[data-skin="ember"] .mm-readout .t-teal { --mc: #ff9f80; }
+:root[data-skin="ember"] .mm-canvas.hud .t-root { --mc: #ff7a33; }
+
+/* Backdrop */
+:root[data-skin="ember"] .hud .mm-spoke { stroke: rgba(255, 255, 255, .045); }
+:root[data-skin="ember"] .hud .mm-spoke.major { stroke: rgba(255, 122, 51, .12); }
+:root[data-skin="ember"] .hud .mm-ring { stroke: rgba(255, 255, 255, .14); }
+:root[data-skin="ember"] .hud .mm-ring.first { stroke: rgba(255, 122, 51, .3); }
+:root[data-skin="ember"] .hud .mm-ticks { stroke: rgba(255, 255, 255, .28); }
+:root[data-skin="ember"] .hud .mm-ticks.major { stroke: rgba(255, 122, 51, .75); }
+:root[data-skin="ember"] .hud .mm-outer-arc { stroke: rgba(255, 255, 255, .25); }
+:root[data-skin="ember"] .hud .mm-outer-arc.warm { stroke: rgba(255, 122, 51, .8); }
+:root[data-skin="ember"] .hud .mm-sweep { stroke: #ff7a33; stroke-opacity: .05; }
+
+/* Core */
+:root[data-skin="ember"] .hud .cg0 { stop-color: #ffe0cc; }
+:root[data-skin="ember"] .hud .cg1 { stop-color: #ff8a3d; }
+:root[data-skin="ember"] .hud .cg2 { stop-color: #9c3510; }
+:root[data-skin="ember"] .hud .cg3 { stop-color: #2a1c17; }
+:root[data-skin="ember"] .hud .bg0 { stop-color: #3a302c; }
+:root[data-skin="ember"] .hud .bg1 { stop-color: #1e1f24; }
+:root[data-skin="ember"] .hud .mm-core-halo { fill: #ff7a33; }
+:root[data-skin="ember"] .hud .mm-core-orbit.a { stroke: #ff7a33; }
+:root[data-skin="ember"] .hud .mm-core-orbit.b { stroke: rgba(255, 255, 255, .7); stroke-opacity: .45; }
+:root[data-skin="ember"] .hud .mm-core-ring { stroke: #ffb08a; }
+:root[data-skin="ember"] .hud .mm-core-arc { stroke: #ffc145; }
+:root[data-skin="ember"] .hud .mm-core-disc { stroke: #ffd2b8; }
+:root[data-skin="ember"] .hud .mm-core-title { stroke: rgba(70, 22, 4, .55); }
+:root[data-skin="ember"] .hud .mm-core-sub { fill: #ffe6d6; }
+:root[data-skin="ember"] .hud .mm-core-sub.dim { fill: #ffc4a3; }
+
+/* Nodes */
+:root[data-skin="ember"] .hud .mm-blabel { stroke: #1e2026; }
+:root[data-skin="ember"] .hud .mm-hub,
+:root[data-skin="ember"] .hud .k-mine .mm-dot,
+:root[data-skin="ember"] .hud .k-mine .mm-hub,
+:root[data-skin="ember"] .hud .mm-fold circle { fill: #1f2127; }
+:root[data-skin="ember"] .hud .mm-label { fill: #eef0f3; stroke: #1e2026; }
+:root[data-skin="ember"] .hud .k-group .mm-label,
+:root[data-skin="ember"] .hud .k-day .mm-label,
+:root[data-skin="ember"] .hud .k-project .mm-label { fill: #fff; }
+:root[data-skin="ember"] .hud .mm-fold text { fill: #fff; }
+:root[data-skin="ember"] .hud .mm-fold:hover text { fill: #1b1d22; }
+:root[data-skin="ember"] .hud .mm-node.muted .mm-label { fill: #9aa0aa; }
+:root[data-skin="ember"] .hud .mm-node.late .mm-dot,
+:root[data-skin="ember"] .hud .mm-node.late .mm-dot-halo { fill: #ff5f57; }
+:root[data-skin="ember"] .mm-canvas.hud .mm-node:focus-visible rect.mm-hit { stroke: #ff7a33; }

@@ -424,16 +424,17 @@ function mmOrbitEdge(a, b) {
   return `M${f(a.x)},${f(a.y)} C${f(rm * Math.cos(aa))},${f(rm * Math.sin(aa))} ${f(rm * Math.cos(ab))},${f(rm * Math.sin(ab))} ${f(b.x)},${f(b.y)}`;
 }
 function mmEnsureDefs(svg) {
+  // Stop colors here are the default (blue HUD); themes recolor them in CSS by class.
   if (svg.querySelector('#mm-core-grad')) return;
   svg.prepend(sv('defs', {},
     sv('radialGradient', { id: 'mm-core-grad', cx: '50%', cy: '42%', r: '62%' },
-      sv('stop', { offset: '0%', 'stop-color': '#bff6ff', 'stop-opacity': '.95' }),
-      sv('stop', { offset: '28%', 'stop-color': '#2fb6ff', 'stop-opacity': '.85' }),
-      sv('stop', { offset: '70%', 'stop-color': '#0a3f86', 'stop-opacity': '.92' }),
-      sv('stop', { offset: '100%', 'stop-color': '#031034', 'stop-opacity': '.98' })),
+      sv('stop', { class: 'cg0', offset: '0%', 'stop-color': '#bff6ff', 'stop-opacity': '.95' }),
+      sv('stop', { class: 'cg1', offset: '28%', 'stop-color': '#2fb6ff', 'stop-opacity': '.85' }),
+      sv('stop', { class: 'cg2', offset: '70%', 'stop-color': '#0a3f86', 'stop-opacity': '.92' }),
+      sv('stop', { class: 'cg3', offset: '100%', 'stop-color': '#031034', 'stop-opacity': '.98' })),
     sv('radialGradient', { id: 'mm-badge-grad', cx: '50%', cy: '38%', r: '66%' },
-      sv('stop', { offset: '0%', 'stop-color': '#16407a' }),
-      sv('stop', { offset: '100%', 'stop-color': '#040c26' })),
+      sv('stop', { class: 'bg0', offset: '0%', 'stop-color': '#16407a' }),
+      sv('stop', { class: 'bg1', offset: '100%', 'stop-color': '#040c26' })),
     sv('filter', { id: 'mm-glow', x: '-60%', y: '-60%', width: '220%', height: '220%' },
       sv('feGaussianBlur', { stdDeviation: 5, result: 'b' }),
       sv('feMerge', {}, sv('feMergeNode', { in: 'b' }), sv('feMergeNode', { in: 'SourceGraphic' })))));
