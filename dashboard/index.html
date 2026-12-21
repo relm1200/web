@@ -328,6 +328,36 @@
           <input type="file" id="mp-files" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.webm" multiple hidden>
         </div>
         <p id="mp-store-note" class="muted small mp-note"></p>
+        <div id="mp-pl-bar" class="chips mp-pl-bar" role="group" aria-label="Playlists"></div>
+        <form id="mp-pl-form" class="inline-form mp-pl-form" autocomplete="off" hidden>
+          <input id="mp-pl-name" placeholder="Playlist name (e.g. Road trip)" required maxlength="60" aria-label="Playlist name">
+          <button class="primary" type="submit" id="mp-pl-save">Create</button>
+          <button type="button" id="mp-pl-cancel">Cancel</button>
+        </form>
+        <div id="mp-pl-target-row" class="mp-pl-target" hidden>
+          <label for="mp-pl-target">Add songs to</label>
+          <select id="mp-pl-target"></select>
+          <button type="button" id="mp-pl-addall">＋ Add all shown</button>
+          <span class="muted small">or press ＋ on a song</span>
+        </div>
+        <div id="mp-genre-bar" class="chips mp-genre-bar" role="group" aria-label="Sort by genre" hidden></div>
+        <datalist id="mp-genre-options"></datalist>
+        <div id="mp-pl-view" class="mp-pl-view" hidden>
+          <div class="mp-pl-head">
+            <div class="mp-pl-info">
+              <h4 id="mp-pl-title"></h4>
+              <p id="mp-pl-stats" class="muted small"></p>
+            </div>
+            <div class="mp-pl-actions">
+              <button class="primary" type="button" id="mp-pl-play">▶ Play</button>
+              <button type="button" id="mp-pl-shuffle">⤮ Shuffle</button>
+              <button type="button" id="mp-pl-rename">Rename</button>
+              <button type="button" id="mp-pl-delete" class="ghost">Delete</button>
+            </div>
+          </div>
+          <div class="mp-pl-meter" id="mp-pl-meter" role="meter" aria-valuemin="0" aria-valuemax="200" aria-label="Songs in playlist"><span id="mp-pl-fill"></span></div>
+          <ol id="mp-pl-list" class="list mp-list mp-pl-list"></ol>
+        </div>
         <ul id="mp-list" class="list mp-list"></ul>
         <div id="mp-folder-wrap" hidden>
           <div class="mp-lib-head">
@@ -717,6 +747,7 @@
 <div id="alerts" class="alerts" aria-live="assertive"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
+<script src="tags.js"></script>
 <script src="music.js"></script>
 <script src="projects.js"></script>
 <script src="mindmap.js"></script>

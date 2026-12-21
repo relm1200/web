@@ -669,6 +669,82 @@ await shot('mobile');
   await mp.waitForFunction(() => MP.tracks.length === 2);
   assert.equal(await mp.evaluate(() => state.settings.eq.bands[9]), 4.5);
   assert.match(await mp.textContent('#mp-store-note'), /saved on this device/);
+  // Playlists: make one, add songs, reorder, play in playlist order, kept after reload, 200-song cap
+  await mp.click('.mp-pl-newbtn');
+  await mp.fill('#mp-pl-name', 'Road trip');
+  await mp.click('#mp-pl-save');
+  assert.ok(await mp.locator('#mp-pl-target-row').isVisible());
+  await mp.locator('#mp-list li', { hasText: 'Song Two' }).locator('.mp-add-pl').click();
+  await mp.locator('#mp-list li', { hasText: 'Song One' }).locator('.mp-add-pl').click();
+  assert.equal(await mp.locator('#mp-list li', { hasText: 'Song One' }).locator('.mp-add-pl').textContent(), '✓');
+  await mp.click('#mp-pl-addall'); // both already there
+  assert.match(await mp.textContent('#toast'), /already in Road trip/);
+  await mp.click('#mp-pl-bar button:has-text("Road trip")');
+  assert.ok(await mp.locator('#mp-pl-view').isVisible());
+  assert.ok(await mp.locator('#mp-list').isHidden());
+  assert.match(await mp.textContent('#mp-pl-stats'), /2 \/ 200 songs/);
+  assert.deepEqual(await mp.locator('#mp-pl-list .title').allTextContents(), ['Song Two', 'Song One']);
+  await mp.click('#mp-pl-list button[aria-label="Move Song One up"]');
+  assert.deepEqual(await mp.locator('#mp-pl-list .title').allTextContents(), ['Song One', 'Song Two']);
+  await mp.click('#mp-pl-play');
+  await mp.waitForFunction(() => MP.tracks.find((t) => t.id === MP.cur).title === 'Song One' && !MP.audio.paused);
+  assert.match(await mp.textContent('#mp-pl-stats'), /Now playing: song 1 of 2/);
+  await mp.click('#mp-next');
+  await mp.waitForFunction(() => MP.tracks.find((t) => t.id === MP.cur).title === 'Song Two');
+  assert.equal(await mp.locator('#mp-pl-list li.played').count(), 2);
+  await mp.click('#mp-play'); // pause
+  await mp.reload();
+  await mp.goto(pageUrl + '#music');
+  await mp.waitForFunction(() => MP.tracks.length === 2);
+  assert.match(await mp.textContent('#mp-pl-bar'), /Road trip 2\/200/);
+  const capped = await mp.evaluate(() => {
+    const pl = MP.playlists[0];
+    pl.items.push(...Array.from({ length: 197 }, (_, i) => 'gone-' + i)); // 199 songs
+    return addToPlaylist(pl, ['x1', 'x2']) + ':' + pl.items.length;
+  });
+  assert.equal(capped, '1:200');
+  await mp.click('#mp-pl-bar button:has-text("Road trip")');
+  assert.equal(await mp.locator('#mp-pl-list li').count(), 200);
+  assert.ok(await mp.locator('#mp-pl-meter.full').count());
+  if (shots) await mp.screenshot({ path: path.join(shots, 'music-playlist.png'), fullPage: true });
+  await mp.evaluate(() => { MP.playlists[0].items.splice(2); savePlaylists(); });
+  await mp.click('#mp-pl-delete');
+  await mp.click('#confirm-ok');
+  await mp.waitForFunction(() => MP.playlists.length === 0);
+  assert.ok(await mp.locator('#mp-list').isVisible());
+  // Genres: read from file tags; songs grouped by genre; set by hand; a genre becomes a playlist
+  const tagged = await mp.evaluate(async () => {
+    const enc = (s) => new TextEncoder().encode(s);
+    const syn = (n) => [(n >> 21) & 127, (n >> 14) & 127, (n >> 7) & 127, n & 127];
+    const frame = [...enc('TCON'), 0, 0, 0, 5, 0, 0, 0, ...enc('Jazz')];
+    const id3 = new Uint8Array([...enc('ID3'), 3, 0, 0, ...syn(frame.length), ...frame, 0xff, 0xfb]);
+    const le = (n) => [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255];
+    const c = enc('GENRE=hip hop');
+    const flac = new Uint8Array([...enc('fLaC'), 0x84, 0, 0, 4 + 0 + 4 + 4 + c.length, ...le(0), ...le(1), ...le(c.length), ...c]);
+    const v1 = new Uint8Array(200); v1.set(enc('TAG'), 72); v1[199] = 17;
+    return [
+      await readGenreTag(new Blob([id3])), await readGenreTag(new Blob([flac])), await readGenreTag(new Blob([v1])),
+      normalizeGenre('(17)'), normalizeGenre('R&B; Soul'), normalizeGenre('video game music'), normalizeGenre('Other'), knownGenre('Jazz'), knownGenre('Downloads'),
+    ];
+  });
+  assert.deepEqual(tagged, ['Jazz', 'Hip-Hop', 'Rock', 'Rock', 'R&B', 'Video Game', '', 'Jazz', '']);
+  await mp.waitForFunction(() => MP.tracks.every((t) => t.genreSet));
+  assert.match(await mp.textContent('#mp-genre-bar'), /Unsorted 2/);
+  await mp.locator('#mp-list li', { hasText: 'Song One' }).locator('.mp-genre').click();
+  await mp.fill('.mp-genre-input', 'synthwave');
+  await mp.press('.mp-genre-input', 'Enter');
+  await mp.waitForFunction(() => MP.tracks.find((t) => t.title === 'Song One').genre === 'Synthwave');
+  assert.deepEqual(await mp.locator('#mp-list li.mp-genre-head > span:first-child').allTextContents(), ['Synthwave', 'Unsorted']);
+  await mp.click('#mp-genre-bar button:has-text("Synthwave")');
+  assert.deepEqual(await mp.locator('#mp-list .title').allTextContents(), ['Song One']);
+  await mp.click('.mp-genre-pl');
+  assert.equal(await mp.evaluate(() => MP.playlists.map((p) => p.name + ':' + p.items.length).join()), 'Synthwave:1');
+  assert.ok(await mp.locator('#mp-pl-view').isVisible());
+  await mp.reload();
+  await mp.goto(pageUrl + '#music');
+  await mp.waitForFunction(() => MP.tracks.length === 2);
+  assert.equal(await mp.evaluate(() => MP.tracks.find((t) => t.title === 'Song One').genre), 'Synthwave');
+  await mp.evaluate(() => { MP.playlists = []; savePlaylists(); renderPlayer(); });
   // Remove one (in-page confirm)
   await mp.locator('#mp-list li', { hasText: 'Song Two' }).locator('button[aria-label^="Remove"]').click();
   await mp.click('#confirm-ok');

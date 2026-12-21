@@ -21,6 +21,13 @@ const EQ_PRESETS = {
 };
 const AUDIO_EXT = /\.(mp3|m4a|aac|wav|wave|ogg|oga|opus|flac|webm|weba|mp4)$/i;
 const PLAYER_PREFS_KEY = 'secondbrain.player'; // volume, shuffle, repeat: per device
+// Playlists list songs by id. The songs live on this device, so the playlists do too.
+const PLAYLISTS_KEY = 'secondbrain.playlists';
+const PL_MAX = 200; // songs per playlist
+const PL_LIMIT = 50; // playlists
+// Genres you set on songs from your folders (songs added here keep theirs in IndexedDB)
+const GENRES_KEY = 'secondbrain.genres';
+const UNSORTED = 'Unsorted';
 
 const MP = {
   db: null, dbTried: false, tracks: [], cur: null, url: '', audio: new Audio(),
@@ -29,6 +36,11 @@ const MP = {
   // Songs found in the folders connected in the desktop app (files.js). They are read from disk when
   // played and never copied into this browser's storage.
   folderTracks: [], folderOn: false, folderNote: '',
+  // view: 'all' or a playlist id. playFrom: the playlist the current song was started from (its order
+  // drives next/previous). played: songs started this session, ticked in playlists.
+  playlists: [], view: 'all', playFrom: null, played: new Set(), target: '', editing: null,
+  // genre: the genre chip picked in "All songs". folderGenres: { trackId: genre } for folder songs.
+  genre: 'all', folderGenres: {}, genreEdit: null, scanning: false,
 };
 window.MP = MP;
 MP.audio.preload = 'metadata';
@@ -38,6 +50,101 @@ MP.repeat = ['off', 'all', 'one'].includes(MP.repeat) ? MP.repeat : 'off';
 MP.shuffle = !!MP.shuffle;
 function savePlayerPrefs() {
   try { localStorage.setItem(PLAYER_PREFS_KEY, JSON.stringify({ volume: MP.volume, shuffle: MP.shuffle, repeat: MP.repeat })); } catch { /* ignore */ }
+}
+
+/* ---------- playlists ---------- */
+function loadPlaylists() {
+  let raw = [];
+  try { raw = JSON.parse(localStorage.getItem(PLAYLISTS_KEY) || '[]'); } catch { raw = []; }
+  MP.playlists = (Array.isArray(raw) ? raw : []).filter((p) => p && typeof p.name === 'string' && p.name.trim()).slice(0, PL_LIMIT).map((p) => ({
+    id: typeof p.id === 'string' && p.id ? p.id.slice(0, 64) : uid(),
+    name: p.name.trim().slice(0, 60),
+    items: [...new Set((Array.isArray(p.items) ? p.items : []).filter((x) => typeof x === 'string' && x.length <= 2100))].slice(0, PL_MAX),
+    createdAt: Number.isFinite(p.createdAt) ? p.createdAt : Date.now(),
+  }));
+}
+function savePlaylists() {
+  try { localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(MP.playlists)); }
+  catch { toast('Couldn\u2019t save the playlist on this device'); }
+}
+const plById = (id) => MP.playlists.find((p) => p.id === id) || null;
+function addToPlaylist(pl, ids) {
+  if (!pl) return 0;
+  const have = new Set(pl.items);
+  const fresh = ids.filter((id) => !have.has(id));
+  const room = PL_MAX - pl.items.length;
+  const take = fresh.slice(0, Math.max(0, room));
+  pl.items.push(...take);
+  savePlaylists();
+  if (!fresh.length) toast(ids.length > 1 ? `Those songs are already in ${pl.name}` : `Already in ${pl.name}`);
+  else if (take.length < fresh.length) toast(`${pl.name} is full: ${PL_MAX} songs. Added ${take.length}.`);
+  else toast(`Added ${take.length} song${take.length > 1 ? 's' : ''} to ${pl.name} (${pl.items.length}/${PL_MAX})`);
+  return take.length;
+}
+function moveInPlaylist(pl, from, to) {
+  if (!pl || from === to || to < 0 || to >= pl.items.length) return;
+  const [x] = pl.items.splice(from, 1);
+  pl.items.splice(to, 0, x);
+  savePlaylists();
+  renderPlayer();
+}
+const fmtLong = (s) => { s = Math.round(s); if (s < 60) return `${s} sec`; const hh = Math.floor(s / 3600); const mm = Math.floor((s % 3600) / 60); return hh ? `${hh} h ${mm} min` : `${mm} min`; };
+
+/* ---------- genres ---------- */
+// Read from each song's own tags when it's added (and once for songs added before this existed).
+// Folder songs use a genre-named folder ("Music/Jazz/…"), or their tag once played. Any song can be
+// given a genre by hand; that always wins.
+try { const g = JSON.parse(localStorage.getItem(GENRES_KEY) || '{}'); if (g && typeof g === 'object') MP.folderGenres = g; } catch { /* none */ }
+function saveFolderGenres() { try { localStorage.setItem(GENRES_KEY, JSON.stringify(MP.folderGenres)); } catch { /* ignore */ } }
+function folderGuess(t) {
+  const parts = String(t.path || '').split(/[\\/]/).slice(0, -1).reverse();
+  for (const d of parts.slice(0, 3)) { const g = window.knownGenre ? window.knownGenre(d) : ''; if (g) return g; }
+  return '';
+}
+function genreOf(t) {
+  if (!t) return '';
+  if (t.path) { const g = MP.folderGenres[t.id]; return typeof g === 'string' ? g : folderGuess(t); }
+  return t.genre || '';
+}
+async function setGenre(t, text) {
+  const g = window.normalizeGenre ? window.normalizeGenre(text) : String(text || '').trim().slice(0, 40);
+  if (t.path) { MP.folderGenres[t.id] = g; saveFolderGenres(); }
+  else {
+    t.genre = g; t.genreSet = 'manual';
+  }
+  renderPlayer();
+  if (!t.path && MP.db) { try { await idb('readwrite', (s) => s.put(t)); } catch { /* ignore */ } }
+}
+// Songs added before genres existed: read their tags once, a song at a time, in the background
+async function scanGenres() {
+  if (MP.scanning || !window.readGenreTag) return;
+  const todo = MP.tracks.filter((x) => !x.genreSet);
+  if (!todo.length) return;
+  MP.scanning = true;
+  for (const t of todo) {
+    t.genre = await window.readGenreTag(t.blob);
+    t.genreSet = 'tag';
+    if (MP.db) { try { await idb('readwrite', (s) => s.put(t)); } catch { /* ignore */ } }
+  }
+  MP.scanning = false;
+  renderPlayer();
+}
+function genreGroups(tracks) {
+  const m = new Map();
+  for (const t of tracks) { const g = genreOf(t) || UNSORTED; if (!m.has(g)) m.set(g, []); m.get(g).push(t); }
+  return [...m.entries()].sort((a, b) => (a[0] === UNSORTED) - (b[0] === UNSORTED) || b[1].length - a[1].length || a[0].localeCompare(b[0]));
+}
+function playlistFromGenre(g) {
+  const ids = [...MP.tracks, ...(MP.folderOn ? MP.folderTracks : [])].filter((t) => (genreOf(t) || UNSORTED) === g).map((t) => t.id);
+  let pl = MP.playlists.find((p) => p.name.toLowerCase() === g.toLowerCase());
+  if (!pl) {
+    if (MP.playlists.length >= PL_LIMIT) { toast(`You can have up to ${PL_LIMIT} playlists`); return; }
+    pl = { id: uid(), name: g.slice(0, 60), items: [], createdAt: Date.now() };
+    MP.playlists.push(pl);
+  }
+  addToPlaylist(pl, ids);
+  MP.view = pl.id;
+  renderPlayer();
 }
 
 /* ---------- storage (IndexedDB) ---------- */
@@ -69,6 +176,7 @@ async function loadLibrary() {
     catch { MP.tracks = []; }
   }
   renderPlayer();
+  scanGenres();
 }
 
 function trackInfo(name) {
@@ -85,7 +193,8 @@ async function addFiles(fileList) {
   if (!MP.dbTried) await loadLibrary();
   let added = 0;
   for (const f of files) {
-    const t = { id: uid(), name: f.name.slice(0, 255), ...trackInfo(f.name), type: f.type || '', size: f.size, duration: 0, addedAt: Date.now() + added, blob: f };
+    const genre = window.readGenreTag ? await window.readGenreTag(f) : '';
+    const t = { id: uid(), name: f.name.slice(0, 255), ...trackInfo(f.name), type: f.type || '', size: f.size, duration: 0, addedAt: Date.now() + added, blob: f, genre, genreSet: 'tag' };
     if (MP.db) {
       try { await idb('readwrite', (s) => s.put(t)); }
       catch (e) {
@@ -157,19 +266,26 @@ function applyVolume() {
 /* ---------- playback ---------- */
 const findTrack = (id) => MP.tracks.find((t) => t.id === id) || MP.folderTracks.find((t) => t.id === id) || null;
 const curTrack = () => (MP.cur ? findTrack(MP.cur) : null);
-async function playTrack(id) {
+async function playTrack(id, from) {
   const t = findTrack(id);
   if (!t) return;
+  if (from !== undefined) MP.playFrom = from;
   let blob = t.blob;
   if (t.path) {
     try { blob = await window.readLocalFile(t.path, t.type); }
     catch (e) { toast(window.fileErrorText ? window.fileErrorText(e) : 'Couldn\u2019t read that file'); return; }
+    if (!(t.id in MP.folderGenres) && window.readGenreTag) {
+      const g = await window.readGenreTag(blob);
+      if (g) { MP.folderGenres[t.id] = g; saveFolderGenres(); }
+    }
   } else if (!blob && MP.db) { try { blob = (await idb('readonly', (s) => s.get(id))).blob; } catch { blob = null; } }
   if (!blob) { toast('That file is no longer on this device'); return; }
   if (MP.url) URL.revokeObjectURL(MP.url);
   MP.url = URL.createObjectURL(blob);
   MP.cur = id;
+  MP.played.add(id);
   MP.audio.src = MP.url;
+  renderPlayer(); // playlist position and ticks update straight away
   ensureGraph();
   await resume();
   renderPlayer();
@@ -186,7 +302,9 @@ async function resume() {
   renderTransport();
 }
 function togglePlay() {
-  if (!MP.cur) { const first = MP.tracks[0] || MP.folderTracks[0]; if (first) playTrack(first.id); else $('#mp-files').click(); return; }
+  if (!MP.cur) { const pl = MP.view !== 'all' && plById(MP.view);
+    if (pl) { playPlaylist(pl, false); return; }
+    const first = MP.tracks[0] || MP.folderTracks[0]; if (first) playTrack(first.id, null); else $('#mp-files').click(); return; }
   if (MP.audio.paused) resume(); else MP.audio.pause();
 }
 function stop() {
@@ -198,7 +316,19 @@ function stop() {
   MP.cur = null;
   renderPlayer();
 }
-function queue() { const t = curTrack(); return t && t.path ? MP.folderTracks : MP.tracks; }
+function queue() {
+  const pl = MP.playFrom && plById(MP.playFrom);
+  if (pl) { const q = pl.items.map(findTrack).filter(Boolean); if (q.some((t) => t.id === MP.cur)) return q; }
+  const t = curTrack();
+  return t && t.path ? MP.folderTracks : MP.tracks;
+}
+function playPlaylist(pl, shuffle) {
+  const q = pl.items.map(findTrack).filter(Boolean);
+  if (!q.length) { toast(pl.items.length ? 'None of these songs are on this device right now' : 'Add songs to this playlist first'); return; }
+  MP.shuffle = !!shuffle;
+  savePlayerPrefs();
+  playTrack((shuffle ? q[Math.floor(Math.random() * q.length)] : q[0]).id, pl.id);
+}
 function step(dir, auto = false) {
   const q = queue();
   if (!q.length) return;
@@ -252,6 +382,7 @@ function renderTransport() {
   $('#mp-repeat').setAttribute('aria-label', rl);
   $$('.mp-list li[data-id]').forEach((li) => {
     const on = li.dataset.id === MP.cur;
+    if (!li.querySelector('button.mp-row-play')) return;
     li.classList.toggle('playing', on);
     const btn = li.querySelector('.mp-row-play');
     btn.textContent = on && playing ? '❚❚' : '▶';
@@ -266,32 +397,148 @@ function renderTime() {
   if (!MP.seeking) $('#mp-seek').value = Number.isFinite(d) && d > 0 ? Math.round((MP.audio.currentTime / d) * 1000) : 0;
 }
 
+function renderPlaylists(q) {
+  const pl = MP.view !== 'all' ? plById(MP.view) : null;
+  if (!pl) MP.view = 'all';
+  const chip = (key, label, count) => h('button', { type: 'button', class: MP.view === key ? 'active' : '', 'aria-pressed': String(MP.view === key),
+    onclick: () => { MP.view = key; MP.editing = null; renderPlayer(); } }, label, ' ', h('span', { class: 'count' }, count));
+  $('#mp-pl-bar').replaceChildren(...[
+    chip('all', 'All songs', MP.tracks.length + MP.folderTracks.length),
+    ...MP.playlists.map((p) => chip(p.id, '♫ ' + p.name, `${p.items.length}/${PL_MAX}`)),
+    MP.playlists.length < PL_LIMIT && h('button', { type: 'button', class: 'mp-pl-newbtn', onclick: () => openPlForm(null) }, '＋ New playlist'),
+  ].filter(Boolean));
+  // "Add songs to": the open playlist, else the last one picked
+  if (!plById(MP.target)) MP.target = MP.playlists.length ? MP.playlists[MP.playlists.length - 1].id : '';
+  $('#mp-pl-target-row').hidden = !(MP.view === 'all' && MP.playlists.length);
+  $('#mp-pl-target').replaceChildren(...MP.playlists.map((p) => h('option', { value: p.id, selected: p.id === MP.target }, `${p.name} (${p.items.length}/${PL_MAX})`)));
+  $('#mp-pl-view').hidden = !pl;
+  $('#mp-list').hidden = !!pl;
+  if (!pl) return;
+  const all = pl.items.map((id, i) => ({ id, i, t: findTrack(id) }));
+  const secs = all.reduce((n, x) => n + ((x.t && x.t.duration) || 0), 0);
+  const unknown = all.filter((x) => x.t && !x.t.duration).length;
+  const missing = all.filter((x) => !x.t).length;
+  const played = all.filter((x) => MP.played.has(x.id)).length;
+  const pos = all.findIndex((x) => x.id === MP.cur);
+  $('#mp-pl-title').textContent = pl.name;
+  $('#mp-pl-stats').replaceChildren(...[
+    h('b', {}, `${pl.items.length} / ${PL_MAX} songs`),
+    secs ? ` \u00b7 ${fmtLong(secs)}${unknown ? '+' : ''}` : '',
+    played ? ` \u00b7 ${played} played` : '',
+    pos >= 0 && MP.playFrom === pl.id ? h('span', { class: 'mp-pl-now' }, ` \u00b7 Now playing: song ${pos + 1} of ${pl.items.length}`) : '',
+    missing ? ` \u00b7 ${missing} not on this device` : '',
+  ].filter(Boolean));
+  const pct = Math.round((pl.items.length / PL_MAX) * 100);
+  $('#mp-pl-fill').style.width = pct + '%';
+  $('#mp-pl-meter').classList.toggle('full', pl.items.length >= PL_MAX);
+  $('#mp-pl-meter').setAttribute('aria-valuenow', String(pl.items.length));
+  $('#mp-pl-meter').setAttribute('aria-valuetext', `${pl.items.length} of ${PL_MAX} songs`);
+  const shown = all.filter((x) => !q || (x.t && (x.t.title + ' ' + x.t.artist).toLowerCase().includes(q)));
+  const canDrag = !q && matchMedia('(pointer: fine)').matches;
+  const list = $('#mp-pl-list');
+  list.replaceChildren(...shown.map(({ id, i, t }) => {
+    const name = t ? t.title : 'Song not on this device';
+    const li = h('li', { 'data-id': id, 'data-index': String(i), class: (t ? '' : 'missing') + (MP.played.has(id) ? ' played' : ''), draggable: canDrag ? 'true' : null },
+      h('span', { class: 'mp-pl-num', 'aria-hidden': 'true' }, String(i + 1)),
+      t ? h('button', { class: 'icon-btn mp-row-play', type: 'button', 'aria-label': 'Play ' + name,
+        onclick: () => { if (MP.cur === id && MP.playFrom === pl.id) togglePlay(); else playTrack(id, pl.id); } }, '▶')
+        : h('span', { class: 'icon-btn mp-row-play', 'aria-hidden': 'true' }, '–'),
+      h('span', { class: 'title' }, name),
+      t && t.artist && h('span', { class: 'meta mp-artist' }, t.artist),
+      MP.played.has(id) && h('span', { class: 'mp-pl-tick', title: 'Played this session', 'aria-label': 'Played' }, '✓'),
+      t && t.duration ? h('span', { class: 'meta' }, fmtTime(t.duration)) : null,
+      h('button', { class: 'icon-btn mp-move', type: 'button', 'aria-label': `Move ${name} up`, disabled: i === 0, onclick: () => moveInPlaylist(pl, i, i - 1) }, '↑'),
+      h('button', { class: 'icon-btn mp-move', type: 'button', 'aria-label': `Move ${name} down`, disabled: i === pl.items.length - 1, onclick: () => moveInPlaylist(pl, i, i + 1) }, '↓'),
+      h('button', { class: 'icon-btn', type: 'button', 'aria-label': `Take ${name} out of ${pl.name}`, title: 'Take out of playlist (the song stays in your music)',
+        onclick: () => { pl.items.splice(i, 1); savePlaylists(); renderPlayer(); } }, '✕'),
+    );
+    return li;
+  }));
+  if (!pl.items.length) list.append(h('li', { class: 'empty' }, 'This playlist is empty. Open "All songs" and press ＋ on a song, or "Add all shown".'));
+  else if (!shown.length) list.append(h('li', { class: 'empty' }, 'No songs match.'));
+}
+function genrePill(t) {
+  const g = genreOf(t);
+  if (MP.genreEdit === t.id) {
+    const inp = h('input', { class: 'mp-genre-input', value: g, maxlength: '40', list: 'mp-genre-options', 'aria-label': 'Genre for ' + t.title, placeholder: 'Genre' });
+    let done = false;
+    const finish = (keep) => { if (done) return; done = true; MP.genreEdit = null; if (keep && inp.value.trim() !== g) setGenre(t, inp.value); else renderPlayer(); };
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') finish(false); });
+    inp.addEventListener('blur', () => finish(true));
+    setTimeout(() => { inp.focus(); inp.select(); });
+    return inp;
+  }
+  return h('button', { class: 'mp-genre' + (g ? '' : ' none'), type: 'button', title: 'Change genre', 'aria-label': `Genre of ${t.title}: ${g || 'not set'}. Change`,
+    onclick: () => { MP.genreEdit = t.id; renderPlayer(); } }, g || '＋ Genre');
+}
+// "All songs": genre chips, and the list grouped under genre headings
+function genreRows(tracks, row, removable, grouped) {
+  if (!grouped) return tracks.map((t) => row(t, removable));
+  return genreGroups(tracks).flatMap(([g, ts]) => [
+    h('li', { class: 'mp-genre-head', role: 'presentation' }, h('span', {}, g), h('span', { class: 'count' }, ts.length)),
+    ...ts.map((t) => row(t, removable)),
+  ]);
+}
+function renderGenreBar() {
+  const all = [...MP.tracks, ...(MP.folderOn ? MP.folderTracks : [])];
+  const groups = genreGroups(all);
+  if (MP.genre !== 'all' && !groups.some(([g]) => g === MP.genre)) MP.genre = 'all';
+  const bar = $('#mp-genre-bar');
+  bar.hidden = MP.view !== 'all' || !all.length;
+  $('#mp-genre-options').replaceChildren(...groups.map(([g]) => g).filter((g) => g !== UNSORTED).map((g) => h('option', { value: g })));
+  const chip = (key, label, n) => h('button', { type: 'button', class: MP.genre === key ? 'active' : '', 'aria-pressed': String(MP.genre === key),
+    onclick: () => { MP.genre = key; renderPlayer(); } }, label, ' ', h('span', { class: 'count' }, n));
+  bar.replaceChildren(...[
+    h('span', { class: 'mp-genre-label' }, 'Genres'),
+    chip('all', 'All', all.length),
+    ...groups.map(([g, ts]) => chip(g, g, ts.length)),
+    MP.genre !== 'all' && h('button', { type: 'button', class: 'mp-genre-pl', onclick: () => playlistFromGenre(MP.genre) }, `♫ Make a "${MP.genre}" playlist`),
+    MP.scanning && h('span', { class: 'muted small' }, 'Reading genres…'),
+  ].filter(Boolean));
+}
+function openPlForm(pl) {
+  MP.editing = pl ? pl.id : 'new';
+  $('#mp-pl-form').hidden = false;
+  $('#mp-pl-name').value = pl ? pl.name : '';
+  $('#mp-pl-save').textContent = pl ? 'Rename' : 'Create';
+  $('#mp-pl-name').focus();
+}
+function closePlForm() { MP.editing = null; $('#mp-pl-form').hidden = true; $('#mp-pl-form').reset(); }
+
 function renderPlayer() {
   const q = MP.filter.trim().toLowerCase();
-  const shown = MP.tracks.filter((t) => !q || (t.title + ' ' + t.artist).toLowerCase().includes(q));
+  const target = MP.view === 'all' ? plById(MP.target) : null;
+  const inGenre = (t) => MP.genre === 'all' || (genreOf(t) || UNSORTED) === MP.genre;
+  const shown = MP.tracks.filter((t) => (!q || (t.title + ' ' + t.artist + ' ' + genreOf(t)).toLowerCase().includes(q)) && inGenre(t));
+  const grouped = MP.genre === 'all' && !q;
   $('#mp-count').textContent = MP.tracks.length || '';
   const list = $('#mp-list');
   const row = (t, removable) => h('li', { 'data-id': t.id, title: t.path || '' },
     h('button', { class: 'icon-btn mp-row-play', type: 'button', 'aria-label': 'Play ' + t.title,
-      onclick: () => { if (MP.cur === t.id) togglePlay(); else playTrack(t.id); } }, '▶'),
+      onclick: () => { if (MP.cur === t.id) togglePlay(); else playTrack(t.id, null); } }, '▶'),
     h('span', { class: 'title' }, t.title),
     t.artist && h('span', { class: 'meta mp-artist' }, t.artist),
+    genrePill(t),
     t.duration ? h('span', { class: 'meta' }, fmtTime(t.duration)) : null,
+    target && h('button', { class: 'icon-btn mp-add-pl', type: 'button', 'aria-label': `Add ${t.title} to ${target.name}`, title: 'Add to ' + target.name,
+      onclick: () => { addToPlaylist(target, [t.id]); renderPlayer(); } }, target.items.includes(t.id) ? '✓' : '＋'),
     removable && h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Remove ' + t.title, onclick: () => removeTrack(t) }, '✕'),
   );
-  list.replaceChildren(...shown.map((t) => row(t, true)));
-  $('#mp-folder-wrap').hidden = !MP.folderOn;
+  list.replaceChildren(...genreRows(shown, row, true, grouped));
+  renderPlaylists(q);
+  renderGenreBar();
+  $('#mp-folder-wrap').hidden = !MP.folderOn || MP.view !== 'all';
   if (MP.folderOn) {
-    const fshown = MP.folderTracks.filter((t) => !q || (t.title + ' ' + t.artist + ' ' + t.path).toLowerCase().includes(q));
+    const fshown = MP.folderTracks.filter((t) => (!q || (t.title + ' ' + t.artist + ' ' + t.path + ' ' + genreOf(t)).toLowerCase().includes(q)) && inGenre(t));
     $('#mp-folder-count').textContent = MP.folderTracks.length || '';
     $('#mp-folder-note').textContent = MP.folderNote;
     const flist = $('#mp-folder-list');
-    flist.replaceChildren(...fshown.slice(0, 500).map((t) => row(t, false)));
+    flist.replaceChildren(...genreRows(fshown.slice(0, 500), row, false, grouped));
     if (fshown.length > 500) flist.append(h('li', { class: 'empty' }, `Showing 500 of ${fshown.length}. Search to find the rest.`));
     if (!fshown.length && MP.folderTracks.length) flist.append(h('li', { class: 'empty' }, 'No songs match.'));
   }
   if (!shown.length) {
-    list.append(h('li', { class: 'empty' }, MP.tracks.length ? 'No songs match.'
+    list.append(h('li', { class: 'empty' }, MP.tracks.length ? (MP.genre !== 'all' && !q ? `No songs from this device in ${MP.genre}.` : 'No songs match.')
       : 'No music on this device yet. Press "Add music" to pick songs (MP3, M4A, AAC, WAV, OGG, FLAC…)' + (matchMedia('(pointer: fine)').matches ? ' or drop them here.' : '.')));
   }
   $('#mp-store-note').textContent = !MP.dbTried ? '' : MP.db
@@ -404,6 +651,78 @@ function initPlayer() {
   card.addEventListener('drop', (e) => { e.preventDefault(); card.classList.remove('drop'); addFiles(e.dataTransfer.files); });
   $('#mp-filter').addEventListener('input', (e) => { MP.filter = e.target.value; renderPlayer(); });
 
+  // Playlists
+  $('#mp-pl-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('#mp-pl-name').value.trim().slice(0, 60);
+    if (!name) return;
+    if (MP.playlists.some((p) => p.name.toLowerCase() === name.toLowerCase() && p.id !== MP.editing)) { toast('You already have a playlist called ' + name); return; }
+    const pl = plById(MP.editing);
+    if (pl) pl.name = name;
+    else {
+      if (MP.playlists.length >= PL_LIMIT) { toast(`You can have up to ${PL_LIMIT} playlists`); return; }
+      const np = { id: uid(), name, items: [], createdAt: Date.now() };
+      MP.playlists.push(np);
+      MP.target = np.id;
+      toast(`Made "${name}". Press ＋ on songs to add them.`);
+    }
+    savePlaylists();
+    closePlForm();
+    renderPlayer();
+  });
+  $('#mp-pl-cancel').addEventListener('click', closePlForm);
+  $('#mp-pl-target').addEventListener('change', (e) => { MP.target = e.target.value; renderPlayer(); });
+  $('#mp-pl-addall').addEventListener('click', () => {
+    const pl = plById(MP.target);
+    const q = MP.filter.trim().toLowerCase();
+    const ids = [...MP.tracks, ...(MP.folderOn ? MP.folderTracks : [])].filter((t) => (!q || (t.title + ' ' + t.artist + ' ' + (t.path || '') + ' ' + genreOf(t)).toLowerCase().includes(q))
+      && (MP.genre === 'all' || (genreOf(t) || UNSORTED) === MP.genre)).map((t) => t.id);
+    if (!ids.length) { toast('No songs to add'); return; }
+    addToPlaylist(pl, ids);
+    renderPlayer();
+  });
+  $('#mp-pl-play').addEventListener('click', () => { const pl = plById(MP.view); if (pl) playPlaylist(pl, false); });
+  $('#mp-pl-shuffle').addEventListener('click', () => { const pl = plById(MP.view); if (pl) playPlaylist(pl, true); });
+  $('#mp-pl-rename').addEventListener('click', () => { const pl = plById(MP.view); if (pl) openPlForm(pl); });
+  $('#mp-pl-delete').addEventListener('click', async () => {
+    const pl = plById(MP.view);
+    if (!pl || !(await askConfirm(`Delete the playlist "${pl.name}"? The songs stay in your music.`, 'Delete'))) return;
+    MP.playlists = MP.playlists.filter((p) => p !== pl);
+    if (MP.playFrom === pl.id) MP.playFrom = null;
+    MP.view = 'all';
+    savePlaylists();
+    renderPlayer();
+  });
+  // Drag to reorder (mouse). The ↑ ↓ buttons do the same on touch and keyboard.
+  const plList = $('#mp-pl-list');
+  let dragFrom = -1;
+  plList.addEventListener('dragstart', (e) => {
+    const li = e.target.closest('li[data-index]');
+    if (!li) return;
+    dragFrom = Number(li.dataset.index);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', li.dataset.id);
+    li.classList.add('dragging');
+  });
+  plList.addEventListener('dragover', (e) => {
+    if (dragFrom < 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    $$('#mp-pl-list li.drop-at').forEach((x) => x.classList.remove('drop-at'));
+    const li = e.target.closest('li[data-index]');
+    if (li) li.classList.add('drop-at');
+  });
+  plList.addEventListener('drop', (e) => {
+    if (dragFrom < 0) return;
+    e.preventDefault();
+    e.stopPropagation(); // not a file drop on the card
+    const li = e.target.closest('li[data-index]');
+    const from = dragFrom;
+    dragFrom = -1;
+    if (li) moveInPlaylist(plById(MP.view), from, Number(li.dataset.index));
+  });
+  plList.addEventListener('dragend', () => { dragFrom = -1; $$('#mp-pl-list li').forEach((x) => x.classList.remove('dragging', 'drop-at')); });
+
   $('#mp-rescan').addEventListener('click', () => { if (window.rescanMusicFolders) window.rescanMusicFolders(true); });
   $('#mp-play').addEventListener('click', togglePlay);
   $('#np-play').addEventListener('click', togglePlay);
@@ -441,6 +760,7 @@ function initPlayer() {
   window.addEventListener('hashchange', renderTransport);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderTransport(); });
 
+  loadPlaylists();
   renderEq();
   renderPlayer();
   loadLibrary();

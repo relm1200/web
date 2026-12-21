@@ -2014,3 +2014,64 @@ a.yt-chip:hover, a.yt-chip:focus-visible, .topic-suggest button.suggest:hover { 
 /* Same breathing room under every card title on this page */
 #view-youtube .card > h3, #view-youtube .card > .card-head { margin-bottom: 1rem; }
 #view-youtube .yt-hub .card-head h3 { margin: 0; }
+
+/* ---- Music: playlists (up to 200 songs) and genres ---- */
+.mp-pl-bar { margin: .9rem 0 0; }
+.mp-pl-bar .mp-pl-newbtn { border-style: dashed; }
+.mp-pl-form { margin: .7rem 0 0; }
+.mp-pl-form > input { flex: 1 1 14rem; }
+.mp-pl-target { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: .7rem; font-size: .88rem; }
+.mp-pl-target select { flex: 0 1 16rem; min-width: 0; }
+.mp-genre-bar { margin: .7rem 0 0; align-items: center; }
+.mp-genre-label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-right: .2rem; }
+.mp-genre-bar .mp-genre-pl { border-color: var(--accent); color: var(--accent); }
+.mp-pl-view { margin-top: .9rem; }
+.mp-pl-head { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+.mp-pl-info h4 { margin: 0; font-size: 1.15rem; }
+.mp-pl-info p { margin: .2rem 0 0; }
+.mp-pl-now { color: var(--accent); font-weight: 600; }
+.mp-pl-actions { display: flex; gap: .45rem; flex-wrap: wrap; }
+.mp-pl-meter { height: 8px; border-radius: 999px; background: var(--glass-2); margin: .75rem 0 .6rem; overflow: hidden; }
+.mp-pl-meter > span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width .3s; }
+.mp-pl-meter.full > span { background: var(--danger, #ff5f57); }
+.mp-pl-list { max-height: 34rem; overflow-y: auto; }
+.mp-pl-list .mp-pl-num { flex: none; width: 2.2rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: .82rem; }
+.mp-pl-list li.played:not(.playing) .title { opacity: .7; }
+.mp-pl-tick { color: var(--ok, #4fd08a); font-weight: 700; font-size: .85rem; }
+.mp-pl-list li.missing .title { font-style: italic; color: var(--muted); }
+.mp-pl-list li[draggable="true"] { cursor: grab; }
+.mp-pl-list li.dragging { opacity: .45; }
+.mp-pl-list li.drop-at { box-shadow: inset 0 2px 0 var(--accent); }
+.mp-pl-list .mp-move:disabled { opacity: .25; }
+.mp-list li.mp-genre-head { justify-content: flex-start; gap: .5rem; padding: .9rem .3rem .35rem; background: none; border: 0; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.mp-list li.mp-genre-head:first-child { padding-top: .3rem; }
+.mp-genre { flex: none; font-size: .74rem; padding: .15rem .6rem; border-radius: 999px; background: var(--glass-2); border: 1px solid var(--border); color: var(--text); white-space: nowrap; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; }
+.mp-genre.none { color: var(--muted); border-style: dashed; background: none; }
+.mp-genre-input { flex: 0 0 9rem; min-width: 0; font-size: .8rem; padding: .2rem .6rem; }
+.mp-add-pl { color: var(--accent); }
+@media (max-width: 560px) {
+  .mp-list .mp-artist { display: none; }
+  .mp-pl-list .mp-pl-num { width: 1.6rem; }
+  .mp-genre { max-width: 6rem; }
+}
+/* Ember */
+:root[data-skin="ember"] .mp-pl-meter { background: #1f2228; }
+:root[data-skin="ember"] .mp-pl-meter > span { background: var(--ember-grad); box-shadow: 0 0 12px rgba(255, 122, 51, .5); }
+:root[data-skin="ember"] .mp-pl-meter.full > span { background: #ff5f57; box-shadow: none; }
+:root[data-skin="ember"] .mp-pl-info h4 { font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; font-size: 1rem; }
+:root[data-skin="ember"] .mp-pl-list .mp-pl-num { font-family: var(--mono); }
+:root[data-skin="ember"] .mp-list li.mp-genre-head span:first-child { color: #ffa366; }
+:root[data-skin="ember"] .mp-genre { background: #30333b; border-color: transparent; font-family: var(--mono); }
+:root[data-skin="ember"] .mp-genre.none { background: none; border-color: rgba(255, 255, 255, .15); }
+:root[data-skin="ember"] .mp-genre:hover { box-shadow: 0 0 0 1px var(--accent); }
+/* Song names never squeeze down to a few letters: they shorten with "…" instead */
+.mp-list li > .title { flex: 1 1 6rem; min-width: 4.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-genre-bar { margin-bottom: .5rem; }
+@media (max-width: 560px) {
+  .mp-pl-list .meta, .mp-pl-list .mp-pl-tick { display: none; }
+  .mp-pl-list li.played .mp-pl-num { color: var(--ok, #4fd08a); }
+  .mp-list li .icon-btn { width: 2.1rem; height: 2.1rem; min-width: 0; padding: 0; }
+  .mp-list li { gap: .25rem; }
+  .mp-pl-actions { width: 100%; }
+  .mp-pl-actions > button { flex: 1 1 auto; }
+}
