@@ -85,7 +85,7 @@ Show it as a **Board** (drag cards between status columns) or by **People** (eve
 
 ## Look
 
-The default **Liquid** theme uses a sci-fi HUD style across the whole dashboard. It has a fine grid behind everything, corner brackets on panels, and labels in tracked capitals. The clock and timer use instrument-style digits, and the focus timer has a turning ring. It keeps Liquid's navy, pink and soft-blue colors. The theme button in the sidebar still switches to Console or Light. Moving parts stop if your device is set to reduce motion.
+The default **Liquid** theme uses a sci-fi HUD style across the whole dashboard. It has a fine grid behind everything, corner brackets on panels, and labels in tracked capitals. The clock and timer use instrument-style digits, and the focus timer has a turning ring. It keeps Liquid's navy, pink and soft-blue colors. The shortcut tiles are pastel-to-purple, with big centered icons. Text is set in Sora, a modern sans-serif font bundled with the dashboard (SIL Open Font License, see `fonts/OFL-Sora.txt`). The theme button in the sidebar still switches to Console or Light. Moving parts stop if your device is set to reduce motion.
 
 ## Mind Map
 

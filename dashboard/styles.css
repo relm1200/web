@@ -1637,3 +1637,34 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
   :root[data-skin="liquid"] .tile { padding: .7rem .6rem; }
   :root[data-skin="liquid"] .tile-ico { font-size: 2.6rem; }
 }
+
+/* Tiles (Liquid): deeper, more purple, less white */
+:root[data-skin="liquid"] .tile { color: #fff; box-shadow: 0 16px 36px rgba(5, 6, 30, .5); }
+:root[data-skin="liquid"] .tile::before { height: 62%; }
+:root[data-skin="liquid"] .tile::after { background: linear-gradient(160deg, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, 0) 30%); }
+:root[data-skin="liquid"] .tile-name,
+:root[data-skin="liquid"] .tile-sub { text-shadow: 0 1px 2px rgba(20, 14, 60, .7), 0 0 14px rgba(20, 14, 60, .55); }
+:root[data-skin="liquid"] .tile-sub { opacity: .95; }
+:root[data-skin="liquid"] .tile-ico { filter: drop-shadow(0 6px 12px rgba(20, 14, 60, .45)); }
+:root[data-skin="liquid"] .t-cal      { background: linear-gradient(160deg, #b9cdf6 0%, #6a72d8 55%, #3b2f8f 100%); }
+:root[data-skin="liquid"] .t-brain    { background: linear-gradient(160deg, #cdbcf6 0%, #7d5ad2 55%, #3d2785 100%); }
+:root[data-skin="liquid"] .t-ent      { background: linear-gradient(160deg, #f3b6d6 0%, #b153a8 55%, #4f2483 100%); }
+:root[data-skin="liquid"] .t-music    { background: linear-gradient(160deg, #d6bdf2 0%, #8a55c8 55%, #43237f 100%); }
+:root[data-skin="liquid"] .t-yt       { background: linear-gradient(160deg, #f3bccd 0%, #b8578f 55%, #512580 100%); }
+:root[data-skin="liquid"] .t-research { background: linear-gradient(160deg, #bcdcf7 0%, #5f7fd6 55%, #33307f 100%); }
+
+/* Modern type (Liquid): Sora, a geometric sans (SIL OFL, bundled in fonts/) */
+@font-face {
+  font-family: "Sora"; font-style: normal; font-weight: 100 800; font-display: swap;
+  src: url("fonts/sora-latin-wght.woff2") format("woff2");
+}
+:root[data-skin="liquid"] { --serif: "Sora", "Inter", system-ui, sans-serif; }
+:root[data-skin="liquid"] body { font-family: "Sora", "Inter", "SF Pro Display", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14.5px; }
+:root[data-skin="liquid"] .tile-name { font-family: "Sora", sans-serif; font-weight: 600; letter-spacing: -.01em; font-size: clamp(.98rem, 1.15vw, 1.12rem); }
+:root[data-skin="liquid"] .tile-sub { font-family: "Sora", sans-serif; font-weight: 600; font-size: .72rem; letter-spacing: .08em; }
+:root[data-skin="liquid"] h1 { font-weight: 200; letter-spacing: .08em; }
+:root[data-skin="liquid"] .view-head h2 { letter-spacing: .14em; }
+:root[data-skin="liquid"] .card-head h3,
+:root[data-skin="liquid"] .card > h3 { font-weight: 600; letter-spacing: .12em; }
+:root[data-skin="liquid"] .mp-title { font-weight: 600; letter-spacing: -.01em; }
+:root[data-skin="liquid"] .nav a { font-weight: 500; letter-spacing: 0; }
