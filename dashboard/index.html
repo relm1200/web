@@ -405,7 +405,12 @@
 <dialog id="sync-dialog" aria-labelledby="sync-dialog-title">
   <form id="sync-form" class="dialog-form" autocomplete="off">
     <h3 id="sync-dialog-title">Sync between your devices</h3>
-    <p class="muted small">Keeps your PC and tablet up to date with each other automatically. Your data is
+    <div id="sync-claude" hidden>
+      <p class="muted small">Your dashboard is saved to <strong>your Claude account</strong> automatically, in a private
+        area only you can read. Open this same page on your PC or tablet while signed in to the same Claude account and
+        everything stays in step. Nothing to set up.</p>
+    </div>
+    <p id="sync-intro" class="muted small">Keeps your PC and tablet up to date with each other automatically. Your data is
       <strong>encrypted on this device</strong> with your passphrase, then stored in a private (secret) GitHub Gist,
       so GitHub can&rsquo;t read it.</p>
 
@@ -437,6 +442,17 @@
       <button id="sync-close" class="ghost" type="button">Close</button>
       <button id="sync-now" type="button" hidden>Sync now</button>
       <button id="sync-connect" class="primary" type="submit">Turn on sync</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-msg">
+  <form method="dialog" class="dialog-form">
+    <p id="confirm-msg"></p>
+    <div class="dialog-actions">
+      <span class="grow"></span>
+      <button id="confirm-cancel" class="ghost" value="cancel">Cancel</button>
+      <button id="confirm-ok" class="primary danger-fill" value="ok">OK</button>
     </div>
   </form>
 </dialog>

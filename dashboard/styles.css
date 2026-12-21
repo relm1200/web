@@ -425,8 +425,9 @@ a.icon-btn { text-decoration: none; display: inline-flex; justify-content: cente
 .source-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.1rem; margin-top: .6rem; }
 .source-group h4, .ref-links h4 { margin: 0 0 .5rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
 .source-group .row { gap: .4rem; }
-.source-group button { padding: .35rem .85rem; font-size: .86rem; background: var(--glass); border: 1px solid var(--border); }
-.source-group button:hover { background: #fff; color: var(--on-white); border-color: #fff; }
+.source-group a.source-link { display: inline-block; text-decoration: none; color: inherit; border-radius: 999px; }
+.source-group button, .source-group a.source-link { padding: .35rem .85rem; font-size: .86rem; background: var(--glass); border: 1px solid var(--border); }
+.source-group button:hover, .source-group a.source-link:hover { background: #fff; color: var(--on-white); border-color: #fff; }
 .wiki-result { display: flex; flex-direction: column; gap: .8rem; }
 .wiki-main { display: flex; gap: 1.1rem; align-items: flex-start; }
 .wiki-main img { width: 120px; height: auto; border-radius: var(--radius-sm); flex: none; box-shadow: var(--shadow); }
@@ -725,3 +726,8 @@ dialog::backdrop { background: rgba(2, 5, 14, .6); backdrop-filter: blur(6px); }
 .repeat-select { max-width: 13rem; }
 .cal-item.ghost { opacity: .5; border-left-style: dashed; background: transparent; outline: 1px dashed var(--border-strong); outline-offset: -1px; cursor: pointer; }
 .skip-btn { align-self: flex-end; }
+
+/* In-page confirm */
+.confirm-dialog { width: min(420px, 92vw); }
+.confirm-dialog p { margin: 0 0 1rem; font-size: 1rem; line-height: 1.5; }
+.danger-fill { background: var(--danger); border-color: var(--danger); color: #fff; }

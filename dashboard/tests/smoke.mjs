@@ -154,8 +154,8 @@ await shot('youtube');
 
 // Research: Wikipedia preview, save to Brain, saved resources, source buttons
 await page.goto(pageUrl + '#research');
-assert.ok(await page.locator('#source-groups button', { hasText: 'Stack Overflow' }).count());
-assert.ok(await page.locator('#source-groups button', { hasText: 'Metacritic' }).count());
+assert.ok(await page.locator('#source-groups a.source-link', { hasText: 'Stack Overflow' }).count());
+assert.ok(await page.locator('#source-groups a.source-link', { hasText: 'Metacritic' }).count());
 await page.fill('#research-q', 'kubernetes');
 await page.press('#research-q', 'Enter');
 await page.waitForSelector('.wiki-main h4');
@@ -166,7 +166,7 @@ await page.fill('#resource-url', 'cheatsheetseries.owasp.org');
 await page.selectOption('#resource-cat', 'it');
 await page.click('#resource-form button');
 assert.equal(await page.getAttribute('#resource-list a', 'href'), 'https://cheatsheetseries.owasp.org/');
-const [popup] = await Promise.all([ctx.waitForEvent('page'), page.click('#source-groups button:has-text("Stack Overflow")')]);
+const [popup] = await Promise.all([ctx.waitForEvent('page'), page.click('#source-groups a.source-link:has-text("Stack Overflow")')]);
 await popup.waitForLoadState();
 assert.equal(popup.url(), 'https://stackoverflow.com/search?q=kubernetes');
 await popup.close();
@@ -350,6 +350,138 @@ await shot('mobile');
   assert.equal(await qp.inputValue('#te-text'), 'Gym');
   await qp.click('#te-cancel');
   await qctx.close();
+}
+
+
+// ---------------- Inside Claude: saved to the Claude account, shared by PC and tablet ----------------
+{
+  // A stand-in for Claude's page runtime: one shared document store (kept here in Node) that both
+  // devices read and write, live, like the real thing.
+  const store = new Map(); // path -> JSON body
+  const pages = new Set();
+  const colOf = (p) => p.split('/').slice(0, -1).join('/');
+  const docsIn = (col) => [...store].filter(([p]) => colOf(p) === col).map(([p, b]) => [p.split('/').pop(), b]);
+  const deliver = (pg, col) => pg.evaluate(([c, docs]) => window.__deliver(c, docs), [col, docsIn(col)]).catch(() => {});
+  const broadcast = (col) => setTimeout(() => { for (const pg of pages) deliver(pg, col); }, 20);
+  let writes = 0;
+  const openClaude = async (name, vp, { blockStorage = false } = {}) => {
+    const c = await browser.newContext({ viewport: vp, hasTouch: vp.width < 1100 });
+    await c.exposeBinding('__dbSet', (_s, path, body) => { writes++; store.set(path, body); broadcast(colOf(path)); });
+    await c.exposeBinding('__dbDel', (_s, path) => { writes++; store.delete(path); broadcast(colOf(path)); });
+    await c.exposeBinding('__dbPull', (src, col) => { setTimeout(() => deliver(src.page, col), 30); });
+    await c.addInitScript(({ blockStorage }) => {
+      if (blockStorage) {
+        const deny = () => { throw new DOMException('blocked', 'SecurityError'); };
+        Object.defineProperty(window, 'localStorage', { get: deny });
+      }
+      window.__alert = () => { throw new Error('alert/confirm are blocked inside Claude'); };
+      window.confirm = window.__alert; window.alert = window.__alert;
+      const subs = [];
+      window.__deliver = (col, docs) => {
+        const snap = { docs: docs.map(([id, body]) => ({ id, exists: true, data: () => Object.freeze(JSON.parse(body)), metadata: { fromCache: false, hasPendingWrites: false } })),
+          metadata: { fromCache: false, hasPendingWrites: false } };
+        snap.size = snap.docs.length; snap.empty = !snap.size;
+        for (const s of subs) if (s.col === col) s.next(snap);
+      };
+      const docRef = (path) => ({ id: path.split('/').pop(), path,
+        set: async (data) => { await window.__dbSet(path, JSON.stringify(data)); },
+        delete: async () => { await window.__dbDel(path); } });
+      const db = Object.freeze({
+        doc: docRef,
+        collection: (col) => ({ path: col, doc: (id) => docRef(col + '/' + id),
+          onSnapshot: (next) => { subs.push({ col, next }); window.__dbPull(col); return () => {}; } }),
+      });
+      window.__saved = [];
+      const caps = {
+        db, user: { id: async () => 'viewer-1', isOwner: async () => true },
+        downloads: { save: async (f) => { window.__saved.push(f); } },
+      };
+      window.claude = Object.freeze({ use: async (n) => { await new Promise((r) => setTimeout(r, 10)); return caps[n] || null; } });
+    }, { blockStorage });
+    const pg = await c.newPage();
+    pg.on('pageerror', (e) => errors.push(`claude-${name}: ` + e.message));
+    pages.add(pg);
+    await pg.goto(pageUrl + '#today');
+    return { c, pg };
+  };
+  const settle = (pg) => pg.waitForFunction(() => document.querySelector('#sync-btn').dataset.state === 'ok' && !cloud.writing, null, { timeout: 15000 });
+  const openTasks = (pg) => pg.$$eval('#task-list .task-open', (els) => els.map((e) => e.textContent));
+  const U = 'data/users/viewer-1/';
+
+  const pc = await openClaude('pc', { width: 1360, height: 900 });
+  await settle(pc.pg);
+  assert.ok(store.has(U + 'meta') && store.has(U + 'tasks~seed-task-top3') && store.has(U + 'notes~seed-welcome'), [...store.keys()].join(' '));
+  assert.match(await pc.pg.getAttribute('#sync-btn', 'title'), /Saved to your Claude account/);
+  // Things a Claude page can't do are swapped for what works there
+  assert.equal(await pc.pg.locator('#storage-warning').isVisible(), false);
+  assert.equal(await pc.pg.locator('#notif-enable').isVisible(), false);
+  await pc.pg.click('#sync-btn');
+  assert.ok(await pc.pg.locator('#sync-claude').isVisible());
+  assert.equal(await pc.pg.locator('#sync-token').isVisible(), false);
+  assert.equal(await pc.pg.locator('#sync-connect').isVisible(), false);
+  await pc.pg.click('#sync-close');
+
+  await pc.pg.fill('#task-text', 'Call the bank');
+  await pc.pg.click('#task-form button[type=submit]');
+  await pc.pg.fill('#task-text', 'Stretch');
+  await pc.pg.selectOption('#task-repeat', 'daily');
+  await pc.pg.click('#task-form button[type=submit]');
+  await settle(pc.pg);
+  assert.ok([...store.values()].some((b) => b.includes('Call the bank')));
+
+  // The tablet (browser storage blocked, as can happen in an embedded page) gets everything, no duplicates
+  const tab = await openClaude('tablet', { width: 820, height: 1180 }, { blockStorage: true });
+  await tab.pg.waitForFunction(() => [...document.querySelectorAll('#task-list .task-open')].some((e) => e.textContent === 'Call the bank'));
+  await settle(tab.pg);
+  assert.equal(await tab.pg.locator('#storage-warning').isVisible(), false);
+  assert.equal((await tab.pg.evaluate(() => state.notes.filter((n) => n.id === 'seed-welcome').length)), 1);
+
+  // Tablet deletes one (in-page confirm, never a browser pop-up) and completes the repeating one
+  await tab.pg.locator('#task-list .task-open', { hasText: 'Call the bank' }).click();
+  await tab.pg.click('#te-delete');
+  assert.ok(await tab.pg.locator('#confirm-dialog').evaluate((d) => d.open));
+  await tab.pg.click('#confirm-cancel');
+  assert.ok(await tab.pg.locator('#task-dialog').evaluate((d) => d.open), 'cancel keeps the task');
+  await tab.pg.click('#te-delete');
+  await tab.pg.click('#confirm-ok');
+  await tab.pg.locator('#task-list li', { hasText: 'Stretch' }).locator('input[type=checkbox]').click();
+  await settle(tab.pg);
+  await pc.pg.waitForFunction(() => !state.tasks.some((t) => t.text === 'Call the bank'));
+  await pc.pg.waitForFunction(() => state.tasks.filter((t) => t.text === 'Stretch' && !t.done).length === 1 && state.tasks.some((t) => t.text === 'Stretch' && t.done));
+  assert.ok(![...store.values()].some((b) => b.includes('Call the bank')), 'deleted task removed from the account');
+
+  // Both edit at once: both changes survive
+  await tab.pg.evaluate(() => { state.notes.push({ id: 'n-tab', title: 'Tablet idea', body: '', tags: [], type: 'inbox', pinned: false, createdAt: Date.now(), updatedAt: Date.now() }); commit(); });
+  await pc.pg.evaluate(() => { state.tasks.push(newTask({ text: 'PC errand' })); commit(); });
+  for (const d of [pc, tab]) {
+    await d.pg.waitForFunction(() => state.notes.some((n) => n.title === 'Tablet idea') && state.tasks.some((t) => t.text === 'PC errand'), null, { timeout: 15000 });
+  }
+  // Idle: nothing more is written
+  await settle(pc.pg); await settle(tab.pg);
+  const w = writes;
+  await pc.pg.waitForTimeout(2500);
+  assert.equal(writes, w, 'no writes while idle');
+
+  // Research and players degrade to links; backup goes through Claude's download
+  await tab.pg.goto(pageUrl + '#research');
+  await tab.pg.fill('#research-q', 'zero trust');
+  await tab.pg.press('#research-q', 'Enter');
+  assert.equal(await tab.pg.getAttribute('#wiki-result a', 'href'), 'https://en.wikipedia.org/w/index.php?search=zero%20trust');
+  assert.equal(await tab.pg.getAttribute('#source-groups a.source-link:has-text("Stack Overflow")', 'href'), 'https://stackoverflow.com/search?q=zero%20trust');
+  await tab.pg.goto(pageUrl + '#youtube');
+  await tab.pg.fill('#video-url', 'https://youtu.be/dQw4w9WgXcQ');
+  await tab.pg.fill('#video-title', 'Talk');
+  await tab.pg.click('#video-form button[type=submit]');
+  assert.equal(await tab.pg.locator('#video-list button[aria-label="Play here"]').count(), 0);
+  assert.equal(await tab.pg.locator('#video-list a[aria-label="Open on YouTube"]').count(), 1);
+  await tab.pg.click('#export-btn');
+  await tab.pg.waitForFunction(() => window.__saved.length === 1);
+  const saved = await tab.pg.evaluate(() => window.__saved[0]);
+  assert.match(saved.filename, /^second-brain-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  assert.ok(JSON.parse(saved.data).tasks.some((t) => t.text === 'PC errand'));
+  if (shots) { await pc.pg.screenshot({ path: path.join(shots, 'claude-pc.png') }); await tab.pg.goto(pageUrl + '#today'); await tab.pg.waitForSelector('#view-today:not([hidden])'); await tab.pg.waitForTimeout(500); await tab.pg.screenshot({ path: path.join(shots, 'claude-tablet.png') }); }
+  await tab.c.close();
+  await pc.c.close();
 }
 
 

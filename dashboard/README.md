@@ -30,6 +30,21 @@ Installing needs the page to be served from `http://localhost` or an `https://` 
 from a tablet, host the `dashboard/` folder on any static host (GitHub Pages, Netlify, Cloudflare
 Pages), or serve it on your home network.
 
+## Use it inside Claude (no GitHub setup)
+
+The same dashboard also runs as a private page in your Claude account:
+**https://claude.ai/artifact/RcsiC5y8JjEv5d9t1b7ex3**. Open that link on your PC and your tablet, in a
+browser or the Claude app, signed in to the same Claude account.
+
+- **Saving and sync are automatic.** Everything is saved to a private area of your Claude account that only
+  you can read, and every device that opens the page stays in step. No token or passphrase is needed.
+- **What's different there:** Claude pages can't embed players or call other websites, so YouTube and Spotify
+  open in a new tab instead of playing in the page, and Wikipedia search gives you a link rather than an
+  in-page summary. Reminders show as in-page alerts with a chime while the page is open (no system
+  notifications), and Export saves through Claude's download prompt.
+- To rebuild it after changing the code: `node dashboard/tools/build-claude.mjs` writes `dashboard/dist/claude/`,
+  which is what gets uploaded to Claude.
+
 ## Sync between PC and tablet
 
 Press **⇅ Sync** in the top bar (on phones: *Sync* under the greeting) and follow the steps:

@@ -13,6 +13,10 @@
 'use strict';
 
 const STORAGE_KEY = 'secondbrain.v1';
+/* Running as a page inside Claude (claude.ai / the Claude apps)? There, data is kept in the
+   person's Claude account (which also syncs it between devices), and a few browser features
+   (service workers, embedded players, calls to other websites, file downloads) aren't allowed. */
+const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const SCHEMA_VERSION = 1;
 
 /* ---------------- Small helpers ---------------- */
@@ -220,7 +224,7 @@ const storage = {
   save(data) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); this.ok = true; }
     catch { this.ok = false; }
-    $('#storage-warning').hidden = this.ok;
+    $('#storage-warning').hidden = this.ok || IN_CLAUDE;
   },
 };
 
@@ -249,7 +253,7 @@ function seed(s) {
 
 const loaded = storage.load();
 let state = normalize(loaded);
-if (!loaded && storage.ok) { seed(state); }
+if (!loaded && (storage.ok || IN_CLAUDE)) { seed(state); } // seed ids are fixed, so they never duplicate when merged
 
 let snap = takeSnapshot();
 
@@ -701,7 +705,7 @@ async function showNotification(title, opts) {
 let swRegistration = null;
 function registerServiceWorker() {
   // Service workers need http(s); opening index.html straight from disk still works, just without offline/install.
-  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+  if (IN_CLAUDE || !('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
   navigator.serviceWorker.register('sw.js').then((reg) => { swRegistration = reg; }).catch(() => { /* optional */ });
 }
 
@@ -767,7 +771,7 @@ function renderReminders() {
 
   const status = $('#notif-status');
   const btn = $('#notif-enable');
-  const supported = 'Notification' in window;
+  const supported = 'Notification' in window && !IN_CLAUDE;
   const perm = supported ? Notification.permission : 'unsupported';
   status.textContent = { granted: 'Desktop alerts on', denied: 'Desktop alerts blocked', default: 'In-page alerts', unsupported: 'In-page alerts' }[perm];
   status.className = 'tag' + (perm === 'granted' ? ' on' : '');
@@ -1121,7 +1125,7 @@ function renderMusic() {
       h('span', { 'aria-hidden': 'true' }, sourceIcon(m.url)),
       h('span', { class: 'title' }, m.title),
       m.mood && h('span', { class: 'tag' }, m.mood),
-      embed && h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Play here', title: 'Play here', onclick: () => play(m.title, embed) }, '▶'),
+      embed && !IN_CLAUDE && h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Play here', title: 'Play here', onclick: () => play(m.title, embed) }, '▶'),
       link && h('a', { class: 'icon-btn', href: link, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Open link', title: 'Open in new tab' }, '↗'),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete', onclick: () => { state.music = state.music.filter((x) => x !== m); commit(); } }, '✕'),
     );
@@ -1170,7 +1174,7 @@ function renderVideos() {
     return h('li', { class: v.watched ? 'done' : '' },
       h('input', { type: 'checkbox', checked: v.watched, 'aria-label': 'Watched', onchange: () => { v.watched = !v.watched; commit(); } }),
       h('span', { class: 'title' }, label),
-      embed && h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Play here', title: 'Play here', onclick: () => play(label, embed) }, '▶'),
+      embed && !IN_CLAUDE && h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Play here', title: 'Play here', onclick: () => play(label, embed) }, '▶'),
       link && h('a', { class: 'icon-btn', href: link, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Open on YouTube' }, '↗'),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete', onclick: () => { state.videos = state.videos.filter((x) => x !== v); commit(); } }, '✕'),
     );
@@ -1237,16 +1241,20 @@ const REFERENCE_LINKS = [
 let resourceCat = 'all';
 
 function sourceUrl(tpl, q) { return tpl.replace('{q}', encodeURIComponent(q)); }
+function updateSourceLinks() {
+  const q = $('#research-q').value.trim();
+  $$('#source-groups a[data-tpl]').forEach((a) => { a.href = sourceUrl(a.dataset.tpl, q); });
+}
 
 function renderResearchStatic() {
   $('#source-groups').replaceChildren(...SEARCH_SOURCES.map((g) => h('div', { class: 'source-group' },
     h('h4', {}, g.group),
-    h('div', { class: 'row' }, ...g.items.map((src) => h('button', {
-      type: 'button',
-      onclick: () => {
+    h('div', { class: 'row' }, ...g.items.map((src) => h('a', {
+      class: 'source-link', href: sourceUrl(src.url, ''), target: '_blank', rel: 'noopener noreferrer', 'data-tpl': src.url,
+      onclick: (e) => {
         const q = $('#research-q').value.trim();
-        if (!q) { $('#research-q').focus(); toast('Type something to search first'); return; }
-        window.open(sourceUrl(src.url, q), '_blank', 'noopener,noreferrer');
+        if (!q) { e.preventDefault(); $('#research-q').focus(); toast('Type something to search first'); return; }
+        e.currentTarget.href = sourceUrl(src.url, q);
       },
     }, src.name))),
   )));
@@ -1281,8 +1289,14 @@ async function wikiLookup(query) {
   const box = $('#wiki-result');
   const openLink = $('#wiki-open');
   const reqId = ++wikiRequest;
-  box.replaceChildren(h('p', { class: 'empty' }, 'Searching Wikipedia…'));
   openLink.hidden = true;
+  if (IN_CLAUDE) {
+    const url = 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(query);
+    box.replaceChildren(h('p', { class: 'empty' }, 'The in-page Wikipedia preview isn\u2019t available inside Claude. ',
+      h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, `Open "${query}" on Wikipedia ↗`)));
+    return;
+  }
+  box.replaceChildren(h('p', { class: 'empty' }, 'Searching Wikipedia…'));
   try {
     const searchUrl = 'https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=6&srsearch=' + encodeURIComponent(query);
     const res = await fetch(searchUrl);
@@ -1473,6 +1487,7 @@ async function readGistFile(gist) {
 
 /* --- one sync cycle: pull, merge, apply, push --- */
 async function syncNow() {
+  if (IN_CLAUDE) { cloudReconcile(); return; }
   if (!sync.cfg) return;
   if (sync.busy) { sync.again = true; return; }
   if (!navigator.onLine) { setSyncStatus('offline', 'Offline. Changes will sync when you\u2019re back online.'); return; }
@@ -1552,6 +1567,12 @@ function onRemoteChanges() {
 
 function syncMarkDirty() {
   sync.seq++;
+  if (IN_CLAUDE) {
+    clearTimeout(sync.debounce);
+    sync.debounce = setTimeout(cloudReconcile, 1200);
+    if (sync.status === 'ok') setSyncStatus('pending', 'Saving…');
+    return;
+  }
   if (!sync.cfg) return;
   clearTimeout(sync.debounce);
   sync.debounce = setTimeout(syncNow, 2500);
@@ -1578,10 +1599,11 @@ function timeAgo(ts) {
 
 function renderSyncStatus() {
   const btn = $('#sync-btn');
-  const st = sync.cfg ? sync.status : 'off';
+  const on = !!sync.cfg || IN_CLAUDE;
+  const st = on ? sync.status : 'off';
   btn.dataset.state = st;
-  const text = !sync.cfg ? 'Sync is off. Set it up to share data between your devices.'
-    : st === 'ok' ? `Synced ${timeAgo(sync.lastAt)}`
+  const text = !on ? 'Sync is off. Set it up to share data between your devices.'
+    : st === 'ok' ? (IN_CLAUDE ? `Saved to your Claude account ${timeAgo(sync.lastAt)}` : `Synced ${timeAgo(sync.lastAt)}`)
     : sync.message || 'Sync';
   btn.title = text;
   btn.setAttribute('aria-label', 'Sync: ' + text);
@@ -1594,12 +1616,15 @@ function renderSyncStatus() {
 
 /* --- setup dialog --- */
 function openSyncDialog() {
-  const on = !!sync.cfg;
+  const on = !!sync.cfg || IN_CLAUDE;
+  $('#sync-intro').hidden = IN_CLAUDE;
+  $('#sync-claude').hidden = !IN_CLAUDE;
+  $('#sync-connected').hidden = !on || IN_CLAUDE;
+  if (IN_CLAUDE) $('#sync-claude').prepend($('#sync-status'));
   $('#sync-setup').hidden = on;
-  $('#sync-connected').hidden = !on;
   $('#sync-connect').hidden = on;
   $('#sync-now').hidden = !on;
-  $('#sync-disconnect').hidden = !on;
+  $('#sync-disconnect').hidden = !on || IN_CLAUDE;
   $('#sync-msg').textContent = '';
   $('#sync-token').value = '';
   $('#sync-pass').value = '';
@@ -1639,8 +1664,8 @@ async function connectSync() {
   }
 }
 
-function disconnectSync() {
-  if (!confirm('Stop syncing on this device? Your data stays here and in your other devices; the encrypted copy on GitHub is kept.')) return;
+async function disconnectSync() {
+  if (!(await askConfirm('Stop syncing on this device? Your data stays here and in your other devices; the encrypted copy on GitHub is kept.', 'Turn off'))) return;
   sync.cfg = null;
   sync.keys.clear();
   sync.remote = null;
@@ -1649,6 +1674,151 @@ function disconnectSync() {
   $('#sync-dialog').close();
   setSyncStatus('off', '');
   toast('Sync turned off on this device');
+}
+
+/* ---------------- Saving to the Claude account (when running inside Claude) ----------------
+   Each list item is its own small document in this person's private area of the page's
+   database (data/users/<their id>/...), plus one "meta" document for the daily Top 3, focus
+   stats, settings and the record of deletions. Every device listens for changes, merges them
+   with the same rules as the GitHub sync (newest edit per item wins, deletions carry over)
+   and writes back only the documents that differ. */
+const cloud = { ref: null, ready: false, writing: false, again: false, docs: new Map(), remote: null, loadTimer: null, retry: null };
+
+function canon(v) {
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+  return JSON.stringify(v === undefined ? null : v);
+}
+function cloudDocId(c, id) {
+  let enc = encodeURIComponent(id).replace(/%/g, '+');
+  if (enc.length > 150) { let hsh = 2166136261; for (const ch of id) { hsh ^= ch.codePointAt(0); hsh = Math.imul(hsh, 16777619) >>> 0; } enc = enc.slice(0, 120) + '+h' + hsh.toString(36); }
+  return c + '~' + enc;
+}
+function cloudDocsFor(st) {
+  const p = syncPayload(st);
+  const m = new Map();
+  const meta = { kind: 'meta', v: SCHEMA_VERSION, deleted: p.deleted, stamps: p.stamps };
+  for (const k of SINGLETONS) meta[k] = p[k];
+  m.set('meta', JSON.parse(JSON.stringify(meta)));
+  for (const c of COLLECTIONS) for (const x of p[c]) m.set(cloudDocId(c, x.id), JSON.parse(JSON.stringify({ c, item: x })));
+  return m;
+}
+function cloudStateFrom(docs) {
+  const raw = { version: SCHEMA_VERSION };
+  for (const c of COLLECTIONS) raw[c] = [];
+  let meta = null;
+  for (const d of docs) {
+    const b = d.data();
+    if (!b) continue;
+    if (d.id === 'meta') meta = b;
+    else if (COLLECTIONS.includes(b.c) && b.item && typeof b.item === 'object') raw[b.c].push(b.item);
+  }
+  if (meta) {
+    for (const k of SINGLETONS) if (meta[k]) raw[k] = meta[k];
+    if (meta.deleted) raw.deleted = meta.deleted;
+    if (meta.stamps) raw.stamps = meta.stamps;
+  }
+  for (const c of COLLECTIONS) raw[c].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || String(a.id).localeCompare(String(b.id)));
+  const st = normalize(JSON.parse(JSON.stringify(raw)));
+  if (!meta) for (const k of SINGLETONS) st.stamps[k] = 0; // nothing saved yet: never outranks this device
+  return st;
+}
+function applyMerged(merged) {
+  if (syncFingerprint(merged) === syncFingerprint(state)) return;
+  state = merged;
+  snap = takeSnapshot();
+  storage.save(state);
+  onRemoteChanges();
+}
+
+async function startCloud() {
+  setSyncStatus('syncing', 'Connecting to your Claude account…');
+  cloud.loadTimer = setTimeout(() => {
+    if (!cloud.ready) setSyncStatus('offline', 'Can\u2019t reach your Claude account yet. Changes are kept on this device and will save when it answers.');
+  }, 10000);
+  let db = null;
+  let id = null;
+  try {
+    const [dbNs, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    db = dbNs;
+    id = user ? await user.id() : null;
+  } catch { db = null; }
+  if (!db || !id) {
+    clearTimeout(cloud.loadTimer);
+    setSyncStatus('error', 'Saving to your Claude account isn\u2019t available in this view (are you signed in?). Changes stay on this device only.');
+    return;
+  }
+  const col = db.collection('data/users/' + id);
+  cloud.ref = col;
+  col.onSnapshot((qs) => {
+    cloud.docs = new Map(qs.docs.map((d) => [d.id, canon(d.data())]));
+    cloud.remote = cloudStateFrom(qs.docs);
+    if (!qs.metadata.fromCache && !cloud.ready) {
+      cloud.ready = true;
+      clearTimeout(cloud.loadTimer);
+    }
+    if (!cloud.ready) { applyMerged(mergeStates(state, cloud.remote)); return; } // cached copy: show it, but don't write yet
+    if (cloud.writing) cloud.again = true; else cloudReconcile();
+  }, (err) => {
+    cloud.ready = false;
+    clearTimeout(cloud.loadTimer);
+    setSyncStatus('error', err && err.code === 'revoked' ? 'This page lost its connection to your Claude account. Reload to reconnect.' : 'Couldn\u2019t connect to your Claude account. Reload the page to try again.');
+  });
+}
+
+async function cloudReconcile() {
+  if (!IN_CLAUDE || !cloud.ready || !cloud.ref) return;
+  if (cloud.writing) { cloud.again = true; return; }
+  clearTimeout(sync.debounce);
+  const startSeq = sync.seq;
+  const merged = mergeStates(state, cloud.remote);
+  applyMerged(merged);
+  const want = cloudDocsFor(merged);
+  const ops = [];
+  for (const [docId, body] of want) if (cloud.docs.get(docId) !== canon(body)) ops.push({ docId, body });
+  for (const docId of cloud.docs.keys()) if (!want.has(docId)) ops.push({ docId, body: null });
+  if (!ops.length) {
+    sync.syncedSeq = startSeq;
+    if (!sync.lastAt) sync.lastAt = Date.now();
+    setSyncStatus('ok', '');
+    return;
+  }
+  cloud.writing = true;
+  setSyncStatus('syncing', 'Saving…');
+  try {
+    const queue = ops.slice();
+    const worker = async () => {
+      while (queue.length) {
+        const op = queue.shift();
+        for (let attempt = 0; ; attempt++) {
+          try {
+            const ref = cloud.ref.doc(op.docId);
+            if (op.body) await ref.set(op.body); else await ref.delete();
+            break;
+          } catch (e) {
+            const code = e && e.code;
+            if ((code === 'unavailable' || code === 'resource_exhausted') && attempt < 4) { await new Promise((r) => setTimeout(r, 800 * (attempt + 1) + Math.random() * 400)); continue; }
+            throw e;
+          }
+        }
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    sync.syncedSeq = startSeq;
+    sync.lastAt = Date.now();
+    setSyncStatus('ok', '');
+  } catch (e) {
+    const code = e && e.code;
+    const msg = code === 'quota_exceeded' ? 'Your Claude storage for this page is full. Delete old notes or completed tasks to free space.'
+      : code === 'invalid_argument' ? 'Something couldn\u2019t be saved to your Claude account (it may be too large).'
+      : 'Couldn\u2019t save to your Claude account. Will retry.';
+    setSyncStatus('error', msg);
+    clearTimeout(cloud.retry);
+    if (code !== 'quota_exceeded' && code !== 'invalid_argument') cloud.retry = setTimeout(cloudReconcile, 20000);
+  } finally {
+    cloud.writing = false;
+    if (cloud.again || sync.seq !== startSeq) { cloud.again = false; setTimeout(cloudReconcile, 300); }
+  }
 }
 
 /* ---------------- Mini player ---------------- */
@@ -1708,10 +1878,33 @@ function renderAll() {
   renderBadges();
 }
 
+/* ---------------- Confirm (in-page; browser pop-ups are blocked inside Claude) ---------------- */
+function askConfirm(message, okLabel = 'OK') {
+  const dlg = $('#confirm-dialog');
+  $('#confirm-msg').textContent = message;
+  $('#confirm-ok').textContent = okLabel;
+  return new Promise((resolve) => {
+    const done = () => { dlg.removeEventListener('close', done); resolve(dlg.returnValue === 'ok'); };
+    dlg.returnValue = '';
+    dlg.addEventListener('close', done);
+    dlg.showModal();
+    $('#confirm-cancel').focus();
+  });
+}
+
 /* ---------------- Backup ---------------- */
-function exportBackup() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const a = h('a', { href: URL.createObjectURL(blob), download: `second-brain-backup-${dateKey()}.json` });
+async function exportBackup() {
+  const filename = `second-brain-backup-${dateKey()}.json`;
+  const json = JSON.stringify(state, null, 2);
+  if (IN_CLAUDE) {
+    const downloads = await window.claude.use('downloads');
+    if (!downloads) { toast('Downloads aren\u2019t available here'); return; }
+    try { await downloads.save({ filename, data: json }); toast('Backup saved'); }
+    catch { toast('Backup not saved'); }
+    return;
+  }
+  const blob = new Blob([json], { type: 'application/json' });
+  const a = h('a', { href: URL.createObjectURL(blob), download: filename });
   document.body.append(a);
   a.click();
   a.remove();
@@ -1724,7 +1917,7 @@ async function importBackup(file) {
   try {
     const data = JSON.parse(await file.text());
     if (!data || typeof data !== 'object' || data.version !== SCHEMA_VERSION) throw new Error('not a backup');
-    if (!confirm('Replace everything on this dashboard with the backup? This cannot be undone.')) return;
+    if (!(await askConfirm('Replace everything on this dashboard with the backup? This cannot be undone.', 'Replace'))) return;
     state = normalize(data);
     rollover();
     save();
@@ -1794,7 +1987,7 @@ function init() {
   $$('#task-filters button').forEach((b) => b.addEventListener('click', () => { taskFilter = b.dataset.filter; renderTasks(); }));
   $('#clear-done').addEventListener('click', () => {
     const n = state.tasks.filter((t) => t.done).length;
-    if (n && confirm(`Remove ${n} completed task${n > 1 ? 's' : ''}?`)) { state.tasks = state.tasks.filter((t) => !t.done); commit(); }
+    if (n) askConfirm(`Remove ${n} completed task${n > 1 ? 's' : ''}?`, 'Remove').then((ok) => { if (ok) { state.tasks = state.tasks.filter((t) => !t.done); commit(); } });
   });
 
   // Schedule
@@ -1830,8 +2023,8 @@ function init() {
   $('#note-search').addEventListener('input', (e) => { noteQuery = e.target.value; renderNotes(); });
   $('#note-form').addEventListener('submit', (e) => { e.preventDefault(); saveNoteFromDialog(); });
   $('#note-cancel').addEventListener('click', () => $('#note-dialog').close());
-  $('#note-delete').addEventListener('click', () => {
-    if (!editingNoteId || !confirm('Delete this note?')) return;
+  $('#note-delete').addEventListener('click', async () => {
+    if (!editingNoteId || !(await askConfirm('Delete this note?', 'Delete'))) return;
     state.notes = state.notes.filter((n) => n.id !== editingNoteId);
     $('#note-dialog').close();
     commit();
@@ -1941,8 +2134,8 @@ function init() {
   $('#task-edit-form').addEventListener('input', updateTaskHint);
   $('#task-edit-form').addEventListener('change', updateTaskHint);
   $('#te-cancel').addEventListener('click', () => $('#task-dialog').close());
-  $('#te-delete').addEventListener('click', () => {
-    if (!confirm('Delete this task?')) return;
+  $('#te-delete').addEventListener('click', async () => {
+    if (!(await askConfirm('Delete this task?', 'Delete'))) return;
     state.tasks = state.tasks.filter((t) => t.id !== editingTaskId);
     $('#task-dialog').close();
     commit();
@@ -1960,10 +2153,11 @@ function init() {
   setInterval(() => { if (!document.hidden) syncNow(); else renderSyncStatus(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
   window.addEventListener('online', () => syncNow());
-  window.addEventListener('offline', () => { if (sync.cfg) setSyncStatus('offline', 'Offline. Changes will sync when you\u2019re back online.'); });
+  window.addEventListener('offline', () => { if (sync.cfg || IN_CLAUDE) setSyncStatus('offline', 'Offline. Changes will sync when you\u2019re back online.'); });
 
   // Research
   renderResearchStatic();
+  $('#research-q').addEventListener('input', updateSourceLinks);
   $('#research-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const q = $('#research-q').value.trim();
@@ -2027,7 +2221,7 @@ function init() {
   checkReminders();
   registerServiceWorker();
   renderSyncStatus();
-  syncNow();
+  if (IN_CLAUDE) startCloud(); else syncNow();
 }
 
 init();
