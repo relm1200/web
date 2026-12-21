@@ -120,7 +120,10 @@ const TIME_RE = /^\d{2}:\d{2}$/;
 const REPEAT_OPTIONS = [['', 'No repeat'], ['daily', 'Every day'], ['weekdays', 'Weekdays (Mon\u2013Fri)'], ['weekly', 'Every week'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Every month'], ['yearly', 'Every year']];
 const REPEAT_VALUES = REPEAT_OPTIONS.map((o) => o[0]);
 // Synced data: lists merge item by item; these single objects merge as a whole.
-const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources', 'projects'];
+const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources', 'projects', 'mapnodes'];
+// Mind maps (mindmap.js): which maps exist, and the colors your own bubbles can have
+const MAP_KINDS = ['all', 'research', 'tasks', 'projects'];
+const MAP_COLORS = ['pink', 'blue', 'green', 'amber', 'violet', 'teal'];
 // Parts of life a task or project belongs to
 const AREAS = { work: ['💼', 'Work'], home: ['🏠', 'Home'], personal: ['🙂', 'Personal'], family: ['👪', 'Family'] };
 const AREA_KEYS = Object.keys(AREAS);
@@ -145,7 +148,7 @@ function defaults() {
   const today = dateKey();
   return {
     version: SCHEMA_VERSION,
-    tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [],
+    tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [], mapnodes: [],
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
     settings: { theme: 'liquid', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq() },
@@ -218,6 +221,12 @@ function normalize(raw) {
     notes: arr(x.notes, (n) => str(n.text).trim() && { id: id(n), at: num(n.at, Date.now()), text: str(n.text, 1000) }).slice(0, 150),
     createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0), doneAt: num(x.doneAt, 0),
   });
+  // Your own mind-map bubbles: hang off any bubble (by its key), kept small
+  d.mapnodes = arr(raw.mapnodes, (x) => str(x.text).trim() && /^[\w:.~+-]{1,120}$/.test(str(x.parent, 120)) && {
+    id: id(x), map: MAP_KINDS.includes(x.map) ? x.map : 'all', parent: str(x.parent, 120),
+    text: str(x.text, 140).trim(), note: str(x.note, 2000), color: MAP_COLORS.includes(x.color) ? x.color : '',
+    createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0),
+  }).slice(0, 500);
   if (raw.top3 && Array.isArray(raw.top3.items) && isDate(raw.top3.date)) {
     d.top3 = {
       date: raw.top3.date,
@@ -374,7 +383,7 @@ function toast(msg) {
 }
 
 /* ---------------- Views / navigation ---------------- */
-const VIEWS = ['today', 'calendar', 'projects', 'brain', 'entertainment', 'music', 'youtube', 'research', 'files'];
+const VIEWS = ['today', 'calendar', 'projects', 'mindmap', 'brain', 'entertainment', 'music', 'youtube', 'research', 'files'];
 function showView() {
   const name = location.hash.slice(1);
   const view = VIEWS.includes(name) ? name : 'today';
@@ -1951,6 +1960,7 @@ function renderAll() {
   renderBadges();
   if (typeof window.renderEq === 'function') window.renderEq(); // music player (music.js)
   if (typeof window.renderProjects === 'function') window.renderProjects(); // projects.js
+  if (typeof window.renderMindMap === 'function') window.renderMindMap(); // mindmap.js
 }
 
 /* ---------------- Confirm (in-page; browser pop-ups are blocked inside Claude) ---------------- */

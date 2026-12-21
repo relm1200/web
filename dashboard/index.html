@@ -28,6 +28,7 @@
       <a href="#today" data-view="today"><span class="ico" aria-hidden="true">☀️</span><span class="lbl">Today</span><span class="badge" id="badge-today"></span></a>
       <a href="#calendar" data-view="calendar"><span class="ico" aria-hidden="true">📅</span><span class="lbl">Calendar</span></a>
       <a href="#projects" data-view="projects"><span class="ico" aria-hidden="true">📋</span><span class="lbl">Projects</span><span class="badge" id="badge-projects"></span></a>
+      <a href="#mindmap" data-view="mindmap"><span class="ico" aria-hidden="true">🗺️</span><span class="lbl">Mind Map</span></a>
       <a href="#brain" data-view="brain"><span class="ico" aria-hidden="true">🧠</span><span class="lbl">Brain</span><span class="badge" id="badge-brain"></span></a>
       <a href="#entertainment" data-view="entertainment"><span class="ico" aria-hidden="true">🎬</span><span class="lbl">Watch &amp; Play</span></a>
       <a href="#music" data-view="music"><span class="ico" aria-hidden="true">🎵</span><span class="lbl">Music</span></a>
@@ -438,6 +439,49 @@
       <div id="proj-people" class="proj-people" hidden></div>
     </section>
 
+    <!-- MIND MAP: research, tasks & schedule, projects (mindmap.js) -->
+    <section class="view" id="view-mindmap" data-view="mindmap" aria-labelledby="h-mindmap" hidden>
+      <div class="view-head">
+        <h2 id="h-mindmap">Mind Map</h2>
+        <div class="row">
+          <div class="seg" id="mm-modes" role="group" aria-label="Show as">
+            <button type="button" data-mmode="map">Map</button>
+            <button type="button" data-mmode="outline">Outline</button>
+          </div>
+          <button id="mm-new" class="primary" type="button">＋ Bubble</button>
+        </div>
+      </div>
+      <div class="mm-bar">
+        <div class="chips" id="mm-maps" role="group" aria-label="Which map">
+          <button type="button" data-mmap="all">🌐 Everything</button>
+          <button type="button" data-mmap="research">🔎 Research</button>
+          <button type="button" data-mmap="tasks">✅ Tasks &amp; schedule</button>
+          <button type="button" data-mmap="projects">📋 Projects</button>
+        </div>
+        <input id="mm-search" type="search" placeholder="Find in this map…" aria-label="Find in this map" maxlength="80">
+        <span id="mm-count" class="muted small mm-count" aria-live="polite"></span>
+      </div>
+      <div class="grid">
+        <article class="card span-8 mm-card">
+          <div id="mm-canvas" class="mm-canvas">
+            <svg id="mm-svg" class="mm-svg" tabindex="0" role="application" aria-label="Mind map. Drag to move around, scroll to zoom, Tab to go through the bubbles." xmlns="http://www.w3.org/2000/svg"><g class="mm-world"></g></svg>
+            <div class="mm-tools mm-maponly" role="group" aria-label="Map view">
+              <button id="mm-zoom-out" type="button" class="icon-btn" aria-label="Zoom out" title="Zoom out">−</button>
+              <span id="mm-zoom-level" class="small muted mm-zoom-level"></span>
+              <button id="mm-zoom-in" type="button" class="icon-btn" aria-label="Zoom in" title="Zoom in">＋</button>
+              <button id="mm-fit" type="button">Fit</button>
+              <button id="mm-tidy" type="button" title="Put every bubble back in place and fold branches the default way">Tidy up</button>
+            </div>
+          </div>
+          <div id="mm-outline" class="mm-outline" hidden></div>
+        </article>
+        <article class="card span-4 mm-panel" aria-labelledby="h-mm-panel">
+          <h3 id="h-mm-panel">Details</h3>
+          <div id="mm-panel-body"></div>
+        </article>
+      </div>
+    </section>
+
     <!-- FILES (desktop app only) -->
     <section class="view" id="view-files" data-view="files" aria-labelledby="h-files" hidden>
       <div class="view-head"><h2 id="h-files">Files</h2></div>
@@ -626,6 +670,7 @@
 <script src="app.js"></script>
 <script src="music.js"></script>
 <script src="projects.js"></script>
+<script src="mindmap.js"></script>
 <script src="files.js"></script>
 </body>
 </html>

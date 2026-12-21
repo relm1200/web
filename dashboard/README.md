@@ -83,6 +83,25 @@ Without sync, use **Export** (⤓) on one device and **Import** (⤒) on the oth
 
 Show it as a **Board** (drag cards between status columns) or by **People** (everyone's open steps, overdue first), and filter by area, person or search. **Today** lists steps that are due and projects that are waiting or blocked. Quick tasks can also be given an area, and the Tasks list can show a single area.
 
+## Mind Map
+
+**Mind Map** in the menu shows your Second Brain as a map. Choose which map to see:
+
+- **Everything:** one map with three branches from a center "Me" bubble: Research, Tasks & schedule, and Projects.
+- **Research:** your saved links, grouped by category, plus the resource notes from Brain.
+- **Tasks & schedule:** today's Top 3, open tasks by area (Work, Home, Personal, Family), and the next 7 days of your schedule.
+- **Projects:** each project by area, with its open steps and the people involved.
+
+These maps build themselves from your data and update as it changes.
+
+- **Your own bubbles:** click any bubble, then use "Add a bubble here" (or the "＋ Bubble" button) to attach your own idea, question or reminder. Your bubbles can hold notes and a color, and can be moved under a different bubble. They sync like everything else.
+- **If an item is finished or removed:** a bubble you attached to it moves to the center of its map instead of disappearing.
+- **Move around:** drag a bubble to move it, and its branch comes along. Drag empty space to look around. Scroll or pinch to zoom. The small circle next to a bubble folds or unfolds its branch.
+- **Saved per device:** where you put bubbles and which branches are folded. "Tidy up" puts everything back.
+- **Open:** opens the task, note, project or link behind a bubble.
+- **Find in this map:** highlights matches and unfolds the way to them.
+- **Outline:** shows the same map as an indented list, which is easier on a phone.
+
 ## Desktop app: your own folders
 
 Inside Claude, the dashboard can be installed as an app on a Mac, Windows or Linux computer (Claude desktop app → open the dashboard → **Files** → **Install as app**, or **Install as app** in the artifact's menu). The installed app gets a **Files** section:

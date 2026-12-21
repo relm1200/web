@@ -454,6 +454,125 @@ await shot('mobile');
   await pctx.close();
 }
 
+// ---------------- Mind map: built from your data, plus your own bubbles ----------------
+{
+  const mctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+  const mm = await mctx.newPage();
+  mm.on('pageerror', (e) => errors.push('mindmap: ' + e.message));
+  mm.on('dialog', (d) => d.accept());
+  await mm.goto(pageUrl + '#today');
+  await mm.evaluate(() => {
+    state.resources.push({ id: 'r-k8s', title: 'Kubernetes cheat sheet', url: 'https://kubernetes.io/docs/', category: 'it', createdAt: Date.now() });
+    state.tasks.push(newTask({ text: 'Renew car registration', due: dateKey(), area: 'home' }));
+    commit();
+  });
+  await mm.click('.nav a[data-view="mindmap"]');
+  const node = (key) => mm.locator(`#mm-svg .mm-node[data-key="${key}"]`);
+  // Everything: one center with the three main branches
+  await node('root:all').waitFor();
+  for (const k of ['root:research', 'root:tasks', 'root:projects']) assert.equal(await node(k).count(), 1, k);
+  assert.match(await mm.textContent('#mm-count'), /bubbles/);
+  // Research map: categories and saved links
+  await mm.click('#mm-maps button[data-mmap="research"]');
+  await node('res:r-k8s').waitFor();
+  assert.equal(await node('res:cat:it').count(), 1);
+  // Click a bubble: details; a link bubble opens the link
+  await node('res:r-k8s').click();
+  assert.match(await mm.textContent('#mm-panel-body'), /Kubernetes cheat sheet/);
+  assert.equal(await mm.getAttribute('#mm-panel-body a.btn', 'href'), 'https://kubernetes.io/docs/');
+  // Add your own bubble to "IT & tech", then one hanging off that
+  await node('res:cat:it').click();
+  await mm.fill('#mm-add-text', 'Study for Security+');
+  await mm.press('#mm-add-text', 'Enter');
+  await mm.waitForFunction(() => state.mapnodes.length === 1);
+  const mineId = await mm.evaluate(() => state.mapnodes[0].id);
+  assert.equal(await mm.evaluate(() => state.mapnodes[0].parent), 'res:cat:it');
+  assert.equal(await node('my:' + mineId).count(), 1);
+  assert.equal(await mm.evaluate(() => MM.sel), 'my:' + mineId); // new bubble is selected, ready to build on
+  await mm.fill('#mm-add-text', 'Book the exam');
+  await mm.press('#mm-add-text', 'Enter');
+  await mm.waitForFunction(() => state.mapnodes.length === 2);
+  // Edit it: text, notes, color
+  await node('my:' + mineId).click();
+  await mm.fill('.mm-edit input[aria-label="Bubble text"]', 'Study for Security+ (SY0-701)');
+  await mm.fill('.mm-edit textarea', '<b>not html</b>');
+  await mm.click('.mm-swatch[aria-label="Amber"]');
+  await mm.click('.mm-edit button[type="submit"]');
+  await mm.waitForFunction((id) => state.mapnodes.find((m) => m.id === id).color === 'amber', mineId);
+  assert.match(await node('my:' + mineId).getAttribute('class'), /t-amber/);
+  assert.equal(await mm.locator('#mm-panel-body b').count(), 0);
+  // The same bubble shows on the Everything map (inside the folded "IT & tech" branch)
+  await mm.click('#mm-maps button[data-mmap="all"]');
+  assert.equal(await mm.evaluate((id) => MM.index.has('my:' + id), mineId), true);
+  assert.equal(await node('my:' + mineId).count(), 0); // folded away
+  // Search unfolds the way to a match
+  await mm.fill('#mm-search', 'sy0-701');
+  await mm.waitForFunction(() => document.querySelector('#mm-count').textContent.includes('1 found'));
+  assert.match(await node('my:' + mineId).getAttribute('class'), /\bhit\b/);
+  await mm.fill('#mm-search', '');
+  await mm.waitForFunction(() => !document.querySelector('#mm-svg .mm-node.dim'));
+  // Fold and unfold with the little circle
+  await mm.click('#mm-maps button[data-mmap="research"]');
+  await mm.locator('#mm-svg .mm-fold[data-fold="res:cat:it"]').click();
+  await mm.waitForFunction(() => !document.querySelector('#mm-svg .mm-node[data-key="res:r-k8s"]'));
+  await mm.locator('#mm-svg .mm-fold[data-fold="res:cat:it"]').click();
+  await node('res:r-k8s').waitFor();
+  // Drag a bubble: its branch comes along, and the spot is kept; Tidy up puts it back
+  const before = await node('res:r-k8s').boundingBox();
+  const it = await node('res:cat:it').boundingBox();
+  await mm.mouse.move(it.x + it.width / 2, it.y + it.height / 2);
+  await mm.mouse.down();
+  await mm.mouse.move(it.x + it.width / 2 + 40, it.y + it.height / 2 + 60, { steps: 6 });
+  await mm.mouse.up();
+  const after = await node('res:r-k8s').boundingBox();
+  assert.ok(Math.abs(after.y - before.y - 60) < 3 && Math.abs(after.x - before.x - 40) < 3, 'child follows the dragged bubble');
+  assert.ok(await mm.evaluate(() => !!JSON.parse(localStorage.getItem('secondbrain.mmpos')).research['res:cat:it']));
+  assert.equal(await mm.locator('#mm-panel-body h4.mm-p-title').count(), 0, 'a drag is not a click');
+  await mm.click('#mm-tidy');
+  assert.equal(await mm.evaluate(() => (JSON.parse(localStorage.getItem('secondbrain.mmpos')).research)), undefined);
+  assert.ok(await mm.evaluate(() => { const p = mmWhere('res:r-k8s'), L = MM.laid.get('res:r-k8s'); return p.x === L.x && p.y === L.y; }));
+  // Zoom buttons
+  const z0 = await mm.evaluate(() => MM.view.k);
+  await mm.click('#mm-zoom-in');
+  assert.ok(await mm.evaluate((z) => MM.view.k > z, z0));
+  // Tasks map: open a task from its bubble
+  await mm.click('#mm-maps button[data-mmap="tasks"]');
+  const taskId = await mm.evaluate(() => state.tasks.find((t) => t.text === 'Renew car registration').id);
+  await node('task:' + taskId).click();
+  await mm.click('#mm-panel-body button:has-text("Open")');
+  await mm.waitForSelector('#task-dialog[open]');
+  assert.equal(await mm.inputValue('#te-text'), 'Renew car registration');
+  await mm.keyboard.press('Escape');
+  // A bubble on a task stays when the task is finished: it moves to the center of its map
+  await node('task:' + taskId).click();
+  await mm.fill('#mm-add-text', 'Need the inspection first');
+  await mm.press('#mm-add-text', 'Enter');
+  await mm.waitForFunction(() => state.mapnodes.length === 3);
+  await mm.evaluate((id) => { state.tasks.find((t) => t.id === id).done = true; commit(); }, taskId);
+  const orphan = await mm.evaluate(() => state.mapnodes.find((m) => m.text.startsWith('Need')).id);
+  await node('my:' + orphan).waitFor();
+  assert.equal(await mm.evaluate((id) => MM.index.get('my:' + id).parent.key, orphan), 'root:tasks');
+  // Outline view of the same map
+  await mm.click('#mm-modes button[data-mmode="outline"]');
+  assert.equal(await mm.isVisible('#mm-canvas'), false);
+  await mm.locator('#mm-outline .mm-o-item', { hasText: 'Need the inspection first' }).click();
+  assert.match(await mm.textContent('#mm-panel-body'), /what it was attached to is gone/i);
+  // Kept after a reload (bubbles, chosen map and view)
+  await mm.reload();
+  await mm.click('.nav a[data-view="mindmap"]');
+  await mm.locator('#mm-outline .mm-o-item', { hasText: 'Need the inspection first' }).waitFor();
+  await mm.click('#mm-modes button[data-mmode="map"]');
+  // Delete asks first and takes what hangs off it along
+  await mm.click('#mm-maps button[data-mmap="research"]');
+  await node('my:' + mineId).click();
+  await mm.click('#mm-panel-body button.danger');
+  assert.match(await mm.textContent('#confirm-msg'), /and the 1 bubble attached/);
+  await mm.click('#confirm-ok');
+  await mm.waitForFunction(() => state.mapnodes.length === 1);
+  if (shots) await mm.screenshot({ path: path.join(shots, 'mindmap.png') });
+  await mctx.close();
+}
+
 // ---------------- Music player: files from this device + 10-band EQ ----------------
 {
   // Small real WAV files (a sine tone) so the browser actually decodes and plays them.
@@ -853,7 +972,7 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   const tctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: false });
   const tp = await tctx.newPage();
   tp.on('pageerror', (e) => errors.push(name + ': ' + e.message));
-  for (const view of ['today', 'calendar', 'brain', 'research', 'youtube']) {
+  for (const view of ['today', 'calendar', 'mindmap', 'brain', 'research', 'youtube']) {
     await tp.goto(pageUrl + '#' + view);
     await tp.waitForTimeout(100);
     const overflow = await tp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
