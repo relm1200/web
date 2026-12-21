@@ -2263,3 +2263,44 @@ svg.ic.ttl { flex: none; width: 1.3em; height: 1.3em; stroke-width: 1.8; --ic-st
 :root[data-skin="ember"] .timeline li { border-left-color: rgba(242, 106, 31, .28); }
 :root[data-skin="ember"] .timeline li:not(.empty)::before { background: #0e0f12; border-color: rgba(242, 106, 31, .55); }
 :root[data-skin="ember"] .timeline li.now::before { background: #f26a1f; border-color: #ffd2b0; box-shadow: 0 0 12px rgba(242, 106, 31, .8); }
+
+/* ---- Projects, mech armor edition (Ember) ----
+   Columns are armor plates with a status-colored rim under the heading; areas and
+   people take the mech's tones (still told apart: orange, steel, amber, peach). */
+:root[data-skin="ember"] .proj-col {
+  background: linear-gradient(180deg, #1a1b20, #141519);
+  border-color: rgba(255, 255, 255, .06);
+  box-shadow: inset 0 1px 0 rgba(255, 154, 77, .3), 0 10px 26px rgba(0, 0, 0, .3);
+}
+:root[data-skin="ember"] .proj-col-head { --st: #8e939c; padding-bottom: .6rem; border-bottom: 2px solid var(--st); box-shadow: 0 6px 10px -8px var(--st); color: #f1f1f2; }
+:root[data-skin="ember"] .col-doing .proj-col-head { --st: #f26a1f; }
+:root[data-skin="ember"] .col-waiting .proj-col-head { --st: #ffb071; }
+:root[data-skin="ember"] .col-blocked .proj-col-head { --st: #ff5f57; }
+:root[data-skin="ember"] .col-done .proj-col-head { --st: #4fd08a; }
+:root[data-skin="ember"] .proj-col-head .count { color: #ffb071; }
+:root[data-skin="ember"] .proj-col.drop { border-color: #f26a1f; box-shadow: 0 0 0 2px rgba(242, 106, 31, .35), 0 0 22px rgba(242, 96, 20, .25); }
+:root[data-skin="ember"] .proj-card {
+  background: linear-gradient(180deg, #23242a, #1b1c21);
+  border-color: rgba(255, 255, 255, .07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+:root[data-skin="ember"] .proj-card:hover { border-color: rgba(242, 106, 31, .4); box-shadow: inset 0 1px 0 rgba(255, 154, 77, .4), 0 8px 20px rgba(0, 0, 0, .4); }
+:root[data-skin="ember"] .proj-card:focus-visible { box-shadow: 0 0 0 2px #f26a1f, 0 0 20px rgba(242, 96, 20, .35); }
+:root[data-skin="ember"] .proj-card.area-work::before { background: #dfe2e8; }
+:root[data-skin="ember"] .proj-card.area-home::before { background: #ffb071; }
+:root[data-skin="ember"] .proj-card.area-personal::before { background: #f26a1f; }
+:root[data-skin="ember"] .proj-card.area-family::before { background: #ffd2b0; }
+:root[data-skin="ember"] .area-tag.area-work     { background: rgba(223, 226, 232, .12); color: #e6e8ec; }
+:root[data-skin="ember"] .area-tag.area-home     { background: rgba(255, 176, 113, .14); color: #ffc08f; }
+:root[data-skin="ember"] .area-tag.area-personal { background: rgba(242, 106, 31, .18); color: #ff9a4d; }
+:root[data-skin="ember"] .area-tag.area-family   { background: rgba(255, 210, 176, .13); color: #ffdcc2; }
+:root[data-skin="ember"] .proj-progress progress::-webkit-progress-bar { background: #0e0f12; box-shadow: inset 0 0 0 1px rgba(242, 106, 31, .18); }
+:root[data-skin="ember"] .proj-progress progress::-webkit-progress-value { background: linear-gradient(90deg, #c2410c, #f26a1f, #ffb071); box-shadow: 0 0 8px rgba(242, 106, 31, .6); }
+:root[data-skin="ember"] .proj-progress progress::-moz-progress-bar { background: linear-gradient(90deg, #c2410c, #f26a1f, #ffb071); }
+:root[data-skin="ember"] .avatar { color: #141519; border-color: #1b1c21; }
+:root[data-skin="ember"] .av-0 { background: #f26a1f; color: #fff; } :root[data-skin="ember"] .av-1 { background: #dfe2e8; }
+:root[data-skin="ember"] .av-2 { background: #ffb071; } :root[data-skin="ember"] .av-3 { background: #9aa1ab; }
+:root[data-skin="ember"] .av-4 { background: #ffd2b0; } :root[data-skin="ember"] .av-5 { background: #c2410c; color: #fff; }
+:root[data-skin="ember"] .av-6 { background: #ff8a33; } :root[data-skin="ember"] .av-7 { background: #c9ccd3; }
+:root[data-skin="ember"] .avatar.more { background: #26272d; color: #f1f1f2; }
+:root[data-skin="ember"] .project-dialog { border: 1px solid rgba(242, 106, 31, .3); box-shadow: inset 0 1px 0 rgba(255, 154, 77, .4), inset 0 -3px 0 rgba(242, 106, 31, .75), 0 30px 80px rgba(0, 0, 0, .6); }
