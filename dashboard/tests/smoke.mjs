@@ -353,6 +353,107 @@ await shot('mobile');
 }
 
 
+// ---------------- Projects: areas, status, people, steps and updates ----------------
+{
+  const pctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+  const pp = await pctx.newPage();
+  pp.on('pageerror', (e) => errors.push('projects: ' + e.message));
+  await pp.goto(pageUrl + '#today');
+  const today = await pp.evaluate(() => dateKey());
+
+  // Tasks get an area, and the list can show one area
+  await pp.fill('#task-text', 'Send the quarterly report');
+  await pp.selectOption('#task-area', 'work');
+  await pp.click('#task-form button[type=submit]');
+  await pp.locator('#task-list li', { hasText: 'quarterly report' }).locator('.area-tag', { hasText: 'Work' }).waitFor();
+  await pp.selectOption('#task-area-filter', 'home');
+  assert.equal(await pp.locator('#task-list li', { hasText: 'quarterly report' }).count(), 0, 'area filter hides work tasks');
+  await pp.selectOption('#task-area-filter', 'work');
+  assert.equal(await pp.locator('#task-list li', { hasText: 'quarterly report' }).count(), 1);
+  await pp.selectOption('#task-area-filter', '');
+
+  // Example project for new users
+  await pp.goto(pageUrl + '#projects');
+  await pp.locator('.col-doing .proj-card', { hasText: 'garage' }).waitFor();
+
+  // New project: details, people, steps, an update
+  await pp.click('#project-new');
+  await pp.waitForSelector('#project-dialog[open]');
+  await pp.fill('#pd-title', 'Kitchen remodel');
+  await pp.press('#pd-title', 'Tab');
+  await pp.selectOption('#pd-body select[aria-label="Area"]', 'home');
+  await pp.fill('#pd-body input[aria-label="Person’s name"]', 'Sam Contractor');
+  await pp.fill('#pd-body input[aria-label="Their part"]', 'Cabinets');
+  await pp.click('#pd-body button:has-text("Add person")');
+  await pp.locator('.pd-people li', { hasText: 'Sam Contractor' }).waitFor();
+  await pp.fill('#pd-body input[aria-label="New step"]', 'Pick cabinet colors');
+  await pp.fill('#pd-body .pd-add input[type=date]', today);
+  await pp.click('#pd-body button:has-text("Add step")');
+  await pp.fill('#pd-body input[aria-label="New step"]', 'Install cabinets');
+  await pp.selectOption('#pd-body .pd-add select', 'Sam Contractor');
+  await pp.click('#pd-body button:has-text("Add step")');
+  assert.equal(await pp.locator('.pd-steps li:not(.empty)').count(), 2);
+  await pp.fill('#pd-body textarea[aria-label="New update"]', 'Got a quote from Sam: <b>$4,200</b>');
+  await pp.click('#pd-body button:has-text("Add update")');
+  await pp.locator('.pd-notes li', { hasText: '$4,200' }).waitFor();
+  assert.equal(await pp.locator('.pd-notes b').count(), 0, 'notes are shown as text, not HTML');
+  await pp.click('#pd-body button:has-text("Done")');
+  const card = pp.locator('.col-todo .proj-card', { hasText: 'Kitchen remodel' });
+  await card.waitFor();
+  assert.match(await card.textContent(), /Home/);
+  assert.match(await card.textContent(), /0\/2/);
+  assert.match(await card.textContent(), /Next: Pick cabinet colors/);
+
+  // Today shows the step that's due, and checking it there moves the project along
+  await pp.goto(pageUrl + '#today');
+  const row = pp.locator('#proj-today li', { hasText: 'Pick cabinet colors' });
+  await row.waitFor();
+  assert.equal(await pp.textContent('#badge-projects'), '1');
+  await row.locator('input[type=checkbox]').click(); // the row leaves the list once done
+  await pp.waitForFunction(() => !document.querySelector('#badge-projects').textContent);
+  await pp.goto(pageUrl + '#projects');
+  await pp.locator('.col-doing .proj-card', { hasText: 'Kitchen remodel' }).waitFor(); // first step done → In progress
+
+  // Area and person filters, People view
+  await pp.click('#proj-areas button:has-text("Work")');
+  assert.equal(await pp.locator('.proj-card').count(), 0);
+  await pp.click('#proj-areas button:has-text("All")');
+  await pp.selectOption('#proj-person', 'Sam Contractor');
+  assert.equal(await pp.locator('.proj-card').count(), 1);
+  await pp.click('#proj-views button[data-pview="people"]');
+  const sam = pp.locator('.person-card', { hasText: 'Sam Contractor' });
+  await sam.waitFor();
+  assert.match(await sam.textContent(), /Cabinets/);
+  assert.match(await sam.textContent(), /Install cabinets/);
+  await pp.selectOption('#proj-person', '');
+  await pp.click('#proj-views button[data-pview="board"]');
+
+  // Drag a project to another column
+  await pp.locator('.proj-card', { hasText: 'Kitchen remodel' }).dragTo(pp.locator('.col-waiting'));
+  await pp.locator('.col-waiting .proj-card', { hasText: 'Kitchen remodel' }).waitFor();
+  await pp.goto(pageUrl + '#today');
+  await pp.locator('#proj-today li', { hasText: 'Kitchen remodel' }).waitFor(); // waiting projects show on Today
+
+  // Finish the last step, then mark the project done from the banner
+  await pp.goto(pageUrl + '#projects');
+  await pp.locator('.proj-card', { hasText: 'Kitchen remodel' }).click();
+  await pp.locator('.pd-steps li:has(input[value="Install cabinets"]) input[type=checkbox]').click();
+  await pp.click('.pd-banner button');
+  await pp.click('#pd-body button:has-text("Done")');
+  await pp.locator('.col-done .proj-card', { hasText: 'Kitchen remodel' }).waitFor();
+
+  // Kept after a reload; delete asks first
+  await pp.reload();
+  await pp.locator('.col-done .proj-card', { hasText: 'Kitchen remodel' }).click();
+  assert.equal(await pp.locator('.pd-notes li', { hasText: '$4,200' }).count(), 1);
+  await pp.click('#pd-body button:has-text("Delete project")');
+  await pp.click('#confirm-ok');
+  await pp.waitForFunction(() => !state.projects.some((p) => p.title === 'Kitchen remodel'));
+  assert.equal(await pp.locator('#project-dialog[open]').count(), 0);
+  if (shots) await pp.screenshot({ path: path.join(shots, 'projects.png') });
+  await pctx.close();
+}
+
 // ---------------- Music player: files from this device + 10-band EQ ----------------
 {
   // Small real WAV files (a sine tone) so the browser actually decodes and plays them.

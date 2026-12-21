@@ -72,6 +72,17 @@ How it works:
 
 Without sync, use **Export** (⤓) on one device and **Import** (⤒) on the other.
 
+## Projects: work, home, personal and family
+
+**Projects** is for things bigger than a quick to-do. Each project has:
+
+- an **area** (💼 Work, 🏠 Home, 🙂 Personal, 👪 Family), a **status** (Not started, In progress, Waiting on someone, Blocked, Done), a priority and a due date;
+- **people involved**, each with their part (names only: nobody else needs an account);
+- **what needs to be done**: a checklist of steps, each with who does it and by when, and a progress bar;
+- **notes & updates**: a dated log of what happened and what's next.
+
+Show it as a **Board** (drag cards between status columns) or by **People** (everyone's open steps, overdue first), and filter by area, person or search. **Today** lists steps that are due and projects that are waiting or blocked. Quick tasks can also be given an area, and the Tasks list can show a single area.
+
 ## Desktop app: your own folders
 
 Inside Claude, the dashboard can be installed as an app on a Mac, Windows or Linux computer (Claude desktop app → open the dashboard → **Files** → **Install as app**, or **Install as app** in the artifact's menu). The installed app gets a **Files** section:

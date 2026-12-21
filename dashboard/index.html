@@ -27,6 +27,7 @@
     <nav class="nav" aria-label="Sections">
       <a href="#today" data-view="today"><span class="ico" aria-hidden="true">☀️</span><span class="lbl">Today</span><span class="badge" id="badge-today"></span></a>
       <a href="#calendar" data-view="calendar"><span class="ico" aria-hidden="true">📅</span><span class="lbl">Calendar</span></a>
+      <a href="#projects" data-view="projects"><span class="ico" aria-hidden="true">📋</span><span class="lbl">Projects</span><span class="badge" id="badge-projects"></span></a>
       <a href="#brain" data-view="brain"><span class="ico" aria-hidden="true">🧠</span><span class="lbl">Brain</span><span class="badge" id="badge-brain"></span></a>
       <a href="#entertainment" data-view="entertainment"><span class="ico" aria-hidden="true">🎬</span><span class="lbl">Watch &amp; Play</span></a>
       <a href="#music" data-view="music"><span class="ico" aria-hidden="true">🎵</span><span class="lbl">Music</span></a>
@@ -123,6 +124,7 @@
         <article class="card span-7">
           <div class="card-head">
             <h3>Tasks</h3>
+            <select id="task-area-filter" class="area-filter" aria-label="Show tasks from"></select>
             <div class="chips" id="task-filters" role="group" aria-label="Task filter">
               <button type="button" data-filter="today">Today</button>
               <button type="button" data-filter="upcoming">Upcoming</button>
@@ -141,6 +143,7 @@
               <option value="high">High</option>
               <option value="low">Low</option>
             </select>
+            <select id="task-area" aria-label="Area"></select>
             <button class="primary" type="submit">Add</button>
           </form>
           <ul id="task-list" class="list"></ul>
@@ -170,6 +173,14 @@
           </div>
           <h4 class="sub">Coming up</h4>
           <ul id="reminder-list" class="list"></ul>
+        </article>
+
+        <article class="card span-12" id="proj-today-card" hidden>
+          <div class="card-head">
+            <h3>Projects: what needs attention</h3>
+            <a href="#projects" class="link">Open Projects →</a>
+          </div>
+          <ul id="proj-today" class="list proj-today"></ul>
         </article>
 
         <article class="card span-7">
@@ -402,6 +413,27 @@
       </div>
     </section>
 
+    <!-- PROJECTS: work, home, personal and family -->
+    <section class="view" id="view-projects" data-view="projects" aria-labelledby="h-projects" hidden>
+      <div class="view-head">
+        <h2 id="h-projects">Projects</h2>
+        <div class="row">
+          <div class="seg" id="proj-views" role="group" aria-label="Show as">
+            <button type="button" data-pview="board">Board</button>
+            <button type="button" data-pview="people">People</button>
+          </div>
+          <button id="project-new" class="primary" type="button">＋ New project</button>
+        </div>
+      </div>
+      <div class="proj-filters">
+        <div class="chips" id="proj-areas" role="group" aria-label="Area"></div>
+        <select id="proj-person" aria-label="Show projects for"></select>
+        <input id="proj-search" type="search" placeholder="Search projects…" aria-label="Search projects" maxlength="100">
+      </div>
+      <div id="proj-board" class="proj-board"></div>
+      <div id="proj-people" class="proj-people" hidden></div>
+    </section>
+
     <!-- FILES (desktop app only) -->
     <section class="view" id="view-files" data-view="files" aria-labelledby="h-files" hidden>
       <div class="view-head"><h2 id="h-files">Files</h2></div>
@@ -503,6 +535,7 @@
       </label>
       <label class="grow">Reminder <select id="te-remind" class="remind-select"></select></label>
     </div>
+    <label>Area <select id="te-area"></select></label>
     <div class="row">
       <label class="grow">Repeat <select id="te-repeat" class="repeat-select"></select></label>
       <button id="te-skip" class="ghost skip-btn" type="button" hidden title="Move this task to its next date without completing it">Skip this one ↷</button>
@@ -561,6 +594,10 @@
   </form>
 </dialog>
 
+<dialog id="project-dialog" class="project-dialog" aria-labelledby="pd-title">
+  <div id="pd-body" class="pd-body"></div>
+</dialog>
+
 <dialog id="video-dialog" class="video-dialog" aria-labelledby="video-title">
   <div class="video-head">
     <span id="video-title" class="player-title"></span>
@@ -584,6 +621,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 <script src="music.js"></script>
+<script src="projects.js"></script>
 <script src="files.js"></script>
 </body>
 </html>

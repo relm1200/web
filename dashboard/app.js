@@ -120,7 +120,11 @@ const TIME_RE = /^\d{2}:\d{2}$/;
 const REPEAT_OPTIONS = [['', 'Doesn\u2019t repeat'], ['daily', 'Every day'], ['weekdays', 'Every weekday (Mon\u2013Fri)'], ['weekly', 'Every week'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Every month'], ['yearly', 'Every year']];
 const REPEAT_VALUES = REPEAT_OPTIONS.map((o) => o[0]);
 // Synced data: lists merge item by item; these single objects merge as a whole.
-const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources'];
+const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources', 'projects'];
+// Parts of life a task or project belongs to
+const AREAS = { work: ['💼', 'Work'], home: ['🏠', 'Home'], personal: ['🙂', 'Personal'], family: ['👪', 'Family'] };
+const AREA_KEYS = Object.keys(AREAS);
+const PROJECT_STATUS = { todo: 'Not started', doing: 'In progress', waiting: 'Waiting on someone', blocked: 'Blocked', done: 'Done' };
 const SINGLETONS = ['top3', 'focus', 'settings'];
 const THEMES = ['liquid', 'console', 'light'];
 const EQ_FREQS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
@@ -141,7 +145,7 @@ function defaults() {
   const today = dateKey();
   return {
     version: SCHEMA_VERSION,
-    tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [],
+    tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [],
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
     settings: { theme: 'liquid', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq() },
@@ -170,6 +174,7 @@ function normalize(raw) {
     repeat: isDate(x.due) && REPEAT_VALUES.includes(x.repeat) ? x.repeat : '',
     repeatDay: Number.isInteger(x.repeatDay) && x.repeatDay >= 1 && x.repeatDay <= 31 ? x.repeatDay : (isDate(x.due) ? Number(x.due.slice(8)) : 0),
     seriesId: str(x.seriesId, 64), spawnedFrom: str(x.spawnedFrom, 64),
+    area: AREA_KEYS.includes(x.area) ? x.area : '',
   });
   d.schedule = arr(raw.schedule, (x) => isDate(x.date) && /^\d{2}:\d{2}$/.test(x.time) && {
     id: id(x), date: x.date, time: x.time, label: str(x.label, 120), updatedAt: num(x.updatedAt, 0),
@@ -197,6 +202,21 @@ function normalize(raw) {
   d.resources = arr(raw.resources, (x) => str(x.title) && safeUrl(x.url) && {
     id: id(x), title: str(x.title, 140), url: str(x.url, 2000),
     category: x.category in RESOURCE_CATS ? x.category : 'general', createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0),
+  });
+  // Projects: kept well under the 256 KB a single saved item may use inside Claude
+  const person = (v) => str(v, 60).trim();
+  d.projects = arr(raw.projects, (x) => str(x.title).trim() && {
+    id: id(x), title: str(x.title, 140).trim(), area: AREA_KEYS.includes(x.area) ? x.area : 'personal',
+    status: x.status in PROJECT_STATUS ? x.status : 'todo',
+    priority: PRIORITIES.includes(x.priority) ? x.priority : 'normal',
+    due: isDate(x.due) ? x.due : '', goal: str(x.goal, 2000),
+    people: arr(x.people, (p) => person(p.name) && { id: id(p), name: person(p.name), role: str(p.role, 80) }).slice(0, 30),
+    steps: arr(x.steps, (st) => str(st.text).trim() && {
+      id: id(st), text: str(st.text, 200).trim(), who: person(st.who), due: isDate(st.due) ? st.due : '',
+      done: !!st.done, doneAt: num(st.doneAt, 0),
+    }).slice(0, 100),
+    notes: arr(x.notes, (n) => str(n.text).trim() && { id: id(n), at: num(n.at, Date.now()), text: str(n.text, 1000) }).slice(0, 150),
+    createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0), doneAt: num(x.doneAt, 0),
   });
   if (raw.top3 && Array.isArray(raw.top3.items) && isDate(raw.top3.date)) {
     d.top3 = {
@@ -263,6 +283,18 @@ function seed(s) {
   });
   s.tasks.push({ ...newTask({ text: 'Pick my Top 3 for today', due: dateKey(), priority: 'high' }, s.settings), id: 'seed-task-top3' });
   s.tasks.push({ ...newTask({ text: 'Add my favorite YouTube channels' }, s.settings), id: 'seed-task-channels' });
+  s.projects.push({
+    id: 'seed-project-garage', title: 'Clear out the garage (example)', area: 'family', status: 'doing', priority: 'normal',
+    due: dateKey(addDays(new Date(), 14)), goal: 'An example project: open it to see steps, people and updates. Delete it when you\u2019re done looking.',
+    people: [{ id: 'seed-p1', name: 'Me', role: 'Organizing' }, { id: 'seed-p2', name: 'Alex', role: 'Hauling' }],
+    steps: [
+      { id: 'seed-s1', text: 'Sort into keep / donate / toss', who: 'Me', due: '', done: true, doneAt: now },
+      { id: 'seed-s2', text: 'Book a donation pickup', who: 'Me', due: dateKey(addDays(new Date(), 3)), done: false, doneAt: 0 },
+      { id: 'seed-s3', text: 'Rent a truck for the dump run', who: 'Alex', due: dateKey(addDays(new Date(), 7)), done: false, doneAt: 0 },
+    ],
+    notes: [{ id: 'seed-n1', at: now, text: 'Started sorting. About half the boxes are done.' }],
+    createdAt: now, updatedAt: 0, doneAt: 0,
+  });
 }
 
 const loaded = storage.load();
@@ -342,7 +374,7 @@ function toast(msg) {
 }
 
 /* ---------------- Views / navigation ---------------- */
-const VIEWS = ['today', 'calendar', 'brain', 'entertainment', 'music', 'youtube', 'research', 'files'];
+const VIEWS = ['today', 'calendar', 'projects', 'brain', 'entertainment', 'music', 'youtube', 'research', 'files'];
 function showView() {
   const name = location.hash.slice(1);
   const view = VIEWS.includes(name) ? name : 'today';
@@ -386,6 +418,7 @@ function renderTop3() {
 
 /* ---------------- Today: Tasks ---------------- */
 let taskFilter = 'today';
+let taskArea = ''; // '' = every area
 
 function dueInfo(due, time) {
   const info = dueDay(due);
@@ -413,7 +446,8 @@ function taskMatches(t, filter, today) {
 function renderTasks() {
   const today = dateKey();
   const rank = { high: 0, normal: 1, low: 2 };
-  const items = state.tasks.filter((t) => taskMatches(t, taskFilter, today));
+  const inArea = (t) => !taskArea || t.area === taskArea;
+  const items = state.tasks.filter((t) => inArea(t) && taskMatches(t, taskFilter, today));
   if (taskFilter === 'done') items.sort((a, b) => b.doneAt - a.doneAt);
   else items.sort((a, b) => rank[a.priority] - rank[b.priority] || (a.due || '9999').localeCompare(b.due || '9999') || a.createdAt - b.createdAt);
 
@@ -427,6 +461,7 @@ function renderTasks() {
       }),
       h('span', { class: 'prio ' + t.priority, title: cap(t.priority) + ' priority' }),
       taskTitle(t),
+      areaTag(t.area),
       due && h('span', { class: 'meta ' + due.cls }, due.text),
       repeatBadge(t),
       bell(t),
@@ -440,16 +475,24 @@ function renderTasks() {
 
   $$('#task-filters button').forEach((b) => {
     const f = b.dataset.filter;
-    const n = state.tasks.filter((t) => taskMatches(t, f, today)).length;
+    const n = state.tasks.filter((t) => inArea(t) && taskMatches(t, f, today)).length;
     b.classList.toggle('active', f === taskFilter);
     b.replaceChildren(b.dataset.label, ' ', h('span', { class: 'count' }, n));
   });
   $('#clear-done').hidden = !(taskFilter === 'done' && items.length);
+  if (document.activeElement !== $('#task-area-filter')) $('#task-area-filter').value = taskArea;
+}
+function areaTag(area) {
+  const a = AREAS[area];
+  return a ? h('span', { class: 'area-tag area-' + area, title: a[1] }, a[0] + ' ' + a[1]) : null;
+}
+function areaOptions(blankLabel) {
+  return [h('option', { value: '' }, blankLabel), ...AREA_KEYS.map((k) => h('option', { value: k }, AREAS[k][0] + ' ' + AREAS[k][1]))];
 }
 
 
 /* ---------------- Tasks: create / edit ---------------- */
-function newTask({ text, due = '', time = '', priority = 'normal', remind, repeat = '' }, settings = state.settings) {
+function newTask({ text, due = '', time = '', priority = 'normal', remind, repeat = '', area = '' }, settings = state.settings) {
   if ((time || repeat) && !due) due = dateKey(); // a time or a repeat with no date means today
   const t = {
     id: uid(), text: String(text).trim().slice(0, 200), due, time: due && TIME_RE.test(time) ? time : '',
@@ -457,6 +500,7 @@ function newTask({ text, due = '', time = '', priority = 'normal', remind, repea
     remind: REMIND_VALUES.includes(remind) ? remind : (due ? 0 : -1),
     done: false, doneAt: 0, createdAt: Date.now(), snooze: 0, reminded: '', alert: false,
     repeat: due && REPEAT_VALUES.includes(repeat) ? repeat : '', repeatDay: due ? Number(due.slice(8)) : 0, seriesId: '', spawnedFrom: '',
+    area: AREA_KEYS.includes(area) ? area : '',
   };
   armReminder(t, settings);
   return t;
@@ -530,7 +574,7 @@ function setTaskDone(t, done) {
     const series = t.seriesId || t.id;
     const id = (series.slice(0, 50) + '@' + due);
     if (!state.tasks.some((x) => x.id === id)) {
-      const n = newTask({ text: t.text, due, time: t.time, priority: t.priority, remind: t.remind, repeat: t.repeat });
+      const n = newTask({ text: t.text, due, time: t.time, priority: t.priority, remind: t.remind, repeat: t.repeat, area: t.area });
       Object.assign(n, { id, repeatDay: t.repeatDay, seriesId: series, spawnedFrom: t.id });
       state.tasks.push(n);
     }
@@ -589,6 +633,7 @@ function openTask(id) {
   $('#te-due').value = t.due;
   $('#te-time').value = t.time;
   $('#te-priority').value = t.priority;
+  $('#te-area').value = t.area || '';
   $('#te-remind').value = String(t.remind);
   $('#te-repeat').value = t.repeat || '';
   $('#te-skip').hidden = !(t.repeat && t.due && !t.done);
@@ -629,6 +674,7 @@ function saveTaskFromDialog() {
   t.due = due;
   t.time = due && TIME_RE.test(time) ? time : '';
   t.priority = PRIORITIES.includes($('#te-priority').value) ? $('#te-priority').value : 'normal';
+  t.area = AREA_KEYS.includes($('#te-area').value) ? $('#te-area').value : '';
   const remind = Number($('#te-remind').value);
   t.remind = REMIND_VALUES.includes(remind) ? remind : -1;
   t.alert = false;
@@ -1904,6 +1950,7 @@ function renderAll() {
   renderAlerts();
   renderBadges();
   if (typeof window.renderEq === 'function') window.renderEq(); // music player (music.js)
+  if (typeof window.renderProjects === 'function') window.renderProjects(); // projects.js
 }
 
 /* ---------------- Confirm (in-page; browser pop-ups are blocked inside Claude) ---------------- */
@@ -2006,6 +2053,7 @@ function init() {
     state.tasks.push(newTask({
       text, due: $('#task-due').value, time: $('#task-time').value,
       priority: $('#task-priority').value, remind: Number($('#task-remind').value), repeat: $('#task-repeat').value,
+      area: $('#task-area').value || taskArea,
     }));
     e.target.reset();
     $('#task-remind').value = '0';
@@ -2013,6 +2061,10 @@ function init() {
     commit();
   });
   $$('#task-filters button').forEach((b) => b.addEventListener('click', () => { taskFilter = b.dataset.filter; renderTasks(); }));
+  $('#task-area').replaceChildren(...areaOptions('No area'));
+  $('#te-area').replaceChildren(...areaOptions('No area'));
+  $('#task-area-filter').replaceChildren(...areaOptions('All areas'));
+  $('#task-area-filter').addEventListener('change', (e) => { taskArea = AREA_KEYS.includes(e.target.value) ? e.target.value : ''; renderTasks(); });
   $('#clear-done').addEventListener('click', () => {
     const n = state.tasks.filter((t) => t.done).length;
     if (n) askConfirm(`Remove ${n} completed task${n > 1 ? 's' : ''}?`, 'Remove').then((ok) => { if (ok) { state.tasks = state.tasks.filter((t) => !t.done); commit(); } });
