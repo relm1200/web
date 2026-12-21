@@ -87,12 +87,18 @@ Show it as a **Board** (drag cards between status columns) or by **People** (eve
 
 **Mind Map** in the menu shows everything in Chadwick Core as a map. Choose which map to see:
 
-- **Everything:** one map with three branches from a center "Me" bubble: Research, Tasks & schedule, and Projects.
+- **Everything:** one map with three branches from the Chadwick Core center: Research, Tasks & schedule, and Projects.
 - **Research:** your saved links, grouped by category, plus the resource notes from Brain.
 - **Tasks & schedule:** today's Top 3, open tasks by area (Work, Home, Personal, Family), and the next 7 days of your schedule.
 - **Projects:** each project by area, with its open steps and the people involved.
 
 These maps build themselves from your data and update as it changes.
+
+Three ways to see a map, using the buttons at the top right:
+
+- **Orbit** (the default): a glowing core in the middle, with branches on rings around it. Links glow and flow, and a readout in the corner counts what's in each branch. The animation stops if your device is set to reduce motion.
+- **Tree:** the same map as left-to-right branches.
+- **Outline:** the same map as an indented list.
 
 - **Your own bubbles:** click any bubble, then use "Add a bubble here" (or the "＋ Bubble" button) to attach your own idea, question or reminder. Your bubbles can hold notes and a color, and can be moved under a different bubble. They sync like everything else.
 - **If an item is finished or removed:** a bubble you attached to it moves to the center of its map instead of disappearing.
