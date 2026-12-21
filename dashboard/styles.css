@@ -2149,3 +2149,41 @@ svg.ic.ttl { flex: none; width: 1.3em; height: 1.3em; stroke-width: 1.8; --ic-st
 /* Section headings carry a short orange rule */
 :root[data-skin="ember"] .view-head h2 { display: flex; align-items: center; gap: .7rem; }
 :root[data-skin="ember"] .view-head h2::before { content: ""; width: 1.4rem; height: 3px; border-radius: 2px; background: var(--ember-grad); box-shadow: 0 0 10px rgba(242, 106, 31, .6); }
+
+/* ---- Music player, mech armor edition (Ember) ---- */
+:root[data-skin="ember"] {
+  --viz-a: #c2410c; --viz-b: #f26a1f; --viz-c: #ffc59a;
+}
+/* Visualizer: a black display plate with a lit orange rim along the bottom */
+:root[data-skin="ember"] .mp-viz {
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 12px), linear-gradient(180deg, #0c0d10, #08090b);
+  border: 1px solid rgba(242, 106, 31, .16);
+  box-shadow: inset 0 -3px 0 rgba(242, 106, 31, .75), inset 0 -18px 24px -16px rgba(255, 138, 51, .4), inset 0 1px 0 rgba(255, 154, 77, .2);
+}
+:root[data-skin="ember"] #mp-card.is-playing .mp-viz { border-color: rgba(242, 106, 31, .45); box-shadow: inset 0 -3px 0 #ff8a33, inset 0 -26px 30px -16px rgba(255, 138, 51, .5), 0 0 22px rgba(242, 96, 20, .18); }
+:root[data-skin="ember"] .mp-title { color: #fff; }
+:root[data-skin="ember"] .mp-artist-line { color: #ff9a4d; }
+/* Play button: an armor-orange plate like the Calendar tile */
+:root[data-skin="ember"] .mp-play {
+  background: linear-gradient(150deg, #ff8a33 0%, #f26a1f 45%, #c2410c 100%);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .5), 0 0 30px rgba(242, 96, 20, .45), inset 0 1px 0 rgba(255, 210, 170, .55), inset 0 -3px 0 rgba(90, 30, 5, .45);
+}
+:root[data-skin="ember"] .mp-controls .icon-btn { background: #1c1d22; color: #e3e5ea; box-shadow: inset 0 1px 0 rgba(255, 154, 77, .18); }
+:root[data-skin="ember"] .mp-controls .icon-btn:hover { background: #26272d; color: #fff; box-shadow: 0 0 0 1px rgba(242, 106, 31, .5), inset 0 1px 0 rgba(255, 154, 77, .3); }
+/* Equalizer: the darkest plate, with the orange top seam the cards have */
+:root[data-skin="ember"] .mp-eq { background: #0d0e11; border: 1px solid rgba(242, 106, 31, .14); box-shadow: inset 0 1px 0 rgba(255, 154, 77, .35), inset 0 0 30px rgba(0, 0, 0, .35); }
+:root[data-skin="ember"] .mp-eq-head h4,
+:root[data-skin="ember"] .mp-lib-head h4 { color: #e9d7c9; }
+:root[data-skin="ember"] .eq-val { color: #ff9a4d; }
+:root[data-skin="ember"] .eq-band.pre { border-right-color: rgba(242, 106, 31, .2); }
+/* Song list: the playing song is lit like an armor edge; others get an orange hairline on hover */
+:root[data-skin="ember"] .mp-list li.playing { background: linear-gradient(90deg, rgba(242, 106, 31, .24), rgba(242, 106, 31, .04) 70%); box-shadow: inset 3px 0 0 #ff8a33, 0 0 18px rgba(242, 96, 20, .12); }
+:root[data-skin="ember"] .mp-list li.playing .title { color: #ffb071; }
+:root[data-skin="ember"] .mp-list li[data-id]:not(.playing):hover { box-shadow: inset 0 0 0 1px rgba(242, 106, 31, .28); }
+:root[data-skin="ember"] .mp-list .mp-row-play { color: #ff8a33; }
+/* Playlist gauge: segment marks every 20 songs, like an armor readout */
+:root[data-skin="ember"] .mp-pl-meter { height: 10px; position: relative; background: #0b0c0e; box-shadow: inset 0 0 0 1px rgba(242, 106, 31, .2); }
+:root[data-skin="ember"] .mp-pl-meter::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), #0b0c0e calc(10% - 2px) 10%); }
+:root[data-skin="ember"] .mp-pl-info h4 { color: #fff; }
+/* Now-playing bar on other pages: a black plate with a lit orange rim */
+:root[data-skin="ember"] .np-dock { background: #121317; border-color: rgba(242, 106, 31, .2); box-shadow: 0 18px 44px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 154, 77, .3), inset 0 -2px 0 rgba(242, 106, 31, .75), 0 0 26px rgba(242, 96, 20, .16); }
