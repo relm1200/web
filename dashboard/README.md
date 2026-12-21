@@ -89,7 +89,7 @@ The menu, the Today tiles, the card titles and the logo use Chadwick Core's own 
 
 Click the theme button (◆) at the bottom of the sidebar, or **Theme** on a phone, to open the theme picker. Each theme has a small preview. Your choice applies right away and is saved on that device only, so your PC and tablet can each use a different theme.
 
-- **Ember** (the default): charcoal panels with an orange accent and green and red numbers, like the TP2OS dashboard. The menu is a side rail on wide screens. The Mind Map's Orbit view matches: an orange core on charcoal, with Research in orange, Tasks in gold and Projects in green. The music player, the now-playing bar and the YouTube page use Ember's charcoal and orange too.
+- **Ember** (the default): near-black armor-plate panels with burnt-orange accents and glowing orange edges (the Today tiles have a lit rim, panels an orange top seam), plus green and red numbers. Started from the TP2OS dashboard look; the colors are now taken from an orange-and-black mech design. The menu is a side rail on wide screens. The Mind Map's Orbit view matches: an orange core on charcoal, with Research in orange, Tasks in gold and Projects in green. The music player, the now-playing bar and the YouTube page use Ember's charcoal and orange too.
 - **Liquid:** navy and pink glass with a sci-fi HUD frame. It has a fine grid, corner brackets and pastel-to-purple tiles, with text in Sora, a modern font bundled with the dashboard (SIL Open Font License, see `fonts/OFL-Sora.txt`).
 - **Console:** midnight-blue glass, like a game console menu.
 - **Light:** bright and clean, for daytime.

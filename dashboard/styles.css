@@ -1717,20 +1717,20 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
    Shares the side rail and tile grid with Liquid (data-rail).
    ===================================================================== */
 :root[data-skin="ember"] {
-  --bg0: #1b1d22; --bg1: #23262d; --bg2: #2a2d35;
-  --glass: #2a2d35; --glass-2: rgba(255, 255, 255, .05); --glass-strong: #2a2d35;
+  --bg0: #0b0c0e; --bg1: #111215; --bg2: #18191d;
+  --glass: #18191d; --glass-2: rgba(255, 255, 255, .05); --glass-strong: #18191d;
   --border: rgba(255, 255, 255, .06); --border-strong: rgba(255, 255, 255, .13);
-  --text: #eef0f3; --muted: #9aa0aa;
-  --accent: #ff7a33; --accent-2: #ffa366; --accent-soft: rgba(255, 122, 51, .18);
-  --ember-grad: linear-gradient(120deg, #ff9142 0%, #ff5a2a 100%);
-  --on-white: #1b1d22; --ring-inner: #23262d;
+  --text: #eef0f3; --muted: #8e939c;
+  --accent: #f26a1f; --accent-2: #ff9a4d; --accent-soft: rgba(242, 106, 31, .18);
+  --ember-grad: linear-gradient(120deg, #ff8a33 0%, #d94812 100%);
+  --on-white: #0b0c0e; --ring-inner: #111215;
   --ok: #4fd08a; --warn: #ffbe3d; --danger: #ff5f57;
   --shadow: 0 14px 34px rgba(0, 0, 0, .32);
-  --focus: 0 0 0 2px #fff, 0 0 22px 4px rgba(255, 122, 51, .5);
+  --focus: 0 0 0 2px #fff, 0 0 22px 4px rgba(242, 106, 31, .5);
   --radius: 24px; --radius-sm: 14px;
   --serif: "Inter", "SF Pro Display", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
-  --viz-a: #ff7a33; --viz-b: #ffa366; --viz-c: #ffe1cc;
+  --viz-a: #f26a1f; --viz-b: #ff9a4d; --viz-c: #ffe1cc;
   color-scheme: dark;
 }
 :root[data-skin="ember"] body { background: var(--bg1); }
@@ -1739,11 +1739,11 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 
 /* Panels */
 :root[data-skin="ember"] .card,
-:root[data-skin="ember"] dialog { background: #2a2d35; border-color: rgba(255, 255, 255, .05); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 10px 28px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .03); }
+:root[data-skin="ember"] dialog { background: #18191d; border-color: rgba(255, 255, 255, .05); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 10px 28px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .03); }
 :root[data-skin="ember"] .card::before { display: none; }
-:root[data-skin="ember"] .capture { background: #2a2d35; border-color: rgba(255, 255, 255, .06); backdrop-filter: none; }
-:root[data-skin="ember"] .alert-card, :root[data-skin="ember"] .alert-more { background: #2a2d35; border-left: 3px solid var(--accent); }
-:root[data-skin="ember"] .proj-col, :root[data-skin="ember"] .project-dialog { background: #2a2d35; }
+:root[data-skin="ember"] .capture { background: #18191d; border-color: rgba(255, 255, 255, .06); backdrop-filter: none; }
+:root[data-skin="ember"] .alert-card, :root[data-skin="ember"] .alert-more { background: #18191d; border-left: 3px solid var(--accent); }
+:root[data-skin="ember"] .proj-col, :root[data-skin="ember"] .project-dialog { background: #18191d; }
 
 /* Type: bold headings, small orange section labels, muted uppercase card labels */
 :root[data-skin="ember"] h1 { font-weight: 700; letter-spacing: -.02em; }
@@ -1758,34 +1758,34 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 /* Controls */
 :root[data-skin="ember"] input:not([type="range"]):not([type="checkbox"]),
 :root[data-skin="ember"] select,
-:root[data-skin="ember"] textarea { background: #1f2228; border-color: rgba(255, 255, 255, .06); }
+:root[data-skin="ember"] textarea { background: #0e0f12; border-color: rgba(255, 255, 255, .06); }
 :root[data-skin="ember"] input:not([type="range"]):not([type="checkbox"]),
 :root[data-skin="ember"] select { border-radius: 999px; }
 :root[data-skin="ember"] .capture input, :root[data-skin="ember"] .capture select { background: transparent; }
 :root[data-skin="ember"] input:focus, :root[data-skin="ember"] select:focus, :root[data-skin="ember"] textarea:focus { border-color: var(--accent); }
-:root[data-skin="ember"] .chips button, :root[data-skin="ember"] .seg { background: #30333b; border-color: transparent; }
+:root[data-skin="ember"] .chips button, :root[data-skin="ember"] .seg { background: #222328; border-color: transparent; }
 :root[data-skin="ember"] .primary,
 :root[data-skin="ember"] .chips button.active,
 :root[data-skin="ember"] .seg button.active,
 :root[data-skin="ember"] .mp-play,
 :root[data-skin="ember"] .badge { background: var(--ember-grad); color: #fff; border-color: transparent; }
-:root[data-skin="ember"] .primary { box-shadow: 0 8px 22px rgba(255, 106, 40, .32); }
-:root[data-skin="ember"] .primary:hover { background: var(--ember-grad); box-shadow: 0 0 0 2px rgba(255, 255, 255, .35), 0 0 24px rgba(255, 122, 51, .5); }
-:root[data-skin="ember"] input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 10px rgba(255, 122, 51, .5); }
+:root[data-skin="ember"] .primary { box-shadow: 0 8px 22px rgba(242, 96, 20, .32); }
+:root[data-skin="ember"] .primary:hover { background: var(--ember-grad); box-shadow: 0 0 0 2px rgba(255, 255, 255, .35), 0 0 24px rgba(242, 106, 31, .5); }
+:root[data-skin="ember"] input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 10px rgba(242, 106, 31, .5); }
 :root[data-skin="ember"] .mp input[type=range] { accent-color: var(--accent); }
-:root[data-skin="ember"] .ring { filter: drop-shadow(0 0 20px rgba(255, 122, 51, .3)); }
-:root[data-skin="ember"] .tool { background: #30333b; }
+:root[data-skin="ember"] .ring { filter: drop-shadow(0 0 20px rgba(242, 106, 31, .3)); }
+:root[data-skin="ember"] .tool { background: #222328; }
 :root[data-skin="ember"] .top3 li:not(.done)::before,
-:root[data-skin="ember"] .cal-day.today .num { background: var(--ember-grad); color: #fff; box-shadow: 0 0 12px rgba(255, 106, 40, .45); }
+:root[data-skin="ember"] .cal-day.today .num { background: var(--ember-grad); color: #fff; box-shadow: 0 0 12px rgba(242, 96, 20, .45); }
 
 /* Side rail */
-:root[data-skin="ember"] .sidebar { background: #2a2d35; border-color: rgba(255, 255, 255, .05); backdrop-filter: none; -webkit-backdrop-filter: none; }
-:root[data-skin="ember"] .brand-mark { background: var(--ember-grad); box-shadow: 0 0 16px rgba(255, 106, 40, .5); }
+:root[data-skin="ember"] .sidebar { background: #18191d; border-color: rgba(255, 255, 255, .05); backdrop-filter: none; -webkit-backdrop-filter: none; }
+:root[data-skin="ember"] .brand-mark { background: var(--ember-grad); box-shadow: 0 0 16px rgba(242, 96, 20, .5); }
 :root[data-skin="ember"] .nav a { color: #d5d8de; }
 :root[data-skin="ember"] .nav a:hover { background: rgba(255, 255, 255, .05); color: #fff; }
-:root[data-skin="ember"] .nav a.active { background: var(--ember-grad); color: #fff; box-shadow: 0 8px 22px rgba(255, 106, 40, .32); }
+:root[data-skin="ember"] .nav a.active { background: var(--ember-grad); color: #fff; box-shadow: 0 8px 22px rgba(242, 96, 20, .32); }
 :root[data-skin="ember"] .nav a.active::after { display: none; }
-:root[data-skin="ember"] .nav a.active .badge { background: #fff; color: #ff5a2a; }
+:root[data-skin="ember"] .nav a.active .badge { background: #fff; color: #d94812; }
 @media (min-width: 1101px) {
   :root[data-skin="ember"] .brand { font-family: inherit; font-weight: 700; font-size: 1.05rem; letter-spacing: .01em; }
   :root[data-skin="ember"] .clock { font-family: var(--mono); font-size: 1.3rem; }
@@ -1795,7 +1795,7 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 
 /* Shortcut tiles: charcoal cards like the stat cards, with the first one in orange */
 :root[data-skin="ember"] .tile {
-  background: #2a2d35; color: #eef0f3;
+  background: #18191d; color: #eef0f3;
   box-shadow: 0 10px 28px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .04);
 }
 :root[data-skin="ember"] .tile::after { display: none; }
@@ -1805,22 +1805,22 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 :root[data-skin="ember"] .tile.t-cal .tile-sub { color: rgba(255, 255, 255, .85); }
 :root[data-skin="ember"] .tile-ico { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .35)); }
 :root[data-skin="ember"] .tile:hover,
-:root[data-skin="ember"] .tile:focus-visible { box-shadow: 0 0 0 2px var(--accent), 0 0 24px rgba(255, 122, 51, .35), 0 18px 40px rgba(0, 0, 0, .4); }
+:root[data-skin="ember"] .tile:focus-visible { box-shadow: 0 0 0 2px var(--accent), 0 0 24px rgba(242, 106, 31, .35), 0 18px 40px rgba(0, 0, 0, .4); }
 @media (hover: none) { :root[data-skin="ember"] .tile:hover { box-shadow: 0 10px 28px rgba(0, 0, 0, .3); } }
 
 /* Theme picker preview */
-.sw-ember { background: #23262d; border-color: rgba(255, 255, 255, .08); }
+.sw-ember { background: #111215; border-color: rgba(255, 255, 255, .08); }
 .sw-ember .sw-rail, .sw-ember .sw-card { background: #2f323a; }
-.sw-ember .sw-card:nth-child(2) { background: linear-gradient(120deg, #ff9142, #ff5a2a); }
-.sw-ember .sw-pill { background: linear-gradient(120deg, #ff9142, #ff5a2a); }
+.sw-ember .sw-card:nth-child(2) { background: linear-gradient(120deg, #ff8a33, #d94812); }
+.sw-ember .sw-pill { background: linear-gradient(120deg, #ff8a33, #d94812); }
 
 /* ---- Mind map HUD in Ember colors: charcoal canvas, orange core, warm branches ---- */
 :root[data-skin="ember"] .mm-canvas.hud {
   background:
-    radial-gradient(ellipse at 50% 48%, rgba(255, 122, 51, .14) 0%, rgba(42, 45, 53, .6) 40%, rgba(27, 29, 34, .98) 80%),
-    #1b1d22;
-  border-color: rgba(255, 122, 51, .3);
-  box-shadow: inset 0 0 70px rgba(255, 106, 40, .12), 0 0 22px rgba(255, 106, 40, .1);
+    radial-gradient(ellipse at 50% 48%, rgba(242, 106, 31, .14) 0%, rgba(24, 25, 29, .6) 40%, rgba(11, 12, 14, .98) 80%),
+    #0b0c0e;
+  border-color: rgba(242, 106, 31, .3);
+  box-shadow: inset 0 0 70px rgba(242, 96, 20, .12), 0 0 22px rgba(242, 96, 20, .1);
 }
 :root[data-skin="ember"] .mm-canvas.hud::before {
   background-image:
@@ -1828,35 +1828,35 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
     linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px);
 }
-:root[data-skin="ember"] .mm-canvas.hud::after { --b: rgba(255, 122, 51, .85); }
-:root[data-skin="ember"] .mm-canvas.hud .mm-tools { background: rgba(30, 32, 38, .92); border-color: rgba(255, 122, 51, .35); box-shadow: 0 0 16px rgba(255, 106, 40, .18); }
+:root[data-skin="ember"] .mm-canvas.hud::after { --b: rgba(242, 106, 31, .85); }
+:root[data-skin="ember"] .mm-canvas.hud .mm-tools { background: rgba(30, 32, 38, .92); border-color: rgba(242, 106, 31, .35); box-shadow: 0 0 16px rgba(242, 96, 20, .18); }
 :root[data-skin="ember"] .mm-canvas.hud .mm-tools,
 :root[data-skin="ember"] .mm-canvas.hud .mm-tools button { color: #ffe1cc; }
-:root[data-skin="ember"] .mm-canvas.hud .mm-tools button { background: rgba(255, 122, 51, .08); border-color: rgba(255, 122, 51, .3); }
-:root[data-skin="ember"] .mm-canvas.hud .mm-tools button:hover { background: rgba(255, 122, 51, .22); }
-:root[data-skin="ember"] .mm-canvas.hud .mm-readout { color: #ffc39e; text-shadow: 0 0 8px rgba(255, 122, 51, .4); background: rgba(27, 29, 34, .82); border-color: rgba(255, 122, 51, .25); }
+:root[data-skin="ember"] .mm-canvas.hud .mm-tools button { background: rgba(242, 106, 31, .08); border-color: rgba(242, 106, 31, .3); }
+:root[data-skin="ember"] .mm-canvas.hud .mm-tools button:hover { background: rgba(242, 106, 31, .22); }
+:root[data-skin="ember"] .mm-canvas.hud .mm-readout { color: #ffc39e; text-shadow: 0 0 8px rgba(242, 106, 31, .4); background: rgba(11, 12, 14, .82); border-color: rgba(242, 106, 31, .25); }
 :root[data-skin="ember"] .mm-ro-head { color: #4fd08a; text-shadow: 0 0 8px rgba(79, 208, 138, .5); }
 :root[data-skin="ember"] .mm-ro-dot { background: #4fd08a; box-shadow: 0 0 10px #4fd08a; }
 
 /* Branch tones: Research orange, Tasks gold, Projects green, then apricot, sand, peach */
-:root[data-skin="ember"] .mm-canvas.hud .t-pink, :root[data-skin="ember"] .mm-readout .t-pink { --mc: #ff7a33; }
+:root[data-skin="ember"] .mm-canvas.hud .t-pink, :root[data-skin="ember"] .mm-readout .t-pink { --mc: #f26a1f; }
 :root[data-skin="ember"] .mm-canvas.hud .t-blue, :root[data-skin="ember"] .mm-readout .t-blue { --mc: #ffc145; }
 :root[data-skin="ember"] .mm-canvas.hud .t-green, :root[data-skin="ember"] .mm-readout .t-green { --mc: #4fd08a; }
-:root[data-skin="ember"] .mm-canvas.hud .t-amber, :root[data-skin="ember"] .mm-readout .t-amber { --mc: #ffa366; }
+:root[data-skin="ember"] .mm-canvas.hud .t-amber, :root[data-skin="ember"] .mm-readout .t-amber { --mc: #ff9a4d; }
 :root[data-skin="ember"] .mm-canvas.hud .t-violet, :root[data-skin="ember"] .mm-readout .t-violet { --mc: #e9d5c0; }
 :root[data-skin="ember"] .mm-canvas.hud .t-teal, :root[data-skin="ember"] .mm-readout .t-teal { --mc: #ff9f80; }
-:root[data-skin="ember"] .mm-canvas.hud .t-root { --mc: #ff7a33; }
+:root[data-skin="ember"] .mm-canvas.hud .t-root { --mc: #f26a1f; }
 
 /* Backdrop */
 :root[data-skin="ember"] .hud .mm-spoke { stroke: rgba(255, 255, 255, .045); }
-:root[data-skin="ember"] .hud .mm-spoke.major { stroke: rgba(255, 122, 51, .12); }
+:root[data-skin="ember"] .hud .mm-spoke.major { stroke: rgba(242, 106, 31, .12); }
 :root[data-skin="ember"] .hud .mm-ring { stroke: rgba(255, 255, 255, .14); }
-:root[data-skin="ember"] .hud .mm-ring.first { stroke: rgba(255, 122, 51, .3); }
+:root[data-skin="ember"] .hud .mm-ring.first { stroke: rgba(242, 106, 31, .3); }
 :root[data-skin="ember"] .hud .mm-ticks { stroke: rgba(255, 255, 255, .28); }
-:root[data-skin="ember"] .hud .mm-ticks.major { stroke: rgba(255, 122, 51, .75); }
+:root[data-skin="ember"] .hud .mm-ticks.major { stroke: rgba(242, 106, 31, .75); }
 :root[data-skin="ember"] .hud .mm-outer-arc { stroke: rgba(255, 255, 255, .25); }
-:root[data-skin="ember"] .hud .mm-outer-arc.warm { stroke: rgba(255, 122, 51, .8); }
-:root[data-skin="ember"] .hud .mm-sweep { stroke: #ff7a33; stroke-opacity: .05; }
+:root[data-skin="ember"] .hud .mm-outer-arc.warm { stroke: rgba(242, 106, 31, .8); }
+:root[data-skin="ember"] .hud .mm-sweep { stroke: #f26a1f; stroke-opacity: .05; }
 
 /* Core */
 :root[data-skin="ember"] .hud .cg0 { stop-color: #ffe0cc; }
@@ -1865,8 +1865,8 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 :root[data-skin="ember"] .hud .cg3 { stop-color: #2a1c17; }
 :root[data-skin="ember"] .hud .bg0 { stop-color: #3a302c; }
 :root[data-skin="ember"] .hud .bg1 { stop-color: #1e1f24; }
-:root[data-skin="ember"] .hud .mm-core-halo { fill: #ff7a33; }
-:root[data-skin="ember"] .hud .mm-core-orbit.a { stroke: #ff7a33; }
+:root[data-skin="ember"] .hud .mm-core-halo { fill: #f26a1f; }
+:root[data-skin="ember"] .hud .mm-core-orbit.a { stroke: #f26a1f; }
 :root[data-skin="ember"] .hud .mm-core-orbit.b { stroke: rgba(255, 255, 255, .7); stroke-opacity: .45; }
 :root[data-skin="ember"] .hud .mm-core-ring { stroke: #ffb08a; }
 :root[data-skin="ember"] .hud .mm-core-arc { stroke: #ffc145; }
@@ -1886,11 +1886,11 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 :root[data-skin="ember"] .hud .k-day .mm-label,
 :root[data-skin="ember"] .hud .k-project .mm-label { fill: #fff; }
 :root[data-skin="ember"] .hud .mm-fold text { fill: #fff; }
-:root[data-skin="ember"] .hud .mm-fold:hover text { fill: #1b1d22; }
+:root[data-skin="ember"] .hud .mm-fold:hover text { fill: #0b0c0e; }
 :root[data-skin="ember"] .hud .mm-node.muted .mm-label { fill: #9aa0aa; }
 :root[data-skin="ember"] .hud .mm-node.late .mm-dot,
 :root[data-skin="ember"] .hud .mm-node.late .mm-dot-halo { fill: #ff5f57; }
-:root[data-skin="ember"] .mm-canvas.hud .mm-node:focus-visible rect.mm-hit { stroke: #ff7a33; }
+:root[data-skin="ember"] .mm-canvas.hud .mm-node:focus-visible rect.mm-hit { stroke: #f26a1f; }
 
 /* ---- Side rail as long as the content (Ember and Liquid, wide screens) ----
    The rail is a grid column beside the content, so its panel runs from the top
@@ -1921,14 +1921,14 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 }
 
 /* ---- Music player in Ember colors ---- */
-:root[data-skin="ember"] .mp-viz { background: linear-gradient(180deg, rgba(255, 122, 51, .09), rgba(0, 0, 0, .24)); border-color: rgba(255, 255, 255, .05); }
-:root[data-skin="ember"] #mp-card.is-playing .mp-viz { border-color: rgba(255, 122, 51, .35); box-shadow: inset 0 0 24px rgba(255, 106, 40, .12); }
+:root[data-skin="ember"] .mp-viz { background: linear-gradient(180deg, rgba(242, 106, 31, .09), rgba(0, 0, 0, .24)); border-color: rgba(255, 255, 255, .05); }
+:root[data-skin="ember"] #mp-card.is-playing .mp-viz { border-color: rgba(242, 106, 31, .35); box-shadow: inset 0 0 24px rgba(242, 96, 20, .12); }
 :root[data-skin="ember"] .mp-title { font-weight: 700; letter-spacing: -.01em; }
 :root[data-skin="ember"] .mp-time { font-family: var(--mono); }
-:root[data-skin="ember"] .mp-play { box-shadow: 0 10px 28px rgba(0, 0, 0, .35), 0 0 28px rgba(255, 106, 40, .45); }
-:root[data-skin="ember"] .mp-controls .icon-btn { color: #d5d8de; background: #30333b; border-color: transparent; }
+:root[data-skin="ember"] .mp-play { box-shadow: 0 10px 28px rgba(0, 0, 0, .35), 0 0 28px rgba(242, 96, 20, .45); }
+:root[data-skin="ember"] .mp-controls .icon-btn { color: #d5d8de; background: #222328; border-color: transparent; }
 :root[data-skin="ember"] .mp-controls .icon-btn:hover { color: #fff; background: #383b44; }
-:root[data-skin="ember"] .mp-toggle[aria-pressed="true"] { color: #ffa366; background: rgba(255, 122, 51, .16); box-shadow: 0 0 0 1px rgba(255, 122, 51, .45), 0 0 16px rgba(255, 106, 40, .3); }
+:root[data-skin="ember"] .mp-toggle[aria-pressed="true"] { color: #ff9a4d; background: rgba(242, 106, 31, .16); box-shadow: 0 0 0 1px rgba(242, 106, 31, .45), 0 0 16px rgba(242, 96, 20, .3); }
 /* Repeat: a plain symbol instead of the blue emoji, with a small 1 for "this song" */
 :root[data-skin="ember"] #mp-repeat { position: relative; font-size: 0; }
 :root[data-skin="ember"] #mp-repeat::before { content: "\21BB"; font-size: 1.2rem; line-height: 1; }
@@ -1936,12 +1936,12 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
   content: "1"; position: absolute; top: 2px; right: 2px; min-width: 13px; height: 13px; border-radius: 99px;
   background: var(--ember-grad); color: #fff; font: 700 9px/13px var(--mono); text-align: center;
 }
-:root[data-skin="ember"] .mp-eq { background: #23262d; border-color: rgba(255, 255, 255, .05); }
+:root[data-skin="ember"] .mp-eq { background: #111215; border-color: rgba(255, 255, 255, .05); }
 :root[data-skin="ember"] .mp-eq-head h4,
 :root[data-skin="ember"] .mp-lib-head h4 { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: #c9ccd2; }
 :root[data-skin="ember"] .eq-val { font-family: var(--mono); }
 :root[data-skin="ember"] .eq-band.pre { border-right-color: rgba(255, 255, 255, .07); }
-:root[data-skin="ember"] .np-dock { background: #2a2d35; border-color: rgba(255, 255, 255, .08); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 18px 44px rgba(0, 0, 0, .45), 0 0 24px rgba(255, 106, 40, .18); }
+:root[data-skin="ember"] .np-dock { background: #18191d; border-color: rgba(255, 255, 255, .08); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 18px 44px rgba(0, 0, 0, .45), 0 0 24px rgba(242, 96, 20, .18); }
 
 /* Watch later form: link, title and Add fit on one row in the narrower card */
 #video-form > input:first-child { flex: 3 1 9rem; }
@@ -1950,15 +1950,15 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 /* ---- YouTube in Ember colors ---- */
 /* Channel avatars in warm Ember tones instead of random hues (they're set inline, hence !important) */
 :root[data-skin="ember"] .channel .avatar { box-shadow: 0 4px 12px rgba(0, 0, 0, .3); color: #fff; }
-:root[data-skin="ember"] .channel:nth-child(6n+1) .avatar { background: linear-gradient(135deg, #ff9142, #ff5a2a) !important; }
+:root[data-skin="ember"] .channel:nth-child(6n+1) .avatar { background: linear-gradient(135deg, #ff8a33, #d94812) !important; }
 :root[data-skin="ember"] .channel:nth-child(6n+2) .avatar { background: #ffc145 !important; color: #2a1c08; }
 :root[data-skin="ember"] .channel:nth-child(6n+3) .avatar { background: #4fd08a !important; color: #0d2a1a; }
-:root[data-skin="ember"] .channel:nth-child(6n+4) .avatar { background: #ffa366 !important; color: #2a1408; }
+:root[data-skin="ember"] .channel:nth-child(6n+4) .avatar { background: #ff9a4d !important; color: #2a1408; }
 :root[data-skin="ember"] .channel:nth-child(6n+5) .avatar { background: #e9d5c0 !important; color: #2a2118; }
 :root[data-skin="ember"] .channel:nth-child(6n+6) .avatar { background: #ff8f6b !important; color: #2a1008; }
-:root[data-skin="ember"] .channel { background: #30333b; border-color: rgba(255, 255, 255, .04); }
+:root[data-skin="ember"] .channel { background: #222328; border-color: rgba(255, 255, 255, .04); }
 :root[data-skin="ember"] .channel:hover,
-:root[data-skin="ember"] .channel:focus-within { box-shadow: 0 0 0 2px var(--accent), 0 0 20px rgba(255, 122, 51, .3); }
+:root[data-skin="ember"] .channel:focus-within { box-shadow: 0 0 0 2px var(--accent), 0 0 20px rgba(242, 106, 31, .3); }
 :root[data-skin="ember"] .channel .meta { font-family: var(--mono); font-size: .72rem; }
 /* Watch later: orange play buttons, and an orange edge on videos not yet watched */
 :root[data-skin="ember"] #video-list li:not(.done):not(.empty) { box-shadow: inset 3px 0 0 var(--accent); }
@@ -1966,7 +1966,7 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 :root[data-skin="ember"] #video-list .icon-btn[aria-label="Play here"]:hover { background: var(--accent-soft); }
 :root[data-skin="ember"] #video-list li.done { background: transparent; opacity: .6; }
 /* Video player window */
-:root[data-skin="ember"] .video-dialog { border-color: rgba(255, 122, 51, .35); }
+:root[data-skin="ember"] .video-dialog { border-color: rgba(242, 106, 31, .35); }
 :root[data-skin="ember"] .video-head h3 { font-weight: 700; }
 
 /* ---- YouTube: Armored Core VI hub, Gaming, Topics ---- */
@@ -1996,13 +1996,13 @@ a.yt-chip:hover, a.yt-chip:focus-visible, .topic-suggest button.suggest:hover { 
 /* Ember: the hub gets an orange edge and warm chips */
 :root[data-skin="ember"] .yt-hub { box-shadow: inset 0 3px 0 var(--accent), var(--shadow, 0 10px 30px rgba(0,0,0,.3)); }
 :root[data-skin="ember"] .yt-hub h3 { color: var(--text); font-size: 1.05rem; letter-spacing: .06em; }
-:root[data-skin="ember"] a.yt-chip, :root[data-skin="ember"] .topic-suggest button.suggest { background: #30333b; border-color: transparent; }
+:root[data-skin="ember"] a.yt-chip, :root[data-skin="ember"] .topic-suggest button.suggest { background: #222328; border-color: transparent; }
 :root[data-skin="ember"] a.yt-chip:hover, :root[data-skin="ember"] a.yt-chip:focus-visible,
-:root[data-skin="ember"] .topic-suggest button.suggest:hover { background: var(--ember-grad); color: #fff; border-color: transparent; box-shadow: 0 0 16px rgba(255, 122, 51, .35); }
-:root[data-skin="ember"] .yt-hub .yt-group h4 { color: #ffa366; }
-:root[data-skin="ember"] .topic { background: #2a2d35; border-color: rgba(255, 255, 255, .05); box-shadow: inset 3px 0 0 rgba(255, 122, 51, .55); }
+:root[data-skin="ember"] .topic-suggest button.suggest:hover { background: var(--ember-grad); color: #fff; border-color: transparent; box-shadow: 0 0 16px rgba(242, 106, 31, .35); }
+:root[data-skin="ember"] .yt-hub .yt-group h4 { color: #ff9a4d; }
+:root[data-skin="ember"] .topic { background: #18191d; border-color: rgba(255, 255, 255, .05); box-shadow: inset 3px 0 0 rgba(242, 106, 31, .55); }
 :root[data-skin="ember"] .topic-name { font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; font-size: .86rem; }
-:root[data-skin="ember"] .topic-suggest button.suggest { color: #ffa366; }
+:root[data-skin="ember"] .topic-suggest button.suggest { color: #ff9a4d; }
 #topic-form > #topic-name { flex: 1 1 11rem; }
 #topic-form > #topic-terms { flex: 3 1 16rem; }
 /* Balance: side-by-side cards end level. Their groups spread evenly over the shared height
@@ -2055,13 +2055,13 @@ a.yt-chip:hover, a.yt-chip:focus-visible, .topic-suggest button.suggest:hover { 
   .mp-genre { max-width: 6rem; }
 }
 /* Ember */
-:root[data-skin="ember"] .mp-pl-meter { background: #1f2228; }
-:root[data-skin="ember"] .mp-pl-meter > span { background: var(--ember-grad); box-shadow: 0 0 12px rgba(255, 122, 51, .5); }
+:root[data-skin="ember"] .mp-pl-meter { background: #0e0f12; }
+:root[data-skin="ember"] .mp-pl-meter > span { background: var(--ember-grad); box-shadow: 0 0 12px rgba(242, 106, 31, .5); }
 :root[data-skin="ember"] .mp-pl-meter.full > span { background: #ff5f57; box-shadow: none; }
 :root[data-skin="ember"] .mp-pl-info h4 { font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; font-size: 1rem; }
 :root[data-skin="ember"] .mp-pl-list .mp-pl-num { font-family: var(--mono); }
-:root[data-skin="ember"] .mp-list li.mp-genre-head span:first-child { color: #ffa366; }
-:root[data-skin="ember"] .mp-genre { background: #30333b; border-color: transparent; font-family: var(--mono); }
+:root[data-skin="ember"] .mp-list li.mp-genre-head span:first-child { color: #ff9a4d; }
+:root[data-skin="ember"] .mp-genre { background: #222328; border-color: transparent; font-family: var(--mono); }
 :root[data-skin="ember"] .mp-genre.none { background: none; border-color: rgba(255, 255, 255, .15); }
 :root[data-skin="ember"] .mp-genre:hover { box-shadow: 0 0 0 1px var(--accent); }
 /* Song names never squeeze down to a few letters: they shorten with "…" instead */
@@ -2097,9 +2097,9 @@ svg.ic {
 /* Ember: orange gradient lines on charcoal, a warm cream accent; white on the orange tile and pill */
 :root[data-skin="ember"] .tile { --ic-stroke: url(#ig-ember); --ic-accent: #ffe2c9; }
 :root[data-skin="ember"] .tile.t-cal { --ic-stroke: #fff; --ic-accent: #3a1a08; }
-:root[data-skin="ember"] .tile-ico { filter: drop-shadow(0 0 10px rgba(255, 106, 40, .28)); }
+:root[data-skin="ember"] .tile-ico { filter: drop-shadow(0 0 10px rgba(242, 96, 20, .28)); }
 :root[data-skin="ember"] .tile.t-cal .tile-ico { filter: drop-shadow(0 3px 6px rgba(60, 20, 0, .3)); }
-:root[data-skin="ember"] .nav a .ico { --ic-accent: #ff7a33; }
+:root[data-skin="ember"] .nav a .ico { --ic-accent: #f26a1f; }
 :root[data-skin="ember"] .nav a.active .ico { --ic-stroke: #fff; --ic-accent: #fff; }
 :root[data-skin="ember"] .brand-mark { color: #fff; }
 
@@ -2119,9 +2119,33 @@ svg.ic.ttl { flex: none; width: 1.3em; height: 1.3em; stroke-width: 1.8; --ic-st
 .card-head h3:has(> .ttl) { margin: 0; }
 :root[data-skin="light"] svg.ic.ttl { --ic-accent: var(--accent); }
 /* Ember: small orange-gradient icon beside the grey uppercase title */
-:root[data-skin="ember"] svg.ic.ttl { width: 1.65em; height: 1.65em; --ic-stroke: url(#ig-ember); --ic-accent: #ffe2c9; filter: drop-shadow(0 0 6px rgba(255, 106, 40, .25)); }
+:root[data-skin="ember"] svg.ic.ttl { width: 1.65em; height: 1.65em; --ic-stroke: url(#ig-ember); --ic-accent: #ffe2c9; filter: drop-shadow(0 0 6px rgba(242, 96, 20, .25)); }
 :root[data-skin="ember"] h3:has(> .ttl) { gap: .65rem; }
 /* Liquid: the icon takes the place of the diamond marker */
 :root[data-skin="liquid"] .card-head h3:has(> .ttl)::before,
 :root[data-skin="liquid"] .card > h3:has(> .ttl)::before { display: none; }
 :root[data-skin="liquid"] svg.ic.ttl { width: 1.45em; height: 1.45em; --ic-stroke: url(#ig-liquid); --ic-accent: #ffe3f1; filter: drop-shadow(0 0 6px rgba(245, 139, 191, .55)); }
+
+/* ---- Ember, mech armor edition: near-black plating, burnt-orange armor, glowing orange edges ---- */
+/* Colors come from the mech itself (plating, armor, lit edges); the page is a plain dark plate */
+:root[data-skin="ember"] body { background: #111215; }
+/* Armor panels: a glowing orange seam along the top edge, like the plating highlights */
+:root[data-skin="ember"] .card,
+:root[data-skin="ember"] dialog {
+  border-color: rgba(242, 106, 31, .13);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 154, 77, .38), inset 0 0 0 1px rgba(255, 255, 255, .015);
+}
+:root[data-skin="ember"] .card > h3 { color: #e9d7c9; }
+/* Sidebar: darkest plate with an orange seam on its edge */
+:root[data-skin="ember"] .sidebar { background: #0c0d10; border-color: rgba(242, 106, 31, .18); box-shadow: 0 14px 34px rgba(0, 0, 0, .55), inset -1px 0 0 rgba(242, 106, 31, .12); }
+/* Tiles: black plates with a lit orange rim along the bottom, like the shield edges */
+:root[data-skin="ember"] .tile:not(.t-cal) { background: linear-gradient(180deg, #1a1b20 0%, #121317 100%); border: 1px solid rgba(242, 106, 31, .16); box-shadow: 0 12px 26px rgba(0, 0, 0, .5), inset 0 -3px 0 rgba(242, 106, 31, .85), inset 0 -16px 22px -14px rgba(255, 138, 51, .35); }
+:root[data-skin="ember"] .tile:not(.t-cal):hover,
+:root[data-skin="ember"] .tile:not(.t-cal):focus-visible { border-color: rgba(242, 106, 31, .5); box-shadow: 0 14px 30px rgba(0, 0, 0, .55), 0 0 22px rgba(242, 106, 31, .25), inset 0 -3px 0 #ff8a33, inset 0 -22px 26px -14px rgba(255, 138, 51, .45); }
+:root[data-skin="ember"] .tile.t-cal { background: linear-gradient(150deg, #ff8a33 0%, #f26a1f 45%, #c2410c 100%); box-shadow: 0 14px 30px rgba(242, 96, 20, .35), inset 0 1px 0 rgba(255, 210, 170, .5), inset 0 -3px 0 rgba(90, 30, 5, .45); }
+/* Inputs and chips sit a shade deeper than the panels */
+:root[data-skin="ember"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:root[data-skin="ember"] select, :root[data-skin="ember"] textarea { background-color: #0f1013; }
+/* Section headings carry a short orange rule */
+:root[data-skin="ember"] .view-head h2 { display: flex; align-items: center; gap: .7rem; }
+:root[data-skin="ember"] .view-head h2::before { content: ""; width: 1.4rem; height: 3px; border-radius: 2px; background: var(--ember-grad); box-shadow: 0 0 10px rgba(242, 106, 31, .6); }

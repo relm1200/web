@@ -435,7 +435,7 @@ function applyTheme() {
   btn.setAttribute('aria-label', btn.title);
   $$('#theme-options .theme-opt').forEach((o) => o.setAttribute('aria-checked', String(o.dataset.theme === t)));
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'console' ? '#071231' : t === 'ember' ? '#23262d' : '#0d1040';
+  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'console' ? '#071231' : t === 'ember' ? '#111215' : '#0d1040';
 }
 
 // Theme picker: one card per theme with a small preview; choosing applies at once.
