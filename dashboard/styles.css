@@ -1919,3 +1919,26 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
   /* Room for the now-playing bar only while it shows */
   :root[data-rail] body:has(#np-dock:not([hidden])) .app { padding-bottom: calc(var(--gap) + 6.5rem); }
 }
+
+/* ---- Music player in Ember colors ---- */
+:root[data-skin="ember"] .mp-viz { background: linear-gradient(180deg, rgba(255, 122, 51, .09), rgba(0, 0, 0, .24)); border-color: rgba(255, 255, 255, .05); }
+:root[data-skin="ember"] #mp-card.is-playing .mp-viz { border-color: rgba(255, 122, 51, .35); box-shadow: inset 0 0 24px rgba(255, 106, 40, .12); }
+:root[data-skin="ember"] .mp-title { font-weight: 700; letter-spacing: -.01em; }
+:root[data-skin="ember"] .mp-time { font-family: var(--mono); }
+:root[data-skin="ember"] .mp-play { box-shadow: 0 10px 28px rgba(0, 0, 0, .35), 0 0 28px rgba(255, 106, 40, .45); }
+:root[data-skin="ember"] .mp-controls .icon-btn { color: #d5d8de; background: #30333b; border-color: transparent; }
+:root[data-skin="ember"] .mp-controls .icon-btn:hover { color: #fff; background: #383b44; }
+:root[data-skin="ember"] .mp-toggle[aria-pressed="true"] { color: #ffa366; background: rgba(255, 122, 51, .16); box-shadow: 0 0 0 1px rgba(255, 122, 51, .45), 0 0 16px rgba(255, 106, 40, .3); }
+/* Repeat: a plain symbol instead of the blue emoji, with a small 1 for "this song" */
+:root[data-skin="ember"] #mp-repeat { position: relative; font-size: 0; }
+:root[data-skin="ember"] #mp-repeat::before { content: "\21BB"; font-size: 1.2rem; line-height: 1; }
+:root[data-skin="ember"] #mp-repeat[data-mode="one"]::after {
+  content: "1"; position: absolute; top: 2px; right: 2px; min-width: 13px; height: 13px; border-radius: 99px;
+  background: var(--ember-grad); color: #fff; font: 700 9px/13px var(--mono); text-align: center;
+}
+:root[data-skin="ember"] .mp-eq { background: #23262d; border-color: rgba(255, 255, 255, .05); }
+:root[data-skin="ember"] .mp-eq-head h4,
+:root[data-skin="ember"] .mp-lib-head h4 { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: #c9ccd2; }
+:root[data-skin="ember"] .eq-val { font-family: var(--mono); }
+:root[data-skin="ember"] .eq-band.pre { border-right-color: rgba(255, 255, 255, .07); }
+:root[data-skin="ember"] .np-dock { background: #2a2d35; border-color: rgba(255, 255, 255, .08); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 18px 44px rgba(0, 0, 0, .45), 0 0 24px rgba(255, 106, 40, .18); }

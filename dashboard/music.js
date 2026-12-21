@@ -246,6 +246,7 @@ function renderTransport() {
   $('#mp-shuffle').setAttribute('aria-pressed', String(MP.shuffle));
   $('#mp-repeat').setAttribute('aria-pressed', String(MP.repeat !== 'off'));
   $('#mp-repeat').textContent = MP.repeat === 'one' ? '🔂' : '🔁';
+  $('#mp-repeat').dataset.mode = MP.repeat; // lets a theme draw its own repeat symbol
   const rl = { off: 'Repeat: off', all: 'Repeat: all', one: 'Repeat: this song' }[MP.repeat];
   $('#mp-repeat').title = rl;
   $('#mp-repeat').setAttribute('aria-label', rl);
