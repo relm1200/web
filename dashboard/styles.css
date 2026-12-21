@@ -1817,10 +1817,10 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 /* ---- Mind map HUD in Ember colors: charcoal canvas, orange core, warm branches ---- */
 :root[data-skin="ember"] .mm-canvas.hud {
   background:
-    radial-gradient(ellipse at 50% 48%, rgba(242, 106, 31, .14) 0%, rgba(24, 25, 29, .6) 40%, rgba(11, 12, 14, .98) 80%),
-    #0b0c0e;
-  border-color: rgba(242, 106, 31, .3);
-  box-shadow: inset 0 0 70px rgba(242, 96, 20, .12), 0 0 22px rgba(242, 96, 20, .1);
+    radial-gradient(ellipse at 50% 48%, rgba(242, 106, 31, .11) 0%, rgba(16, 17, 20, .7) 38%, rgba(9, 10, 12, .99) 78%),
+    #090a0c;
+  border-color: rgba(242, 106, 31, .28);
+  box-shadow: inset 0 1px 0 rgba(255, 154, 77, .4), inset 0 -3px 0 rgba(242, 106, 31, .7), inset 0 -26px 34px -24px rgba(255, 138, 51, .35), inset 0 0 70px rgba(0, 0, 0, .5), 0 0 22px rgba(242, 96, 20, .1);
 }
 :root[data-skin="ember"] .mm-canvas.hud::before {
   background-image:
@@ -1829,7 +1829,7 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px);
 }
 :root[data-skin="ember"] .mm-canvas.hud::after { --b: rgba(242, 106, 31, .85); }
-:root[data-skin="ember"] .mm-canvas.hud .mm-tools { background: rgba(30, 32, 38, .92); border-color: rgba(242, 106, 31, .35); box-shadow: 0 0 16px rgba(242, 96, 20, .18); }
+:root[data-skin="ember"] .mm-canvas.hud .mm-tools { background: rgba(16, 17, 20, .94); border-color: rgba(242, 106, 31, .35); box-shadow: 0 0 16px rgba(242, 96, 20, .18); }
 :root[data-skin="ember"] .mm-canvas.hud .mm-tools,
 :root[data-skin="ember"] .mm-canvas.hud .mm-tools button { color: #ffe1cc; }
 :root[data-skin="ember"] .mm-canvas.hud .mm-tools button { background: rgba(242, 106, 31, .08); border-color: rgba(242, 106, 31, .3); }
@@ -1838,13 +1838,14 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 :root[data-skin="ember"] .mm-ro-head { color: #4fd08a; text-shadow: 0 0 8px rgba(79, 208, 138, .5); }
 :root[data-skin="ember"] .mm-ro-dot { background: #4fd08a; box-shadow: 0 0 10px #4fd08a; }
 
-/* Branch tones: Research orange, Tasks gold, Projects green, then apricot, sand, peach */
+/* Branch tones from the mech: Research burnt orange, Tasks steel white, Projects lit amber,
+   then bright orange, gunmetal and pale peach */
 :root[data-skin="ember"] .mm-canvas.hud .t-pink, :root[data-skin="ember"] .mm-readout .t-pink { --mc: #f26a1f; }
-:root[data-skin="ember"] .mm-canvas.hud .t-blue, :root[data-skin="ember"] .mm-readout .t-blue { --mc: #ffc145; }
-:root[data-skin="ember"] .mm-canvas.hud .t-green, :root[data-skin="ember"] .mm-readout .t-green { --mc: #4fd08a; }
-:root[data-skin="ember"] .mm-canvas.hud .t-amber, :root[data-skin="ember"] .mm-readout .t-amber { --mc: #ff9a4d; }
-:root[data-skin="ember"] .mm-canvas.hud .t-violet, :root[data-skin="ember"] .mm-readout .t-violet { --mc: #e9d5c0; }
-:root[data-skin="ember"] .mm-canvas.hud .t-teal, :root[data-skin="ember"] .mm-readout .t-teal { --mc: #ff9f80; }
+:root[data-skin="ember"] .mm-canvas.hud .t-blue, :root[data-skin="ember"] .mm-readout .t-blue { --mc: #dfe2e8; }
+:root[data-skin="ember"] .mm-canvas.hud .t-green, :root[data-skin="ember"] .mm-readout .t-green { --mc: #ffb071; }
+:root[data-skin="ember"] .mm-canvas.hud .t-amber, :root[data-skin="ember"] .mm-readout .t-amber { --mc: #ff8a33; }
+:root[data-skin="ember"] .mm-canvas.hud .t-violet, :root[data-skin="ember"] .mm-readout .t-violet { --mc: #9aa1ab; }
+:root[data-skin="ember"] .mm-canvas.hud .t-teal, :root[data-skin="ember"] .mm-readout .t-teal { --mc: #ffd2b0; }
 :root[data-skin="ember"] .mm-canvas.hud .t-root { --mc: #f26a1f; }
 
 /* Backdrop */
@@ -1859,38 +1860,67 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 :root[data-skin="ember"] .hud .mm-sweep { stroke: #f26a1f; stroke-opacity: .05; }
 
 /* Core */
-:root[data-skin="ember"] .hud .cg0 { stop-color: #ffe0cc; }
-:root[data-skin="ember"] .hud .cg1 { stop-color: #ff8a3d; }
-:root[data-skin="ember"] .hud .cg2 { stop-color: #9c3510; }
-:root[data-skin="ember"] .hud .cg3 { stop-color: #2a1c17; }
-:root[data-skin="ember"] .hud .bg0 { stop-color: #3a302c; }
-:root[data-skin="ember"] .hud .bg1 { stop-color: #1e1f24; }
+:root[data-skin="ember"] .hud .cg0 { stop-color: #ffd2b0; }
+:root[data-skin="ember"] .hud .cg1 { stop-color: #f26a1f; }
+:root[data-skin="ember"] .hud .cg2 { stop-color: #8a2e0a; }
+:root[data-skin="ember"] .hud .cg3 { stop-color: #140c09; }
+:root[data-skin="ember"] .hud .bg0 { stop-color: #26272d; }
+:root[data-skin="ember"] .hud .bg1 { stop-color: #0f1013; }
 :root[data-skin="ember"] .hud .mm-core-halo { fill: #f26a1f; }
 :root[data-skin="ember"] .hud .mm-core-orbit.a { stroke: #f26a1f; }
 :root[data-skin="ember"] .hud .mm-core-orbit.b { stroke: rgba(255, 255, 255, .7); stroke-opacity: .45; }
 :root[data-skin="ember"] .hud .mm-core-ring { stroke: #ffb08a; }
-:root[data-skin="ember"] .hud .mm-core-arc { stroke: #ffc145; }
+:root[data-skin="ember"] .hud .mm-core-arc { stroke: #ffb071; }
 :root[data-skin="ember"] .hud .mm-core-disc { stroke: #ffd2b8; }
 :root[data-skin="ember"] .hud .mm-core-title { stroke: rgba(70, 22, 4, .55); }
 :root[data-skin="ember"] .hud .mm-core-sub { fill: #ffe6d6; }
 :root[data-skin="ember"] .hud .mm-core-sub.dim { fill: #ffc4a3; }
 
 /* Nodes */
-:root[data-skin="ember"] .hud .mm-blabel { stroke: #1e2026; }
+:root[data-skin="ember"] .hud .mm-blabel { stroke: #0b0c0e; }
 :root[data-skin="ember"] .hud .mm-hub,
 :root[data-skin="ember"] .hud .k-mine .mm-dot,
 :root[data-skin="ember"] .hud .k-mine .mm-hub,
-:root[data-skin="ember"] .hud .mm-fold circle { fill: #1f2127; }
-:root[data-skin="ember"] .hud .mm-label { fill: #eef0f3; stroke: #1e2026; }
+:root[data-skin="ember"] .hud .mm-fold circle { fill: #121317; }
+:root[data-skin="ember"] .hud .mm-label { fill: #f1f1f2; stroke: #0b0c0e; }
 :root[data-skin="ember"] .hud .k-group .mm-label,
 :root[data-skin="ember"] .hud .k-day .mm-label,
 :root[data-skin="ember"] .hud .k-project .mm-label { fill: #fff; }
 :root[data-skin="ember"] .hud .mm-fold text { fill: #fff; }
 :root[data-skin="ember"] .hud .mm-fold:hover text { fill: #0b0c0e; }
-:root[data-skin="ember"] .hud .mm-node.muted .mm-label { fill: #9aa0aa; }
+:root[data-skin="ember"] .hud .mm-node.muted .mm-label { fill: #8e939c; }
 :root[data-skin="ember"] .hud .mm-node.late .mm-dot,
 :root[data-skin="ember"] .hud .mm-node.late .mm-dot-halo { fill: #ff5f57; }
 :root[data-skin="ember"] .mm-canvas.hud .mm-node:focus-visible rect.mm-hit { stroke: #f26a1f; }
+
+/* Ember, mech armor: Tree and Outline views share the Orbit palette */
+:root[data-skin="ember"] .mm-canvas:not(.hud) {
+  background:
+    linear-gradient(rgba(242, 106, 31, .035) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(242, 106, 31, .035) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(ellipse at 50% 45%, rgba(242, 106, 31, .07), transparent 60%),
+    #0c0d10;
+  border: 1px solid rgba(242, 106, 31, .26);
+  box-shadow: inset 0 1px 0 rgba(255, 154, 77, .38), inset 0 -3px 0 rgba(242, 106, 31, .7), inset 0 0 60px rgba(0, 0, 0, .5);
+}
+:root[data-skin="ember"] .mm-canvas .t-pink { --mc: #f26a1f; }
+:root[data-skin="ember"] .mm-canvas .t-blue { --mc: #dfe2e8; }
+:root[data-skin="ember"] .mm-canvas .t-green { --mc: #ffb071; }
+:root[data-skin="ember"] .mm-canvas .t-amber { --mc: #ff8a33; }
+:root[data-skin="ember"] .mm-canvas .t-violet { --mc: #9aa1ab; }
+:root[data-skin="ember"] .mm-canvas .t-teal { --mc: #ffd2b0; }
+:root[data-skin="ember"] .mm-canvas:not(.hud) .mm-node rect { fill-opacity: .1; }
+:root[data-skin="ember"] .mm-canvas:not(.hud) .mm-node.k-branch rect { fill-opacity: .2; }
+:root[data-skin="ember"] .mm-canvas:not(.hud) .mm-node text { fill: #f1f1f2; }
+:root[data-skin="ember"] .mm-canvas:not(.hud) .mm-node.k-root rect { fill: #f26a1f; stroke: #ffb071; stroke-opacity: .9; }
+:root[data-skin="ember"] .mm-canvas:not(.hud) .mm-node.k-root { filter: drop-shadow(0 0 12px rgba(242, 106, 31, .55)); }
+:root[data-skin="ember"] .mm-canvas:not(.hud) .mm-fold circle { fill: #121317; }
+:root[data-skin="ember"] .mm-canvas:not(.hud) .mm-tools { background: rgba(16, 17, 20, .94); border-color: rgba(242, 106, 31, .35); }
+:root[data-skin="ember"] .mm-outline .mm-tree ul { border-left-color: rgba(242, 106, 31, .28); }
+:root[data-skin="ember"] .mm-outline .mm-tree summary::before { color: #f26a1f; }
+:root[data-skin="ember"] .mm-outline .mm-tree summary .count { color: #ffb071; }
+:root[data-skin="ember"] .mm-o-item:hover { background: rgba(242, 106, 31, .1); }
+:root[data-skin="ember"] .mm-o-item.sel { border-color: #f26a1f; background: rgba(242, 106, 31, .16); }
 
 /* ---- Side rail as long as the content (Ember and Liquid, wide screens) ----
    The rail is a grid column beside the content, so its panel runs from the top
