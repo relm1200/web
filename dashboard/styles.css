@@ -1891,3 +1891,31 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 :root[data-skin="ember"] .hud .mm-node.late .mm-dot,
 :root[data-skin="ember"] .hud .mm-node.late .mm-dot-halo { fill: #ff5f57; }
 :root[data-skin="ember"] .mm-canvas.hud .mm-node:focus-visible rect.mm-hit { stroke: #ff7a33; }
+
+/* ---- Side rail as long as the content (Ember and Liquid, wide screens) ----
+   The rail is a grid column beside the content, so its panel runs from the top
+   of the page content to its bottom, whatever the page's length. Its contents
+   (brand, menu, clock and tools) stay pinned on screen while the page scrolls.
+   Below 1101px .rail-inner does nothing (display: contents). */
+.rail-inner { display: contents; }
+@media (min-width: 1101px) {
+  :root[data-rail] .app {
+    display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); column-gap: var(--gap); align-items: stretch;
+    max-width: var(--shell); margin: 0 auto; padding: var(--gap); box-sizing: border-box; min-height: 100vh;
+  }
+  :root[data-rail] .sidebar {
+    position: relative; top: auto; bottom: auto; left: auto; width: auto; height: auto; z-index: 5; box-sizing: border-box;
+    min-height: calc(100vh - 2 * var(--gap));
+    display: block; padding: 0;
+  }
+  :root[data-rail] .rail-inner {
+    position: sticky; top: var(--gap);
+    display: flex; flex-direction: column; gap: .9rem;
+    height: calc(100vh - 2 * var(--gap) - 2px); box-sizing: border-box; /* 2px: the panel's border */
+    padding: 1.2rem .8rem .9rem;
+  }
+  :root[data-rail] main { margin: 0; max-width: none; min-width: 0; padding: .35rem 0 0; }
+  :root[data-rail] main > .view > :last-child { margin-bottom: 0; }
+  /* Room for the now-playing bar only while it shows */
+  :root[data-rail] body:has(#np-dock:not([hidden])) .app { padding-bottom: calc(var(--gap) + 6.5rem); }
+}
