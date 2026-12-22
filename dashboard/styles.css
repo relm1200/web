@@ -3157,15 +3157,16 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
   .nav .more-dot { display: none; }
   .nav-more.has-dot .more-dot { display: block; position: absolute; top: .3rem; left: calc(50% + .55rem); right: auto; min-width: 0; width: .55rem; height: .55rem; padding: 0; }
 
-  /* Today tiles: smaller cards in the swipe row */
-  :root .hub { gap: .7rem; margin-bottom: .6rem; padding-top: 14px; padding-bottom: 18px; }
-  :root .hub .tile { width: 116px; height: 116px; padding: 2.9rem .7rem .7rem; }
-  :root .hub .tile .tile-ico { font-size: 1.65rem; top: .7rem; left: .75rem; }
-  :root .hub .tile .tile-name { font-size: .9rem; }
-  :root .hub .tile .tile-sub { font-size: .66rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  :root[data-rail] .hub .tile { padding: .55rem .5rem; gap: .1rem; }
-  :root[data-rail] .hub .tile .tile-ico { top: auto; left: auto; font-size: 1.9rem; margin-bottom: .3rem; }
-
+  /* Today tiles: every tile in view as a compact grid (no swiping), IT Lab included */
+  :root .hub { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; overflow: visible; margin: 0 0 1rem; padding: 0; }
+  :root .hub .tile { width: auto; height: auto; aspect-ratio: auto; min-height: 5.6rem; padding: .6rem .3rem; border-radius: 18px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .15rem; }
+  :root .hub .tile .tile-ico { position: relative; top: auto; left: auto; font-size: 1.6rem; margin-bottom: .25rem; line-height: 1; }
+  :root .hub .tile .tile-name { font-size: .74rem; line-height: 1.15; font-weight: 600; }
+  :root .hub .tile .tile-sub { font-size: .6rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  :root .hub .tile::after { display: none; }
+  :root .hub .tile.t-itlab { grid-column: span 2; } /* fills the last row and gives IT Lab a little more room */
+  :root .hub .tile:hover { transform: none; }
   /* More sheet */
   .m-sheet { display: flex; position: fixed; inset: 0; z-index: 70; align-items: flex-end; background: rgba(4, 8, 18, .5); animation: mFade .2s var(--ease); }
   .m-sheet[hidden] { display: none; }

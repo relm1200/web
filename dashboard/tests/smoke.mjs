@@ -1217,6 +1217,14 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.ok(await pp.evaluate(() => { const n = document.querySelector('.nav'); return n.scrollWidth <= n.clientWidth + 1; }), name + ': bottom bar fits');
   assert.ok(await pp.isVisible('.m-appbar') && await pp.isHidden('#chat-fab'), name + ': app bar replaces the chat button');
   assert.ok(await pp.isVisible('#capture-form') && await pp.isHidden('.mobile-tools'), name + ': capture on Today, tools moved to More');
+  assert.ok(await pp.evaluate(() => { const r = document.querySelector('.hub .t-itlab').getBoundingClientRect(); return r.width > 0 && r.right <= innerWidth && r.bottom <= innerHeight; }), name + ': IT Lab tile in view on Today without swiping');
+  assert.ok(await pp.evaluate(() => { const h = document.querySelector('.hub'); return h.scrollWidth <= h.clientWidth + 1; }), name + ': tiles fit without a swipe row');
+  await pp.waitForTimeout(900); // let the cards finish rising in before tapping
+  await pp.tap('.hub .t-itlab');
+  await pp.waitForFunction(() => location.hash === '#itlab');
+  await pp.waitForTimeout(100);
+  assert.ok(await pp.isVisible('#view-itlab'), name + ': IT Lab tile opens IT Lab');
+  await pp.goto(pageUrl + '#today');
   // More sheet lists the other pages and the tools, and navigates
   await pp.tap('#nav-more');
   assert.ok(await pp.isVisible('#m-sheet'));
