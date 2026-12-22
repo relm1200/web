@@ -849,6 +849,7 @@ await shot('mobile');
   await mp.locator('#mp-list li', { hasText: 'Song Two' }).locator('button[aria-label^="Remove"]').click();
   await mp.click('#confirm-ok');
   await mp.waitForFunction(() => MP.tracks.length === 1);
+  await mp.evaluate(() => MP.removing); // wait for the IndexedDB delete to commit before reloading
   await mp.reload();
   await mp.waitForFunction(() => MP.dbTried);
   assert.equal(await mp.evaluate(() => MP.tracks.length), 1);

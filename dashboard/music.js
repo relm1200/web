@@ -30,7 +30,7 @@ const GENRES_KEY = 'secondbrain.genres';
 const UNSORTED = 'Unsorted';
 
 const MP = {
-  db: null, dbTried: false, tracks: [], cur: null, url: '', audio: new Audio(),
+  db: null, dbTried: false, removing: Promise.resolve(), tracks: [], cur: null, url: '', audio: new Audio(),
   ctx: null, nodes: null, graphFailed: false, shuffle: false, repeat: 'off', volume: 0.8,
   seeking: false, filter: '', raf: 0,
   // Songs found in the folders connected in the desktop app (files.js). They are read from disk when
@@ -214,7 +214,9 @@ async function removeTrack(t) {
   if (!(await askConfirm(`Remove "${t.title}" from this device's music?`, 'Remove'))) return;
   if (MP.cur === t.id) stop();
   MP.tracks = MP.tracks.filter((x) => x.id !== t.id);
-  if (MP.db) { try { await idb('readwrite', (s) => s.delete(t.id)); } catch { /* ignore */ } }
+  // MP.removing settles when the delete transaction completes (so a reload can't bring the track back)
+  MP.removing = MP.db ? idb('readwrite', (s) => s.delete(t.id)).catch(() => { /* ignore */ }) : Promise.resolve();
+  await MP.removing;
   renderPlayer();
 }
 
