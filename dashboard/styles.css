@@ -3105,7 +3105,7 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 :root[data-skin="volcano"] .it-group-head h3 { font-family: var(--serif-title); font-weight: 400; font-size: 1.25rem; letter-spacing: 0; text-transform: none; }
 :root[data-skin="ember"] .it-badge { background: linear-gradient(160deg, rgba(242, 106, 31, .22), rgba(242, 106, 31, .03)); border-color: rgba(242, 106, 31, .38); }
 :root[data-skin="light"] .it-cmd code { color: var(--accent); }
-@media (max-width: 640px) { .it-cmd { flex-wrap: wrap; } .it-copy { width: 100%; } }
+@media (max-width: 640px) { .it-cmd { align-items: flex-end; } .it-copy { min-width: 0; padding-inline: .8rem; } }
 @media (prefers-reduced-motion: reduce) { .it-group:hover .it-badge .ic { animation: none; } .it-pinned-chip, .it-pin { transition: none; } }
 @media (max-width: 640px) {
   #itlab-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -.2rem; padding-inline: .2rem; }

@@ -166,6 +166,18 @@ const IT_COMMANDS = {
     ['powercfg /batteryreport', 'Laptop battery health report (saved as an HTML file)', false],
     ['Get-ComputerInfo', 'Windows version, hardware and BIOS details (PowerShell)', false],
     ['shutdown /r /o /t 0', 'Restart into advanced startup options', true],
+    ['systeminfo', 'Windows version, install date, last boot and installed updates', false],
+    ['cleanmgr', 'Disk Cleanup: clear temp files and old update files', false],
+    ['wsreset', 'Reset the Microsoft Store when it won’t open or download', false],
+    ['net stop wuauserv && net start wuauserv', 'Restart the Windows Update service when updates are stuck', true],
+    ['taskkill /f /im explorer.exe && start explorer', 'Restart Explorer when the taskbar or desktop freezes', false],
+    ['Get-WinEvent -LogName System -MaxEvents 50 | Where-Object Level -le 2', 'Recent critical and error events (PowerShell)', false],
+    ['perfmon /report', 'Full system health report (takes about a minute)', true],
+    ['powercfg /energy', 'Power and battery problems report (saved as an HTML file)', true],
+    ['reagentc /info', 'Check that the recovery environment is enabled', true],
+    ['manage-bde -status', 'BitLocker encryption status of each drive', true],
+    ['slmgr /xpr', 'Is Windows activated?', false],
+    ['gpupdate /force', 'Re-apply group policy (work and school PCs)', false],
   ] },
   network: { name: 'Network', list: [
     ['ipconfig /all', 'Your IP address, gateway and DNS servers (Windows)', false],
@@ -175,6 +187,33 @@ const IT_COMMANDS = {
     ['tracert example.com', 'See where a connection slows or stops (Linux: traceroute)', false],
     ['nslookup example.com', 'Check what a name resolves to', false],
     ['Test-NetConnection example.com -Port 443', 'Test whether a port is reachable (PowerShell)', false],
+    ['ipconfig /release && ipconfig /renew', 'Get a fresh IP address from the router (Windows)', false],
+    ['netsh int ip reset', 'Reset TCP/IP settings, then restart (Windows)', true],
+    ['netsh wlan show interfaces', 'Wi-Fi signal strength, band and link speed (Windows)', false],
+    ['netsh wlan show wlanreport', 'Wi-Fi history report for dropouts (saved as an HTML file)', true],
+    ['netstat -ano', 'Open connections with the process ID behind each (Windows)', false],
+    ['arp -a', 'Devices your PC has seen on the local network', false],
+    ['pathping example.com', 'Find where packet loss happens along the route (Windows)', false],
+    ['Resolve-DnsName example.com -Server 1.1.1.1', 'Test a lookup against a specific DNS server (PowerShell)', false],
+    ['Get-NetAdapter', 'Network adapters, status and link speed (PowerShell)', false],
+    ['curl -I https://example.com', 'Check a website answers and see its headers', false],
+    ['dig example.com', 'Detailed DNS lookup (Linux, macOS)', false],
+    ['ss -tulpn', 'Listening ports and the programs using them (Linux; add sudo for names)', false],
+  ] },
+  hardware: { name: 'Drives & hardware', list: [
+    ['Get-PhysicalDisk | Select FriendlyName, MediaType, HealthStatus', 'Drive type and health (PowerShell)', false],
+    ['Get-CimInstance Win32_BIOS', 'BIOS/UEFI version and date (PowerShell)', false],
+    ['Get-CimInstance Win32_PhysicalMemory | Select Manufacturer, Capacity, Speed', 'Installed RAM sticks and their speed (PowerShell)', false],
+    ['mdsched', 'Windows Memory Diagnostic: tests RAM at the next restart', true],
+    ['msinfo32', 'System Information: hardware, drivers and components', false],
+    ['dxdiag', 'Graphics card, driver version and display info', false],
+    ['devmgmt.msc', 'Device Manager: find devices with driver problems', false],
+    ['diskmgmt.msc', 'Disk Management: drives, partitions and letters', true],
+    ['sudo smartctl -a /dev/sda', 'Drive health and error counts (Linux; install smartmontools)', false],
+    ['lsblk -f', 'Drives, partitions and file systems (Linux)', false],
+    ['lspci -k', 'Hardware and the driver each device uses (Linux)', false],
+    ['sensors', 'CPU and board temperatures (Linux; install lm-sensors)', false],
+    ['sudo find / -xdev -size +1G 2>/dev/null', 'Find files bigger than 1 GB (Linux)', false],
   ] },
   linux: { name: 'Linux', list: [
     ['sudo apt update && sudo apt upgrade', 'Update everything (Debian, Ubuntu, Mint)', false],
@@ -184,7 +223,17 @@ const IT_COMMANDS = {
     ['journalctl -p err -b', 'Errors logged since the last boot', false],
     ['systemctl --failed', 'Services that failed to start', false],
     ['ip a', 'Network interfaces and addresses', false],
-    ['lsblk', 'Drives and partitions', false],
+    ['cat /etc/os-release', 'Which distro and version you are running', false],
+    ['uname -r', 'Kernel version', false],
+    ['uptime', 'How long since boot, and the system load', false],
+    ['ps aux --sort=-%mem | head', 'Programs using the most memory', false],
+    ['top', 'Live view of CPU and memory use (q to quit; htop is nicer if installed)', false],
+    ['sudo dmesg -T | tail -50', 'Latest kernel messages: drivers, USB, disk errors', false],
+    ['sudo apt --fix-broken install', 'Repair broken or half-installed packages', false],
+    ['sudo apt autoremove', 'Remove packages nothing needs any more', false],
+    ['flatpak update', 'Update Flatpak apps', false],
+    ['sudo systemctl restart NetworkManager', 'Restart networking when Wi-Fi or Ethernet drops', false],
+    ['sudo journalctl --vacuum-time=7d', 'Free space by keeping only a week of logs', false],
   ] },
 };
 
@@ -224,7 +273,9 @@ function itLinkRow(link) {
     link.mine && !link.fromLibrary && h('button', { type: 'button', class: 'icon-btn it-del', 'aria-label': 'Delete ' + link.title, title: 'Delete', onclick: () => { state.resources = state.resources.filter((r) => r.id !== link.id); commit(); } }, '✕'));
 }
 
-function itMatches(q, ...fields) { return !q || q.split(/\s+/).every((w) => fields.some((f) => (f || '').toLowerCase().includes(w))); }
+// Case- and hyphen-insensitive, so "wifi" finds "Wi-Fi" and "sysinternals" finds "SysInternals"
+const itFold = (t) => (t || '').toLowerCase().replace(/[-\u2010-\u2015]/g, '');
+function itMatches(q, ...fields) { return !q || itFold(q).split(/\s+/).filter(Boolean).every((w) => fields.some((f) => itFold(f).includes(w))); }
 
 function renderItTile() {
   const tile = $('#tile-itlab'); if (!tile) return;
