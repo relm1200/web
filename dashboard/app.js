@@ -398,6 +398,7 @@ function showView() {
   const view = VIEWS.includes(name) ? name : 'today';
   $$('section.view').forEach((s) => { s.hidden = s.dataset.view !== view; });
   $$('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.view === view));
+  if (typeof animateView === 'function') animateView(view); // motion.js: cards rise in
 }
 
 /* ---------------- Header ---------------- */
@@ -487,6 +488,10 @@ function renderTop3() {
     inp.closest('li').classList.toggle('done', state.top3.done[i]);
   });
   $$('.top3-check').forEach((c) => { c.checked = state.top3.done[+c.dataset.i]; });
+  const filled = state.top3.items.filter((x) => x.trim()).length;
+  const done = state.top3.done.filter((d, i) => d && state.top3.items[i].trim()).length;
+  $('#top3-count').textContent = filled ? `${done} of ${filled} done` : '';
+  if (typeof renderTop3Sun === 'function') renderTop3Sun(filled ? done / filled : 0); // motion.js: sunrise meter
 }
 
 /* ---------------- Today: Tasks ---------------- */
@@ -941,6 +946,7 @@ function renderSchedule() {
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete block', onclick: () => { state.schedule = state.schedule.filter((x) => x !== b); commit(); } }, '✕'),
   )));
   if (!blocks.length) list.append(h('li', { class: 'empty' }, 'Plan your day in blocks: e.g. 9:00 Deep work, 12:30 Lunch, 14:00 Email.'));
+  if (typeof renderSky === 'function') renderSky(blocks); // motion.js: the living sky
 }
 function formatTime(hhmm) {
   const [hh, mm] = hhmm.split(':').map(Number);
@@ -998,6 +1004,7 @@ function renderTimer() {
   $('#timer-mode-label').textContent = timer.mode === 'work' ? 'Focus' : 'Break';
   const ring = $('#timer-ring');
   ring.classList.toggle('break', timer.mode === 'break');
+  ring.classList.toggle('running', timer.running);
   ring.style.setProperty('--p', timer.total ? (1 - timer.remaining / timer.total).toFixed(4) : 0);
   $('#timer-start').textContent = timer.running ? 'Pause' : timer.remaining < timer.total ? 'Resume' : 'Start';
   $$('.seg [data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === timer.mode));
@@ -1005,6 +1012,7 @@ function renderTimer() {
 }
 function renderFocusStats() {
   $('#focus-sessions').textContent = state.focus.sessions;
+  if (typeof renderWeek === 'function') renderWeek(); // motion.js: Your week
   $('#focus-minutes').textContent = state.focus.minutes;
 }
 function chime() {
@@ -2109,6 +2117,7 @@ function renderAll() {
   if (typeof window.renderEq === 'function') window.renderEq(); // music player (music.js)
   if (typeof window.renderProjects === 'function') window.renderProjects(); // projects.js
   if (typeof window.renderMindMap === 'function') window.renderMindMap(); // mindmap.js
+  if (typeof renderWeek === 'function') renderWeek(); // motion.js: Your week
 }
 
 /* ---------------- Confirm (in-page; browser pop-ups are blocked inside Claude) ---------------- */

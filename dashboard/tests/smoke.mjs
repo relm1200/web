@@ -65,6 +65,24 @@ await page.fill('#block-label', 'Plan the day');
 await page.click('#block-form button');
 assert.equal(await page.locator('#block-list li.now').count(), 1);
 
+// Motion and living details (motion.js): the sky, the Top 3 sunrise meter, bursts, Your week
+assert.ok(['dawn', 'day', 'dusk', 'night'].includes(await page.getAttribute('#day-sky', 'data-phase')), 'the sky has a time-of-day phase');
+assert.equal(await page.locator('#day-sky .sky-pin.now').count(), 1, 'the current block is pinned on the sky');
+assert.match(await page.textContent('#day-sky .sky-phase'), /·/, 'the sky shows its phase and the time');
+await page.locator('.top3-check[data-i="0"]').check();
+assert.ok(await page.locator('.burst').count() >= 1, 'checking something off sets off a burst');
+assert.equal(await page.textContent('#top3-count'), '1 of 1 done');
+assert.ok(await page.locator('.top3-meter.complete').count(), 'the sun is fully up when every set priority is done');
+assert.equal(await page.locator('#week-grid .wk-cell').count(), 21, 'Your week: 3 rows of 7 days');
+await page.waitForTimeout(900); // the totals count up
+assert.ok(+(await page.textContent('#wk-n-tasks')) >= 1, 'the task done above counts toward the week');
+assert.equal(await page.textContent('#wk-n-top3'), '1');
+assert.equal(await page.locator('#week-grid .wk-cell.wk-top3.today.full').count(), 1, "today's Top 3 bar is full");
+assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem('secondbrain.weeklog'))[dateKey()].top3 === 1), 'Top 3 progress is logged on this device');
+assert.equal(await page.locator('.ambient span').count(), 18, 'drifting motes on the default theme');
+await page.locator('.top3-check[data-i="0"]').uncheck();
+assert.equal(await page.textContent('#top3-count'), '0 of 1 done');
+
 // Timer runs
 await page.fill('#set-work', '1');
 await page.dispatchEvent('#set-work', 'change');
@@ -1089,6 +1107,7 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   }
   // Tap a task on the calendar to open it (touch alternative to drag & drop)
   await tp.goto(pageUrl + '#calendar');
+  await tp.waitForTimeout(900); // let the cards finish rising in before tapping
   await tp.locator('.cal-day.today .cal-item').first().tap();
   assert.ok(await tp.locator('#task-dialog').evaluate((d) => d.open));
   await tp.click('#te-cancel');

@@ -97,6 +97,17 @@ Click the theme button (◆) at the bottom of the sidebar, or **Theme** on a pho
 
 A device still on an earlier default (Ember, or Liquid before that) moves to Volcano once. Anything you pick after that is kept. Moving parts stop if your device is set to reduce motion.
 
+## Living details
+
+The Today page moves with your day (`motion.js`):
+
+- **Sky** in Today's schedule: it follows the clock (sunrise, daytime, golden hour, night). The sun or moon travels an arc, stars come out at night, and your blocks sit as pins along the day, with the current and next ones labelled and a line for now.
+- **Sunrise meter** on Top 3: a sun rises over a horizon as you finish your priorities (with "2 of 3 done"), and its rays turn when all are done.
+- **Your week**: a Monday-to-Sunday grid of tasks done, focus minutes and Top 3, with bars that fill toward each day's goal (5 tasks, 120 focus minutes, all of your Top 3) and totals that count up. Tasks come from your synced data; focus and Top 3 history is kept on each device (`secondbrain.weeklog`, 60 days).
+- **Motion**: ticking something off sets off a small spark burst, cards rise in when a page opens, Today tiles tilt toward the pointer, the focus timer glows while it runs, and gold or ember motes drift behind Volcano and Ember.
+
+All of it stops if your device is set to reduce motion.
+
 ## Mind Map
 
 **Mind Map** in the menu shows everything in Chadwick Core as a map. Choose which map to see:

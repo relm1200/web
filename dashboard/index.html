@@ -125,7 +125,8 @@
       <div class="grid today-grid">
         <article class="card span-7 today-top3">
           <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-top3"/></svg>Top 3 for today</h3>
-          <p class="muted small">If you only finish these, today is a win.</p>
+          <div class="top3-meter" aria-hidden="true"><span class="tm-rays"></span><span class="tm-sun"></span><span class="tm-horizon"></span></div>
+          <p class="muted small">If you only finish these, today is a win. <span id="top3-count" class="top3-count"></span></p>
           <ol class="top3">
             <li><input type="checkbox" class="top3-check" data-i="0" aria-label="Priority 1 done"><input class="top3-text" data-i="0" placeholder="Most important thing" maxlength="140" aria-label="Priority 1"></li>
             <li><input type="checkbox" class="top3-check" data-i="1" aria-label="Priority 2 done"><input class="top3-text" data-i="1" placeholder="Second priority" maxlength="140" aria-label="Priority 2"></li>
@@ -195,12 +196,34 @@
 
         <article class="card span-5">
           <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-clock"/></svg>Today's schedule</h3>
+          <div class="day-sky" id="day-sky" data-phase="day" aria-hidden="true">
+            <div class="sky-stars"></div>
+            <svg class="sky-arc" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M2 40 Q50 -36 98 40" vector-effect="non-scaling-stroke"/></svg>
+            <span class="sky-body"><span class="sky-glow"></span></span>
+            <svg class="sky-ridges" viewBox="0 0 400 70" preserveAspectRatio="none">
+              <path class="r1" d="M0 34 C40 22 70 38 110 28 S180 12 230 26 S320 40 360 24 S390 20 400 24 V70 H0Z"/>
+              <path class="r2" d="M0 50 C50 40 90 54 140 46 S220 36 270 48 S350 56 400 44 V70 H0Z"/>
+            </svg>
+            <div class="sky-pins"></div>
+            <span class="sky-now"></span>
+            <span class="sky-phase"></span>
+          </div>
           <form id="block-form" class="inline-form" autocomplete="off">
             <input type="time" id="block-time" required aria-label="Time">
             <input id="block-label" placeholder="What's happening?" required maxlength="120" aria-label="Activity">
             <button class="primary" type="submit">Add</button>
           </form>
           <ul id="block-list" class="timeline"></ul>
+        </article>
+
+        <article class="card span-12 week-card" id="week-card">
+          <div class="card-head">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-layers"/></svg>Your week</h3>
+            <p class="week-total small"><strong id="week-pct" class="week-pct">0%</strong> <span class="muted">of this week's goals so far</span></p>
+          </div>
+          <div class="week-stats" id="week-stats"></div>
+          <div class="week-grid" id="week-grid" role="img" aria-label="This week's progress"></div>
+          <p class="muted small week-note">Goals per day: 5 tasks, 120 focus minutes and all of your Top 3. Focus and Top 3 history is kept on this device.</p>
         </article>
 
         <article class="card span-12" id="proj-today-card" hidden>
@@ -788,5 +811,6 @@
 <script src="projects.js"></script>
 <script src="mindmap.js"></script>
 <script src="files.js"></script>
+<script src="motion.js"></script>
 </body>
 </html>
