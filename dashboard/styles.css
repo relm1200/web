@@ -3150,7 +3150,7 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
   .capture input { font-size: 16px; }
 
   /* Bottom bar: four pages + More, evenly spaced, bigger targets */
-  .nav a[data-view]:not([data-view="today"]):not([data-view="calendar"]):not([data-view="brain"]):not([data-view="music"]) { display: none; }
+  .nav a[data-view]:not([data-view="today"]):not([data-view="calendar"]):not([data-view="brain"]):not([data-view="youtube"]) { display: none; }
   .nav { justify-content: space-between; overflow: visible; }
   .nav a, .nav a.nav-more { display: flex; flex: 1 1 0; min-width: 0; padding: .45rem 0 .35rem; font-size: .72rem; gap: .15rem; align-items: center; }
   .nav a .ico .ic { width: 1.5em; height: 1.5em; }

@@ -1,11 +1,11 @@
 /* Phone layout (screens up to 760px wide; the CSS does the layout, this wires it up).
-   - The bottom bar keeps Today, Calendar, Brain and Music; "More" opens a sheet with every other
+   - The bottom bar keeps Today, Calendar, Brain and YouTube; "More" opens a sheet with every other
      page plus Sync, Theme, Export and Import.
    - <html data-view> names the current page so the CSS can show the capture box only where it helps.
    - The app bar's Ask button opens the chat panel (the floating chat button is hidden on phones).
    Uses app.js globals: $, $$, h, VIEWS. */
 
-const M_PRIMARY = ['today', 'calendar', 'brain', 'music'];
+const M_PRIMARY = ['today', 'calendar', 'brain', 'youtube'];
 
 function mCurrentView() { const n = location.hash.slice(1); return VIEWS.includes(n) ? n : 'today'; }
 
