@@ -159,7 +159,16 @@ function itLinkRow(link) {
 
 function itMatches(q, ...fields) { return !q || q.split(/\s+/).every((w) => fields.some((f) => (f || '').toLowerCase().includes(w))); }
 
+function renderItTile() {
+  const tile = $('#tile-itlab'); if (!tile) return;
+  const mine = itMine();
+  const pins = mine.filter((r) => r.pinned).length;
+  const total = Object.values(IT_LIBRARY).flat().length + mine.filter((r) => !r.fromLibrary).length;
+  tile.textContent = pins ? `${pins} pinned · ${total} links` : `${total} links`;
+}
+
 function renderItLab() {
+  renderItTile();
   const root = $('#itlab-groups'); if (!root) return;
   const q = ($('#itlab-q').value || '').trim().toLowerCase();
 

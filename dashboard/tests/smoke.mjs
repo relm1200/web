@@ -115,6 +115,9 @@ await page.keyboard.press('Escape');
 assert.ok(await page.isHidden('#chat-panel'));
 await page.unroute('https://generativelanguage.googleapis.com/**');
 
+// Today hub has an IT Lab tile with a link count
+await page.goto(pageUrl + '#today');
+assert.match(await page.textContent('#tile-itlab'), /\d+ links/);
 // IT Lab (itlab.js): built-in library in 8 groups, pins, your own links, filter, copyable commands
 await page.goto(pageUrl + '#itlab');
 await page.waitForTimeout(300);

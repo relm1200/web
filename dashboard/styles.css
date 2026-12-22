@@ -228,6 +228,7 @@ main { padding: 2rem clamp(1rem, 3vw, 2.5rem) 7rem; max-width: 2400px; margin: 0
 .t-music    { background: linear-gradient(140deg, #18e0b4 0%, #12a1e6 55%, #1546b8 100%); }
 .t-yt       { background: linear-gradient(140deg, #ff6a4a 0%, #e5183c 55%, #7d0b2b 100%); }
 .t-research { background: linear-gradient(140deg, #ffcf4a 0%, #ff8a2b 55%, #c2410c 100%); }
+.t-itlab    { background: linear-gradient(140deg, #5ef0d6 0%, #1fa6c9 55%, #14457f 100%); }
 
 /* ---------------- Controls ---------------- */
 input, select, textarea, button { font: inherit; color: inherit; }
@@ -949,6 +950,7 @@ dialog::backdrop { background: rgba(2, 5, 14, .6); backdrop-filter: blur(6px); }
 :root[data-skin="liquid"] .t-music    { background: linear-gradient(160deg, #f4eaff 0%, #d3b6f2 100%); --swirl: 82% 30%; }
 :root[data-skin="liquid"] .t-yt       { background: linear-gradient(160deg, #ffeef0 0%, #f5b7c6 100%); --swirl: 30% 92%; }
 :root[data-skin="liquid"] .t-research { background: linear-gradient(160deg, #e9f6ff 0%, #b9dcf9 100%); --swirl: 92% 80%; }
+:root[data-skin="liquid"] .t-itlab    { background: linear-gradient(160deg, #e6fbf5 0%, #b2eadc 100%); --swirl: 18% 20%; }
 @media (max-width: 760px) { :root[data-skin="liquid"] .tile { padding-top: 3.35rem; } :root[data-skin="liquid"] .tile-name { font-size: 1.05rem; } }
 @media (hover: none) { :root[data-skin="liquid"] .tile:hover { box-shadow: 0 16px 36px rgba(5, 6, 30, .4); } }
 :root[data-skin="liquid"] .top3 li:not(.done)::before { background: var(--pink-grad); color: var(--on-pink); box-shadow: 0 0 14px rgba(230, 85, 154, .45); }
@@ -956,13 +958,13 @@ dialog::backdrop { background: rgba(2, 5, 14, .6); backdrop-filter: blur(6px); }
 /* Larger screens: tiles fit in one or two rows instead of scrolling sideways */
 @media (min-width: 761px) {
   :root[data-rail] .hub {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible;
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .8rem; overflow: visible;
   }
   :root[data-rail] .tile { width: auto; height: auto; aspect-ratio: 1 / 1; }
 }
-@media (min-width: 761px) and (max-width: 1100px) { :root[data-rail] .tile { aspect-ratio: 16 / 10; } }
+/* 761-1100px: all seven tiles stay on one row, a little smaller (see the end of this file) */
 @media (min-width: 1101px) {
-  :root[data-rail] .hub { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  :root[data-rail] .hub { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   :root[data-rail] .tile-name { font-size: clamp(1rem, 1.25vw, 1.22rem); }
 }
 @media (min-width: 1101px) and (max-width: 1300px) {
@@ -1652,6 +1654,7 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 :root[data-skin="liquid"] .t-music    { background: linear-gradient(160deg, #d6bdf2 0%, #8a55c8 55%, #43237f 100%); }
 :root[data-skin="liquid"] .t-yt       { background: linear-gradient(160deg, #f3bccd 0%, #b8578f 55%, #512580 100%); }
 :root[data-skin="liquid"] .t-research { background: linear-gradient(160deg, #bcdcf7 0%, #5f7fd6 55%, #33307f 100%); }
+:root[data-skin="liquid"] .t-itlab    { background: linear-gradient(160deg, #b6efe2 0%, #3a9fb5 55%, #1f3a7a 100%); }
 
 /* Modern type (Liquid): Sora, a geometric sans (SIL OFL, bundled in fonts/) */
 @font-face {
@@ -3109,4 +3112,12 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
   #itlab-chips::-webkit-scrollbar { display: none; }
   #itlab-chips button { flex: none; }
   .itlab-sub { font-size: .9rem; }
+}
+
+/* Today tiles on medium screens (tablets): seven in one row, scaled down to fit */
+@media (min-width: 761px) and (max-width: 1100px) {
+  :root[data-rail] .hub .tile { aspect-ratio: 1 / 1; padding: .6rem .5rem .7rem; border-radius: 18px; }
+  :root[data-rail] .hub .tile .tile-ico { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+  :root[data-rail] .hub .tile .tile-name { font-size: clamp(.76rem, 1.25vw, .92rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  :root[data-rail] .hub .tile .tile-sub { font-size: clamp(.6rem, .95vw, .7rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 }
