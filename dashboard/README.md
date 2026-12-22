@@ -97,6 +97,14 @@ Click the theme button (◆) at the bottom of the sidebar, or **Theme** on a pho
 
 A device still on an earlier default (Ember, or Liquid before that) moves to Volcano once. Anything you pick after that is kept. Moving parts stop if your device is set to reduce motion.
 
+## Chat
+
+Press **Ask** (bottom right, or Ctrl+J) to chat with an assistant that sees your tasks, Top 3, schedule, projects and note titles, and can make changes for you: add a task, tick one off, add a time block, set a Top 3 slot, save a note to the Inbox, or search your notes. Each change shows as a ✓ line in the chat.
+
+- **Inside Claude** the assistant is Claude. Claude asks you once to allow it; nothing to set up.
+- **Anywhere else** (the downloaded copy, GitHub Pages) it is **Google Gemini**: press ⚙ in the chat and paste a free API key from Google AI Studio (aistudio.google.com → Get API key). The key stays in that browser only (`secondbrain.geminiKey`): it is never synced or exported, and is sent only to Google. You can change the model name there too.
+- **Notebooks** tab: keep links to your Gemini notebooks (NotebookLM) and open them in one tap. Google offers no way for other pages to show or chat with a NotebookLM notebook, so they open in their own tab. **Copy my dashboard** copies a text summary of your tasks, schedule, projects and notes that you can paste into a notebook as a source. Saved notebooks are Research links in the *Notebooks* category, so they sync.
+
 ## Living details
 
 The Today page moves with your day (`motion.js`):

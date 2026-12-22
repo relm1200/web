@@ -145,7 +145,7 @@ function normEq(e) {
   }
   return o;
 }
-const RESOURCE_CATS = { it: '💻 IT & tech', gaming: '🎮 Gaming', learning: '📘 Learning', general: '🌐 General' };
+const RESOURCE_CATS = { it: '💻 IT & tech', gaming: '🎮 Gaming', learning: '📘 Learning', notebook: '📓 Notebooks', general: '🌐 General' };
 
 function defaults() {
   const today = dateKey();

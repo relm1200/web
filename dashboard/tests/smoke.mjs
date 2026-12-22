@@ -83,6 +83,39 @@ assert.equal(await page.locator('.ambient span').count(), 18, 'drifting motes on
 await page.locator('.top3-check[data-i="0"]').uncheck();
 assert.equal(await page.textContent('#top3-count'), '0 of 1 done');
 
+// Chat (chat.js): outside Claude it talks to Gemini with a key kept on this device, and its tools change the data
+await page.click('#chat-fab');
+assert.ok(await page.isVisible('#chat-panel'));
+assert.ok(await page.locator('#chat-input').isDisabled(), 'no key yet: the chat waits for one');
+let geminiCalls = 0, geminiLast;
+await page.route('https://generativelanguage.googleapis.com/**', (route) => {
+  geminiCalls++; geminiLast = { key: route.request().headers()['x-goog-api-key'], body: JSON.parse(route.request().postData()) };
+  const parts = geminiCalls === 1 ? [{ functionCall: { name: 'add_task', args: { text: 'Chat-made task', priority: 'high' } } }] : [{ text: 'Added it.' }];
+  route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { role: 'model', parts } }] }) });
+});
+await page.click('#chat-settings-btn');
+await page.fill('#gemini-key', 'test-key');
+await page.click('#chat-settings button[type=submit]');
+await page.fill('#chat-input', 'add a task');
+await page.press('#chat-input', 'Enter');
+await page.waitForSelector('#chat-log .chat-msg.assistant:not(.pending)');
+assert.equal(geminiCalls, 2, 'one round for the tool, one for the answer');
+assert.equal(geminiLast.key, 'test-key');
+assert.ok(geminiLast.body.contents.at(-1).parts[0].functionResponse, 'the tool result goes back to Gemini');
+assert.ok(await page.evaluate(() => state.tasks.some((t) => t.text === 'Chat-made task' && t.priority === 'high' && !t.done)), 'the chat added the task');
+assert.match(await page.textContent('#chat-log'), /Added task: Chat-made task/);
+assert.ok(!JSON.stringify(await page.evaluate(() => JSON.parse(localStorage.getItem('secondbrain.v1') || '{}'))).includes('test-key'), 'the key is not in the synced data');
+await page.click('.chat-tabs [data-tab=nb]');
+await page.fill('#nb-title', 'Research notebook');
+await page.fill('#nb-url', 'https://notebooklm.google.com/notebook/abc');
+await page.click('.nb-form button');
+assert.equal(await page.locator('#nb-list a[href="https://notebooklm.google.com/notebook/abc"]').count(), 1);
+assert.ok(await page.evaluate(() => state.resources.some((r) => r.category === 'notebook')), 'notebooks are Research links, so they sync');
+await page.keyboard.press('Escape');
+assert.ok(await page.isHidden('#chat-panel'));
+await page.unroute('https://generativelanguage.googleapis.com/**');
+await page.evaluate(() => { state.tasks = state.tasks.filter((t) => t.text !== 'Chat-made task'); state.resources = state.resources.filter((r) => r.category !== 'notebook'); commit(); localStorage.removeItem('secondbrain.geminiKey'); });
+
 // Timer runs
 await page.fill('#set-work', '1');
 await page.dispatchEvent('#set-work', 'change');
