@@ -25,6 +25,12 @@ const IT_LIBRARY = {
     ['Sysinternals', 'https://learn.microsoft.com/sysinternals/', 'Process Explorer, Autoruns, TCPView'],
     ['PowerToys', 'https://learn.microsoft.com/windows/powertoys/', 'Free power-user utilities from Microsoft'],
     ['Download Windows 11', 'https://www.microsoft.com/software-download/windows11', 'Installer, media tool and ISO'],
+    ['Windows Terminal docs', 'https://learn.microsoft.com/windows/terminal/', 'Tabs, profiles and settings for the terminal'],
+    ['WSL: Linux on Windows', 'https://learn.microsoft.com/windows/wsl/', 'Run Linux inside Windows'],
+    ['winget docs', 'https://learn.microsoft.com/windows/package-manager/winget/', 'Install and update apps from the command line'],
+    ['Microsoft Update Catalog', 'https://www.catalog.update.microsoft.com/', 'Download individual updates and drivers'],
+    ['ElevenForum', 'https://www.elevenforum.com/', 'Windows 11 tutorials and help'],
+    ['NirSoft utilities', 'https://www.nirsoft.net/', 'Small free tools for Windows troubleshooting'],
   ],
   linux: [
     ['ArchWiki', 'https://wiki.archlinux.org/', 'The best Linux docs, useful on any distro'],
@@ -33,6 +39,13 @@ const IT_LIBRARY = {
     ['The Linux Command Line (book)', 'https://linuxcommand.org/tlcl.php', 'Free book by William Shotts'],
     ['Linux man pages', 'https://man7.org/linux/man-pages/', 'Reference for every command'],
     ['DistroWatch', 'https://distrowatch.com/', 'Compare Linux distributions'],
+    ['Ask Ubuntu', 'https://askubuntu.com/', 'Q&A for Ubuntu problems'],
+    ['Linux Mint', 'https://linuxmint.com/', 'Friendly distro for Windows switchers'],
+    ['Debian documentation', 'https://www.debian.org/doc/', 'Manuals and guides for Debian'],
+    ['Fedora docs', 'https://docs.fedoraproject.org/', 'Guides for Fedora'],
+    ['OverTheWire: Bandit', 'https://overthewire.org/wargames/bandit/', 'Learn the shell by playing a game'],
+    ['Linux Foundation training', 'https://training.linuxfoundation.org/', 'Linux and cloud courses and certs'],
+    ['Flathub', 'https://flathub.org/', 'App store for Linux desktop apps'],
   ],
   hardware: [
     ['PCPartPicker', 'https://pcpartpicker.com/', 'Plan a build and check compatibility'],
@@ -41,6 +54,12 @@ const IT_LIBRARY = {
     ['Logical Increments', 'https://www.logicalincrements.com/', 'Build tiers by budget'],
     ['Gamers Nexus', 'https://gamersnexus.net/', 'In-depth hardware testing'],
     ['r/buildapc', 'https://www.reddit.com/r/buildapc/', 'Ask the build community'],
+    ['PCPartPicker build guides', 'https://pcpartpicker.com/guide/', 'Example builds at every budget'],
+    ['PassMark CPU benchmarks', 'https://www.cpubenchmark.net/', 'Compare processor performance'],
+    ['RTINGS', 'https://www.rtings.com/', 'Monitor, TV and headphone reviews'],
+    ['Notebookcheck', 'https://www.notebookcheck.net/', 'Laptop reviews and specs'],
+    ['Crucial upgrade advisor', 'https://www.crucial.com/store/advisor', 'Which RAM and SSD fit your PC'],
+    ['iFixit', 'https://www.ifixit.com/', 'Repair guides for PCs and devices'],
   ],
   cli: [
     ['explainshell', 'https://explainshell.com/', 'Paste a command, see what each part does'],
@@ -51,6 +70,14 @@ const IT_LIBRARY = {
     ['Rufus', 'https://rufus.ie/', 'Make bootable USB drives'],
     ['Ventoy', 'https://www.ventoy.net/', 'Boot many ISOs from one USB'],
     ['7-Zip', 'https://www.7-zip.org/', 'Free file archiver'],
+    ['regex101', 'https://regex101.com/', 'Build and test regular expressions'],
+    ['ShellCheck', 'https://www.shellcheck.net/', 'Find bugs in shell scripts'],
+    ['cheat.sh', 'https://cheat.sh/', 'Quick command cheat sheets'],
+    ['Bash manual', 'https://www.gnu.org/software/bash/manual/', 'The official Bash reference'],
+    ['Git docs', 'https://git-scm.com/doc', 'Learn and look up Git'],
+    ['Chocolatey', 'https://chocolatey.org/', 'Package manager for Windows'],
+    ['Everything search', 'https://www.voidtools.com/', 'Find any file instantly on Windows'],
+    ['Oh My Posh', 'https://ohmyposh.dev/', 'Nicer prompts for any shell'],
   ],
   fixes: [
     ['BleepingComputer forums', 'https://www.bleepingcomputer.com/forums/', 'Free help with problems and malware'],
@@ -60,6 +87,13 @@ const IT_LIBRARY = {
     ['HWiNFO', 'https://www.hwinfo.com/', 'Temperatures, sensors and system details'],
     ['Memtest86+', 'https://www.memtest.org/', 'Test RAM for errors'],
     ['Malwarebytes', 'https://www.malwarebytes.com/', 'Second-opinion malware scanner'],
+    ['r/techsupport', 'https://www.reddit.com/r/techsupport/', 'Ask the tech support community'],
+    ['Microsoft Community', 'https://answers.microsoft.com/', 'Microsoft’s own help forums'],
+    ['WinDirStat', 'https://windirstat.net/', 'See what is filling your drive'],
+    ['BlueScreenView', 'https://www.nirsoft.net/utils/blue_screen_view.html', 'Read blue-screen crash dumps'],
+    ['Display Driver Uninstaller', 'https://www.wagnardsoft.com/', 'Fully remove GPU drivers before reinstalling'],
+    ['OCCT', 'https://www.ocbase.com/', 'Stress test CPU, GPU and power supply'],
+    ['Hiren’s BootCD PE', 'https://www.hirensbootcd.org/', 'Rescue USB for PCs that won’t boot'],
   ],
   network: [
     ['Cloudflare Learning Center', 'https://www.cloudflare.com/learning/', 'DNS, TCP/IP, DDoS and more, explained'],
@@ -68,6 +102,15 @@ const IT_LIBRARY = {
     ['Have I Been Pwned', 'https://haveibeenpwned.com/', 'Check if your email was in a breach'],
     ['CISA: Secure Our World', 'https://www.cisa.gov/secure-our-world', 'Practical security basics'],
     ['OWASP Top 10', 'https://owasp.org/www-project-top-ten/', 'The main web app security risks'],
+    ['VirusTotal', 'https://www.virustotal.com/', 'Scan a file or link with many engines'],
+    ['MxToolbox', 'https://mxtoolbox.com/', 'DNS, mail and blacklist checks'],
+    ['DNS Checker', 'https://dnschecker.org/', 'See DNS records from around the world'],
+    ['ipinfo', 'https://ipinfo.io/', 'Your public IP and where it points'],
+    ['Subnet calculator', 'https://www.subnet-calculator.com/', 'Work out subnets and masks'],
+    ['Nmap', 'https://nmap.org/', 'Scan your own network for devices and ports'],
+    ['SSL Labs server test', 'https://www.ssllabs.com/ssltest/', 'Check a website’s HTTPS setup'],
+    ['NIST vulnerability database', 'https://nvd.nist.gov/', 'Look up CVEs and their severity'],
+    ['Krebs on Security', 'https://krebsonsecurity.com/', 'Security news and investigations'],
   ],
   courses: [
     ['Udemy: IT & Software', 'https://www.udemy.com/courses/it-and-software/', 'IT, networking, cloud and security courses'],
@@ -78,6 +121,16 @@ const IT_LIBRARY = {
     ['Google IT Support Certificate', 'https://grow.google/certificates/it-support/', 'Beginner IT support program'],
     ['AWS Skill Builder', 'https://skillbuilder.aws/', 'Cloud training from AWS'],
     ['freeCodeCamp', 'https://www.freecodecamp.org/', 'Free coding and Python courses'],
+    ['Udemy: Network & Security', 'https://www.udemy.com/courses/it-and-software/network-and-security/', 'Networking, Security+ and ethical hacking'],
+    ['Microsoft certifications', 'https://learn.microsoft.com/credentials/', 'Azure, M365 and security certs'],
+    ['TryHackMe', 'https://tryhackme.com/', 'Hands-on cybersecurity labs'],
+    ['Hack The Box Academy', 'https://academy.hackthebox.com/', 'Guided security training'],
+    ['Coursera: Information Technology', 'https://www.coursera.org/browse/information-technology', 'University and industry IT courses'],
+    ['edX', 'https://www.edx.org/', 'Free university courses'],
+    ['Google Cloud Skills Boost', 'https://www.cloudskillsboost.google/', 'Google Cloud labs and paths'],
+    ['ISC2', 'https://www.isc2.org/', 'Security certs incl. entry-level CC'],
+    ['KodeKloud', 'https://kodekloud.com/', 'DevOps, Docker and Kubernetes labs'],
+    ['LinkedIn Learning', 'https://www.linkedin.com/learning/', 'Video courses on IT and software'],
   ],
   ai: [
     ['Anthropic courses', 'https://www.anthropic.com/learn', 'Learn to build and work with Claude'],
@@ -88,6 +141,18 @@ const IT_LIBRARY = {
     ['fast.ai', 'https://course.fast.ai/', 'Practical deep learning, free'],
     ['Kaggle Learn', 'https://www.kaggle.com/learn', 'Hands-on Python, ML and data micro-courses'],
     ['arXiv: AI papers', 'https://arxiv.org/list/cs.AI/recent', 'Newest AI research papers'],
+    ['Udemy: Artificial Intelligence', 'https://www.udemy.com/topic/artificial-intelligence/', 'AI, ChatGPT and LLM courses'],
+    ['Anthropic prompt tutorial', 'https://github.com/anthropics/prompt-eng-interactive-tutorial', 'Free interactive prompt-writing course'],
+    ['Google ML Crash Course', 'https://developers.google.com/machine-learning/crash-course', 'Machine learning basics from Google'],
+    ['AI for Beginners (Microsoft)', 'https://microsoft.github.io/AI-For-Beginners/', 'Free 12-week AI curriculum'],
+    ['Neural Networks: Zero to Hero', 'https://karpathy.ai/zero-to-hero.html', 'Build neural nets from scratch, with video'],
+    ['3Blue1Brown: neural networks', 'https://www.3blue1brown.com/topics/neural-networks', 'Visual explanations of how they work'],
+    ['Hugging Face daily papers', 'https://huggingface.co/papers', 'Trending AI papers, picked daily'],
+    ['Semantic Scholar', 'https://www.semanticscholar.org/', 'Search and track research papers'],
+    ['Google Scholar', 'https://scholar.google.com/', 'Search academic papers and citations'],
+    ['Stanford AI Index', 'https://hai.stanford.edu/ai-index', 'Yearly report on the state of AI'],
+    ['Ollama', 'https://ollama.com/', 'Run open AI models on your own PC'],
+    ['LMArena leaderboard', 'https://lmarena.ai/', 'Compare AI models side by side'],
   ],
 };
 
@@ -125,6 +190,8 @@ const IT_COMMANDS = {
 
 let itFilter = 'all';   // group shown
 let itCmdSet = 'windows';
+const IT_SHOWN = 8;            // links per group before "Show all"
+const itExpanded = new Set();  // groups opened with "Show all"
 
 function itIcon(id, cls = 'ic') { const s = h('span', { class: 'it-ico', 'aria-hidden': 'true' }); s.innerHTML = `<svg class="${cls}"><use href="#${id}"/></svg>`; return s; }
 const itHost = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
@@ -198,12 +265,19 @@ function renderItLab() {
       ...mine.filter((r) => r.group === g && !libUrls.has(itNorm(r.url))).map((r) => ({ id: r.id, title: r.title, url: r.url, note: itHost(r.url), group: g, mine: true, fromLibrary: r.fromLibrary })),
     ].filter((l) => itMatches(q, l.title, l.note, l.url, info.name));
     if (!links.length && q) return;
+    // Long groups show the first few plus your own links; filtering or picking one group shows everything
+    const full = !!q || itFilter === g || itExpanded.has(g);
+    const shown = full ? links : links.filter((l, i) => i < IT_SHOWN || l.mine);
+    const hidden = links.length - shown.length;
     const card = h('article', { class: 'card it-group it-' + g, dataset: { group: g } },
       h('header', { class: 'it-group-head' },
         h('span', { class: 'it-badge' }, itIcon(info.icon)),
         h('div', {}, h('h3', {}, info.name), h('p', { class: 'muted small' }, info.blurb)),
         h('span', { class: 'it-count', title: links.length + ' links' }, String(links.length))),
-      h('ul', { class: 'it-links' }, ...links.map(itLinkRow)));
+      h('ul', { class: 'it-links' }, ...shown.map(itLinkRow)),
+      (hidden > 0 || (itExpanded.has(g) && !q && itFilter !== g)) && h('button', { type: 'button', class: 'ghost it-more', 'aria-expanded': String(hidden === 0),
+        onclick: () => { itExpanded.has(g) ? itExpanded.delete(g) : itExpanded.add(g); renderItLab(); } },
+        hidden > 0 ? `Show all ${links.length}` : 'Show fewer'));
     card.style.setProperty('--i', gi);
     cards.push(card);
   });

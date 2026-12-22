@@ -3121,3 +3121,4 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
   :root[data-rail] .hub .tile .tile-name { font-size: clamp(.76rem, 1.25vw, .92rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   :root[data-rail] .hub .tile .tile-sub { font-size: clamp(.6rem, .95vw, .7rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 }
+.it-more { align-self: flex-start; font-size: .85rem; padding: .4rem .9rem; border-radius: 999px; }
