@@ -104,7 +104,7 @@ A page just for IT (menu → **IT Lab**):
 - **Link library** of about 120 trusted sites in eight groups (each shows 8, with **Show all** for the rest): Windows, Linux, PC parts & hardware, Command line & tools, Computer fixes, Networking & security, IT courses & certs (Udemy, Microsoft Learn, Professor Messer, CompTIA, Cisco, Google, AWS) and AI learning & research. The built-in links live in `itlab.js` (`IT_LIBRARY`) and are easy to edit.
 - **Pin** (☆) any link to the row at the top. **+ Add link** saves your own link into a group; your links sync and also show under Research → IT & tech.
 - **Filter** searches every link and command at once (try "dns", "drivers" or "Python").
-- **Fix-it commands** (about 70) for Windows, networking, drives & hardware and Linux, each with a **Copy** button and a note on what it does. Those that need an administrator prompt are marked *Admin*.
+- **Fix-it commands** (about 95) for Windows, PowerShell, networking, drives & hardware and Linux, each with a **Copy** button and a note on what it does. Those that need an administrator prompt are marked *Admin*.
 
 ## Chat
 
