@@ -1204,6 +1204,51 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await tctx.close();
 }
 
+// ---------------- Phones (Samsung Galaxy sizes): phone layout from mobile.js ----------------
+for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 412, 915]]) {
+  const pctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const pp = await pctx.newPage();
+  pp.on('pageerror', (e) => errors.push(name + ': ' + e.message));
+  await pp.goto(pageUrl + '#today');
+  await pp.waitForTimeout(300);
+  // Bottom bar: Today, Calendar, Brain, Music and More, nothing scrolling off the edge
+  const visibleNav = await pp.evaluate(() => [...document.querySelectorAll('.nav a')].filter((a) => a.offsetParent).map((a) => a.textContent.replace(/\d+/g, '').trim()));
+  assert.deepEqual(visibleNav, ['Today', 'Calendar', 'Brain', 'Music', 'More'], name + ': bottom bar');
+  assert.ok(await pp.evaluate(() => { const n = document.querySelector('.nav'); return n.scrollWidth <= n.clientWidth + 1; }), name + ': bottom bar fits');
+  assert.ok(await pp.isVisible('.m-appbar') && await pp.isHidden('#chat-fab'), name + ': app bar replaces the chat button');
+  assert.ok(await pp.isVisible('#capture-form') && await pp.isHidden('.mobile-tools'), name + ': capture on Today, tools moved to More');
+  // More sheet lists the other pages and the tools, and navigates
+  await pp.tap('#nav-more');
+  assert.ok(await pp.isVisible('#m-sheet'));
+  assert.equal(await pp.locator('#nav-more').getAttribute('aria-expanded'), 'true');
+  for (const v of ['projects', 'mindmap', 'entertainment', 'youtube', 'research', 'itlab']) assert.equal(await pp.locator(`#m-pages a[href="#${v}"]`).count(), 1, name + ': More has ' + v);
+  assert.equal(await pp.locator('.m-tools button').count(), 4);
+  await pp.tap('#m-pages a[href="#itlab"]');
+  await pp.waitForTimeout(200);
+  assert.ok(await pp.isHidden('#m-sheet') && await pp.isVisible('#view-itlab'), name + ': sheet opens IT Lab and closes');
+  assert.ok(await pp.locator('#nav-more').evaluate((a) => a.classList.contains('active')), name + ': More is highlighted for its pages');
+  assert.ok(await pp.isHidden('.topbar'), name + ': no greeting or capture on other pages');
+  // Escape and tapping outside close the sheet; the tools still work from it
+  await pp.tap('#nav-more'); await pp.keyboard.press('Escape');
+  assert.ok(await pp.isHidden('#m-sheet'));
+  await pp.tap('#nav-more'); await pp.mouse.click(width / 2, 40);
+  assert.ok(await pp.isHidden('#m-sheet'), name + ': tap outside closes');
+  await pp.tap('#nav-more'); await pp.tap('.m-tools [data-m-proxy="theme-toggle"]');
+  assert.ok(await pp.locator('#theme-dialog').evaluate((d) => d.open), name + ': Theme opens from More');
+  await pp.keyboard.press('Escape');
+  // Ask opens the chat panel
+  await pp.tap('#m-ask');
+  assert.ok(await pp.isVisible('#chat-panel'), name + ': Ask opens chat');
+  await pp.keyboard.press('Escape');
+  for (const view of ['today', 'calendar', 'brain', 'music', 'itlab', 'projects', 'youtube', 'research']) {
+    await pp.goto(pageUrl + '#' + view);
+    await pp.waitForTimeout(100);
+    const overflow = await pp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 0, `${name} #${view} scrolls sideways by ${overflow}px`);
+  }
+  await pctx.close();
+}
+
 
 // ---------------- Sync between two devices (fake GitHub Gist API) ----------------
 {

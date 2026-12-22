@@ -97,6 +97,15 @@ Click the theme button (◆) at the bottom of the sidebar, or **Theme** on a pho
 
 A device still on an earlier default (Ember, or Liquid before that) moves to Volcano once. Anything you pick after that is kept. Moving parts stop if your device is set to reduce motion.
 
+## On your phone
+
+On screens up to 760px wide (tuned for Samsung Galaxy phones) the dashboard switches to a phone layout (`mobile.js` + the "Phone layout" CSS block):
+
+- A slim app bar with **Ask**, which opens the chat.
+- A five-button bottom bar: **Today, Calendar, Brain, Music** and **More**. More opens a sheet with every other page plus Sync, Theme, Export and Import; a dot on More means a page inside it has something waiting.
+- The greeting and capture box show on Today (capture also on Brain); other pages start straight with their content.
+- Add it to your home screen from Samsung Internet (menu → Add page to → Home screen) or Chrome (⋮ → Add to home screen / Install app) to open it full screen like an app. Sync keeps it in step with your PC.
+
 ## IT Lab
 
 A page just for IT (menu → **IT Lab**):
