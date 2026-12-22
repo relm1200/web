@@ -145,6 +145,8 @@ function normEq(e) {
   }
   return o;
 }
+// IT Lab groups (itlab.js): a saved IT link can belong to one, and can be pinned to the top of that page
+const IT_GROUPS = ['windows', 'linux', 'hardware', 'cli', 'fixes', 'network', 'courses', 'ai'];
 const RESOURCE_CATS = { it: '💻 IT & tech', gaming: '🎮 Gaming', learning: '📘 Learning', notebook: '📓 Notebooks', general: '🌐 General' };
 
 function defaults() {
@@ -208,6 +210,7 @@ function normalize(raw) {
   d.resources = arr(raw.resources, (x) => str(x.title) && safeUrl(x.url) && {
     id: id(x), title: str(x.title, 140), url: str(x.url, 2000),
     category: x.category in RESOURCE_CATS ? x.category : 'general', createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0),
+    ...(IT_GROUPS.includes(x.group) ? { group: x.group } : {}), ...(x.pinned ? { pinned: true } : {}), ...(x.fromLibrary ? { fromLibrary: true } : {}),
   });
   // Projects: kept well under the 256 KB a single saved item may use inside Claude
   const person = (v) => str(v, 60).trim();
@@ -392,7 +395,7 @@ function toast(msg) {
 }
 
 /* ---------------- Views / navigation ---------------- */
-const VIEWS = ['today', 'calendar', 'projects', 'mindmap', 'brain', 'entertainment', 'music', 'youtube', 'research', 'files'];
+const VIEWS = ['today', 'calendar', 'projects', 'mindmap', 'brain', 'entertainment', 'music', 'youtube', 'research', 'itlab', 'files'];
 function showView() {
   const name = location.hash.slice(1);
   const view = VIEWS.includes(name) ? name : 'today';
@@ -2118,6 +2121,7 @@ function renderAll() {
   if (typeof window.renderProjects === 'function') window.renderProjects(); // projects.js
   if (typeof window.renderMindMap === 'function') window.renderMindMap(); // mindmap.js
   if (typeof renderWeek === 'function') renderWeek(); // motion.js: Your week
+  if (typeof renderItLab === 'function') renderItLab(); // itlab.js
 }
 
 /* ---------------- Confirm (in-page; browser pop-ups are blocked inside Claude) ---------------- */

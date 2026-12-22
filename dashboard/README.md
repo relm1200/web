@@ -97,6 +97,15 @@ Click the theme button (◆) at the bottom of the sidebar, or **Theme** on a pho
 
 A device still on an earlier default (Ember, or Liquid before that) moves to Volcano once. Anything you pick after that is kept. Moving parts stop if your device is set to reduce motion.
 
+## IT Lab
+
+A page just for IT (menu → **IT Lab**):
+
+- **Link library** in eight groups: Windows, Linux, PC parts & hardware, Command line & tools, Computer fixes, Networking & security, IT courses & certs (Udemy, Microsoft Learn, Professor Messer, CompTIA, Cisco, Google, AWS) and AI learning & research. The built-in links live in `itlab.js` (`IT_LIBRARY`) and are easy to edit.
+- **Pin** (☆) any link to the row at the top. **+ Add link** saves your own link into a group; your links sync and also show under Research → IT & tech.
+- **Filter** searches every link and command at once (try "dns", "drivers" or "Python").
+- **Fix-it commands** for Windows, networking and Linux, each with a **Copy** button and a note on what it does. Those that need an administrator prompt are marked *Admin*.
+
 ## Chat
 
 Press **Ask** (bottom right, or Ctrl+J) to chat with an assistant that sees your tasks, Top 3, schedule, projects and note titles, and can make changes for you: add a task, tick one off, add a time block, set a Top 3 slot, save a note to the Inbox, or search your notes. Each change shows as a ✓ line in the chat.

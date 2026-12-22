@@ -114,6 +114,38 @@ assert.ok(await page.evaluate(() => state.resources.some((r) => r.category === '
 await page.keyboard.press('Escape');
 assert.ok(await page.isHidden('#chat-panel'));
 await page.unroute('https://generativelanguage.googleapis.com/**');
+
+// IT Lab (itlab.js): built-in library in 8 groups, pins, your own links, filter, copyable commands
+await page.goto(pageUrl + '#itlab');
+await page.waitForTimeout(300);
+assert.ok(await page.isVisible('#view-itlab'));
+assert.equal(await page.locator('#itlab-groups .it-group').count(), 8, 'eight link groups');
+assert.ok(await page.locator('#itlab-groups .it-link a[href="https://www.udemy.com/courses/it-and-software/"]').count() === 1, 'Udemy IT courses are in the library');
+assert.ok(await page.evaluate(() => [...document.querySelectorAll('#itlab-groups .it-link a')].every((a) => a.href.startsWith('https://') && a.target === '_blank' && a.rel.includes('noopener'))), 'every link is https and opens safely in a new tab');
+await page.locator('.it-windows .it-pin').first().click();
+assert.equal(await page.locator('#itlab-pinned .it-pinned-chip').count(), 1, 'pinning a built-in link adds it to the top row');
+await page.click('#itlab-add-btn');
+await page.fill('#itlab-title', 'My lab notes');
+await page.fill('#itlab-url', 'lab.example.com');
+await page.selectOption('#itlab-group', 'linux');
+await page.check('#itlab-pinit');
+await page.click('#itlab-form button[type=submit]');
+assert.ok(await page.isHidden('#itlab-form'), 'the add form closes after saving');
+assert.equal(await page.locator('.it-linux .it-link.mine a[href="https://lab.example.com/"]').count(), 1, 'your link lands in its group');
+assert.equal(await page.locator('#itlab-pinned .it-pinned-chip').count(), 2);
+assert.ok(await page.evaluate(() => { const r = normalize({ resources: state.resources }).resources.find((x) => x.title === 'My lab notes'); return r && r.group === 'linux' && r.pinned === true && r.category === 'it'; }), 'group and pin survive a reload and sync');
+await page.locator('.it-windows .it-pin.on').click();
+assert.ok(await page.evaluate(() => !state.resources.some((r) => r.fromLibrary)), 'unpinning a built-in removes its saved copy');
+await page.fill('#itlab-q', 'dns');
+await page.waitForTimeout(250);
+assert.ok(await page.locator('#itlab-cmds .it-cmd code', { hasText: 'ipconfig /flushdns' }).count() === 1, 'the filter searches commands in every set');
+assert.ok(await page.locator('#itlab-groups .it-group').count() >= 1 && await page.locator('#itlab-groups .it-group').count() < 8, 'the filter narrows the groups');
+await page.fill('#itlab-q', '');
+await page.waitForTimeout(250);
+await page.click('#itlab-cmd-tabs button:has-text("Linux")');
+assert.ok(await page.locator('#itlab-cmds code', { hasText: 'journalctl -p err -b' }).count() === 1);
+await page.evaluate(() => { state.resources = state.resources.filter((r) => r.title !== 'My lab notes'); commit(); });
+await page.goto(pageUrl + '#today');
 await page.evaluate(() => { state.tasks = state.tasks.filter((t) => t.text !== 'Chat-made task'); state.resources = state.resources.filter((r) => r.category !== 'notebook'); commit(); localStorage.removeItem('secondbrain.geminiKey'); });
 
 // Timer runs
@@ -1131,7 +1163,7 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   const tctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: false });
   const tp = await tctx.newPage();
   tp.on('pageerror', (e) => errors.push(name + ': ' + e.message));
-  for (const view of ['today', 'calendar', 'mindmap', 'brain', 'research', 'youtube']) {
+  for (const view of ['today', 'calendar', 'mindmap', 'brain', 'research', 'itlab', 'youtube']) {
     await tp.goto(pageUrl + '#' + view);
     await tp.waitForTimeout(100);
     const overflow = await tp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
