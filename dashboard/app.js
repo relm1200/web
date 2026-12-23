@@ -2177,6 +2177,26 @@ async function importBackup(file) {
 }
 
 /* ---------------- Wire up events ---------------- */
+// Today tiles: pick a column count so every row is as full as possible
+// (7 tiles -> one row of 7; 11 tiles -> 6 + 5, never 10 + 1). CSS sizes the tiles from --hub-cols.
+function balanceHub(hub) {
+  const tiles = [...hub.children].filter((t) => t.offsetParent !== null);
+  const cs = getComputedStyle(hub);
+  if (cs.flexWrap !== 'wrap' || !tiles.length) { hub.style.removeProperty('--hub-cols'); return; }
+  const min = parseFloat(cs.getPropertyValue('--tile-min')) || 140;
+  const gap = parseFloat(cs.columnGap) || 0;
+  const maxCols = Math.max(1, Math.floor((hub.clientWidth + gap) / (min + gap)));
+  const rows = Math.ceil(tiles.length / maxCols);
+  hub.style.setProperty('--hub-cols', String(Math.ceil(tiles.length / rows)));
+}
+function initHubBalance() {
+  const hub = $('.hub'); if (!hub) return;
+  const run = () => balanceHub(hub);
+  if ('ResizeObserver' in window) new ResizeObserver(run).observe(hub);
+  new MutationObserver(run).observe(hub, { childList: true });
+  run();
+}
+
 function init() {
   // Static select options
   $('#note-type').replaceChildren(...NOTE_TYPES.map((t) => h('option', { value: t }, NOTE_TYPE_LABELS[t].replace(/s$/, ''))));
@@ -2482,3 +2502,4 @@ function init() {
 }
 
 init();
+initHubBalance();

@@ -118,6 +118,22 @@ await page.unroute('https://generativelanguage.googleapis.com/**');
 // Today hub has an IT Lab tile with a link count
 await page.goto(pageUrl + '#today');
 assert.match(await page.textContent('#tile-itlab'), /\d+ links/);
+// Today tiles share the width evenly and stay balanced as tiles are added (app.js balanceHub)
+{
+  const rowsOf = () => page.evaluate(() => { const m = new Map(); for (const t of document.querySelectorAll('.hub .tile')) { const r = t.getBoundingClientRect(); const y = Math.round(r.top); m.set(y, (m.get(y) || 0) + 1); } return [...m.values()]; });
+  const widths = await page.$$eval('.hub .tile', (ts) => ts.map((t) => Math.round(t.getBoundingClientRect().width)));
+  assert.equal(new Set(widths).size, 1, 'tiles are equal width');
+  assert.deepEqual(await rowsOf(), [7], 'seven tiles in one row');
+  assert.ok(await page.$eval('.hub .tile', (t) => t.getBoundingClientRect().height <= 140), 'tiles are compact');
+  const hubW = await page.$eval('.hub', (h) => h.clientWidth);
+  const used = await page.evaluate(() => { const ts = [...document.querySelectorAll('.hub .tile')]; return ts.at(-1).getBoundingClientRect().right - ts[0].getBoundingClientRect().left; });
+  assert.ok(used >= hubW - 2, 'tiles fill the full width');
+  await page.evaluate(() => { const hub = document.querySelector('.hub'); for (let i = 0; i < 16; i++) { const c = hub.children[0].cloneNode(true); c.classList.add('test-extra'); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id')); hub.appendChild(c); } });
+  await page.waitForTimeout(100);
+  const rows = await rowsOf();
+  assert.ok(rows.length > 1 && Math.max(...rows) - Math.min(...rows) <= 1, 'added tiles wrap into balanced rows: ' + rows);
+  await page.evaluate(() => document.querySelectorAll('.hub .test-extra').forEach((t) => t.remove()));
+}
 // IT Lab (itlab.js): built-in library in 8 groups, pins, your own links, filter, copyable commands
 await page.goto(pageUrl + '#itlab');
 await page.waitForTimeout(300);

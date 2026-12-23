@@ -3382,3 +3382,33 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
   .ac6-ctl th.col:not(.on), .ac6-ctl td:not(.on) { display: none; }
   .ac6-ctl td.on { background: none; }
 }
+
+/* ---------------- Today tiles: compact and balanced (all themes, PC and tablet) ----------------
+   Tiles share the full width evenly. app.js sets --hub-cols so each row is as full as possible;
+   a shorter last row sits centered. Adding tiles later just adds columns, then a balanced second row. */
+@media (min-width: 761px) {
+  :root[data-skin] .hub {
+    --tile-min: 132px; --hub-gap: .8rem;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: var(--hub-gap);
+    overflow: visible; scroll-snap-type: none; padding: 10px 0 14px; margin: -10px 0 1.1rem;
+  }
+  :root[data-skin] .hub .tile {
+    flex: 0 0 calc((100% - (var(--hub-cols, 7) - 1) * var(--hub-gap)) / var(--hub-cols, 7));
+    width: auto; min-width: 0; height: clamp(108px, 7.6vw, 132px); aspect-ratio: auto;
+    padding: .75rem .9rem; border-radius: 18px;
+  }
+  :root[data-skin] .hub .tile .tile-name { font-size: clamp(.86rem, 1vw, 1.02rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  :root[data-skin] .hub .tile .tile-sub { font-size: clamp(.64rem, .78vw, .74rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  /* Gradient themes (Light, Console): icon top-left, text along the bottom */
+  :root[data-skin]:not([data-rail]) .hub .tile .tile-ico { font-size: clamp(1.7rem, 2vw, 2.1rem); top: .7rem; left: .85rem; }
+  /* Rail themes (Volcano, Ember, Liquid): icon, name and status centered */
+  :root[data-rail][data-skin] .hub .tile { padding: .6rem .6rem; }
+  :root[data-rail][data-skin] .hub .tile .tile-ico { font-size: clamp(1.75rem, 2.1vw, 2.3rem); margin-bottom: .3rem; }
+  :root[data-skin="liquid"] .hub .tile .tile-name { font-size: clamp(.95rem, 1.1vw, 1.12rem); }
+  :root[data-skin] .hub .tile:hover, :root[data-skin] .hub .tile:focus-visible { scale: 1.03; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  :root[data-skin] .hub { --tile-min: 104px; --hub-gap: .6rem; }
+  :root[data-skin] .hub .tile { height: 104px; padding: .55rem .5rem; }
+}
+@media (min-width: 761px) and (max-width: 1100px) { :root[data-skin="liquid"] .hub .tile .tile-name { font-size: .88rem; } }

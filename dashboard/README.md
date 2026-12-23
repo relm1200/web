@@ -95,6 +95,8 @@ Click the theme button (◆) at the bottom of the sidebar, or **Theme** on a pho
 - **Console:** midnight-blue glass, like a game console menu.
 - **Light:** bright and clean, for daytime.
 
+**Today tiles** are compact and share the full width of the page in every theme. On a PC or tablet they sit in one row as long as each tile can stay at least about 130 px wide (about 105 px on a tablet). Once more tiles are added than fit, they wrap into balanced rows, for example 6 + 5 rather than 10 + 1, with a shorter last row centered. `balanceHub` in `app.js` works out the column count. On a phone the tiles keep their own four-across grid.
+
 A device still on an earlier default (Ember, or Liquid before that) moves to Volcano once. Anything you pick after that is kept. Moving parts stop if your device is set to reduce motion.
 
 ## On your phone
