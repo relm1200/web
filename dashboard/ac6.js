@@ -1,7 +1,8 @@
 /* ac6.js: "All about Armored Core VI", a gamer's guide on the Watch & Play page.
    Text is written in our own words and every diagram is an original SVG: no game art or logos.
    Default controls: Fextralife AC6 wiki (PC key bindings read from the in-game Key Bindings screen).
-   Part and weapon numbers: armoredcore6.wikidot.com community tables (CC BY-SA 3.0).
+   Part and arm-weapon numbers: armoredcore6.wikidot.com community tables (CC BY-SA 3.0).
+   Melee weapons, back weapons and shields: armoredcore.fandom.com part pages at patch 1.09 (CC BY-SA 3.0).
    Balance patches (latest 1.09) may have moved some numbers: the in-game Assembly screen is the final word. */
 
 const AC6_TABS = [['overview', 'Overview'], ['controls', 'Controls'], ['moves', 'Moves'], ['build', 'Build planner'], ['specs', 'Parts & weapons']];
@@ -246,7 +247,89 @@ const AC6_GENS = {
     ['IA-C01G: AORTA', 'RaD Institute', 3000, 238, 333, 2000, 105, 4330, 3500]
   ]
 };
-const AC6_SETS = { weapons: AC6_WEAPONS, head: AC6_HEADS, core: AC6_CORES, arms: AC6_ARMS, legs: AC6_LEGS, booster: AC6_BOOSTERS, fcs: AC6_FCS, gen: AC6_GENS };
+// Left-arm melee weapons (the left arm only, or the left back with the Weapon Bay upgrade). Patch 1.09 values.
+const AC6_MELEE = {
+  name: 'Melee weapons',
+  cols: [['type', 'Type'], ['maker', 'Maker'], ['dmg', 'Damage'], ['atk', 'Attack'], ['imp', 'Impact'], ['acc', 'Acc. impact'], ['catk', 'Charged attack'], ['cimp', 'Charged impact'], ['hits', 'Hits'], ['dha', 'Direct hit adj. %'], ['pa', 'PA interference'], ['range', 'Eff. range'], ['cool', 'Cooling'], ['rounds', 'Rounds'], ['reload', 'Reload s'], ['w', 'Weight'], ['en', 'EN load']],
+  rows: [
+    ["44-143 HMMR", "Plasma Thrower", "ALLMIND", "Kinetic", 1208, 690, 440, "265×6", "33×6", 2, 165, 142, 78, 366, null, null, 2410, 311],
+    ["DF-ET-09 TAI-YANG-SHOU", "Explosive Thrower", "Dafeng", "Explosive", 1142, 830, 650, 1142, 830, null, 190, null, 125, null, 48, 3.1, 3790, 160],
+    ["HI-32: BU-TT/A", "Pulse Blade", "Takigawa", "Energy", 963, 710, 450, 1586, 1200, 2, 230, 147, null, 282, null, null, 1800, 213],
+    ["IA-C01W2: MOONLIGHT", "Light Wave Blade", "Rubicon Research Inst.", "Energy", 615, 495, 495, 2310, 910, 2, 175, 112, 280, 265, null, null, 2200, 544],
+    ["IA-C01W7: ML-REDSHIFT", "Coral Oscillator", "Rubicon Research Inst.", "Coral", 727, 530, 530, 1614, 820, 2, 190, 126, 280, 209, null, null, 2200, 544],
+    ["IB-C03W2: WLT 101", "Coral Oscillator", "Rubicon Research Inst.", "Coral", 1460, 960, 960, 1950, 1450, 1, 210, 140, null, 231, null, null, 2030, 578],
+    ["PB-033M ASHMEAD", "Pile Bunker", "Balam", "Kinetic", 1688, 1150, 850, 4630, 1800, 1, 150, 135, null, 284, null, null, 4180, 225],
+    ["VE-67LLA", "Laser Lance", "Arquebus ADD", "Energy", 1151, 800, 400, 2381, 1870, 1, 195, 138, null, 263, null, null, 4520, 460],
+    ["VP-67EB", "Stun Baton", "Arquebus", "Kinetic", 293, 215, 85, 1971, 1360, 3, 215, 140, null, 1156, null, null, 1720, 198],
+    ["VP-67LD", "Laser Dagger", "Arquebus", "Energy", 752, 310, 120, 1688, 1100, 3, 175, 118, null, 1308, null, null, 1350, 150],
+    ["Vvc-770LB", "Laser Blade", "VCPL", "Energy", 1630, 1100, 330, "1450×2", "750×2", 1, 195, 127, null, 402, null, null, 2060, 245],
+    ["Vvc-774LS", "Laser Slicer", "VCPL", "Energy", 1615, 900, 225, 2612, 1500, 2, 185, 122, null, 267, null, null, 3260, 328],
+    ["WB-0010 DOUBLE TROUBLE", "Chainsaw", "RaD", "Kinetic", 1025, 750, 375, 2970, 2380, 2, 270, 119, null, 302, null, null, 5090, 108]
+  ]
+};
+// Shoulder weapons: fit either back slot. Patch 1.09 values.
+const AC6_BACK = {
+  name: 'Back weapons',
+  cols: [['type', 'Type'], ['maker', 'Maker'], ['dmg', 'Damage'], ['atk', 'Attack'], ['imp', 'Impact'], ['acc', 'Acc. impact'], ['catk', 'Charged attack'], ['blast', 'Blast radius'], ['dha', 'Direct hit adj. %'], ['range', 'Eff. range'], ['rounds', 'Rounds'], ['reload', 'Reload s'], ['cool', 'Cooling'], ['lock', 'Max locks'], ['w', 'Weight'], ['en', 'EN load']],
+  rows: [
+    ["45-091 JVLN BETA", "Detonating Missile Launcher", "ALLMIND", "Explosive", 791, 717, 563, null, 15, 165, 360, 32, 4.1, null, 1, 4250, 425],
+    ["45-091 ORBT", "Laser Orbit", "ALLMIND", "Energy", "144×3", "70×3", "39×3", null, null, 135, 262, 165, null, 145, null, 2010, 446],
+    ["BML-G1/P01VTC-04", "Vertical Missile Launcher", "Furlong", "Explosive", "124×4", "89×4", "55×4", null, null, 150, 1000, 108, 4.8, null, 4, 2240, 258],
+    ["BML-G1/P03VTC-08", "Vertical Missile Launcher", "Furlong", "Explosive", "124×8", "89×8", "55×8", null, null, 150, 1000, 224, 6.0, null, 8, 3920, 380],
+    ["BML-G1/P07VTC-12", "Vertical Missile Launcher", "Furlong", "Explosive", "124×12", "89×12", "55×12", null, null, 150, 1000, 360, 7.5, null, 12, 5010, 525],
+    ["BML-G1/P20MLT-04", "Missile Launcher", "Furlong", "Explosive", "103×4", "72×4", "43×4", null, null, 145, 2500, 140, 3.8, null, 4, 1770, 154],
+    ["BML-G1/P29CNT", "Container Missile Launcher", "Furlong", "Explosive", 1422, 1278, 828, null, null, 140, 700, 12, 12.0, null, null, 6370, 150],
+    ["BML-G1/P31DUO-02", "Dual Missile Launcher", "Furlong", "Explosive", "148×4", "94×4", "62×4", null, null, 150, 500, 124, 3.1, null, 2, 1900, 182],
+    ["BML-G1/P32DUO-03", "Dual Missile Launcher", "Furlong", "Explosive", "148×6", "94×6", "62×6", null, null, 150, 500, 180, 3.5, null, 3, 3450, 262],
+    ["BML-G2/P03MLT-06", "Missile Launcher", "Furlong", "Explosive", "103×6", "72×6", "43×6", null, null, 145, 2500, 228, 4.0, null, 6, 3610, 241],
+    ["BML-G2/P05MLT-10", "Missile Launcher", "Furlong", "Explosive", "103×10", "72×10", "43×10", null, null, 145, 2500, 300, 6.4, null, 10, 5220, 320],
+    ["BML-G2/P08DUO-03", "Dual Missile Launcher", "Furlong", "Explosive", "177×6", "111×6", "72×6", null, null, 150, 500, 156, 5.4, null, 6, 4020, 332],
+    ["BML-G2/P16SPL-08", "Split Missile Launcher", "Furlong", "Explosive", 688, 536, 320, null, null, 140, 1425, 40, 4.5, null, 1, 2800, 228],
+    ["BML-G2/P17SPL-16", "Split Missile Launcher", "Furlong", "Explosive", "688×2", "536×2", "320×2", null, null, 140, 1425, 72, 7.7, null, 2, 5010, 510],
+    ["BML-G2/P19SPL-12", "Split Missile Launcher", "Furlong", "Explosive", "600×2", "402×2", "240×2", null, null, 140, 1425, 80, 6.0, null, 2, 3580, 325],
+    ["BML-G3/P04ACT-01", "Active Homing Missile Launcher", "Furlong", "Explosive", 486, 540, 378, null, 12, 165, 1000, 45, 2.4, null, 1, 2270, 213],
+    ["BML-G3/P05ACT-02", "Active Homing Missile Launcher", "Furlong", "Explosive", "486×2", "540×2", "378×2", null, 12, 165, 1000, 72, 4.2, null, 2, 4320, 424],
+    ["BO-044 HUXLEY", "Bullet Orbit", "Balam", "Kinetic", "28×8", "39×8", "15×8", null, null, 175, 205, 240, null, 95, null, 2230, 435],
+    ["DF-GA-09 SHAO-WEI", "Gatling Cannon", "Dafeng", "Kinetic", 24, 20, 11, null, null, 190, 289, 800, null, 650, null, 3960, 404],
+    ["EARSHOT", "Grenade Cannon", "Melinite", "Explosive", 2098, 1455, 1101, null, 90, 145, 720, 16, 9.3, null, null, 7230, 386],
+    ["EL-PW-01 TRUENO", "Needle Missile Launcher", "Elcano", "Kinetic", "415×2", "385×2", "215×2", null, null, 215, 410, 62, 4.2, null, 1, 3100, 420],
+    ["EULE/60D", "Pulse Shield Launcher", "Schneider", "Energy", 455, 640, 461, null, 15, 155, 62, 45, 6.0, null, null, 2760, 382],
+    ["FASAN/60E", "Plasma Cannon", "Schneider", "Energy", 1560, 840, 570, 2412, 30, 125, 440, 39, null, 196, null, 6270, 882],
+    ["IA-C01W3: AURORA", "Light Wave Cannon", "Rubicon Research Inst.", "Energy", "134×4", "102×4", "102×4", null, null, 175, 930, 100, 5.5, null, 4, 3330, 390],
+    ["IB-C03W3: NGI 006", "Coral Missile Launcher", "Rubicon Research Inst.", "Coral", 827, 720, 720, 4087, 36, 165, 1000, 24, 8.6, null, 1, 4200, 783],
+    ["KRANICH/60Z", "Pulse Cannon", "Schneider", "Energy", 85, 20, 10, null, null, 145, 490, 560, null, 225, null, 2100, 652],
+    ["SB-033M MORLEY", "Spread Bazooka", "Balam", "Explosive", 1410, 1450, 860, null, 15, 190, 510, 25, 5.0, null, null, 6580, 465],
+    ["SONGBIRDS", "Grenade Cannon", "Melinite", "Explosive", "655×2", "635×2", "494×2", null, 60, 140, 625, 42, 6.4, null, null, 5500, 285],
+    ["VE-60LCA", "Laser Cannon", "Arquebus ADD", "Energy", "633×3", "199×3", "76×3", "1015×3", null, 145, 402, 24, null, 155, null, 14820, 1200],
+    ["VE-60LCB", "Laser Cannon", "Arquebus ADD", "Energy", 1201, 650, 180, 2203, null, 145, 447, 32, null, 172, null, 9270, 803],
+    ["VE-60SNA", "Stun Needle Launcher", "Arquebus ADD", "Kinetic", 1398, 641, 339, null, 30, 195, 490, 30, 5.0, null, null, 6150, 825],
+    ["VP-60LCD", "Diffuse Laser Cannon", "Arquebus", "Energy", 1308, 648, 204, 1988, null, 145, 252, 54, null, 232, null, 7620, 784],
+    ["VP-60LCS", "Laser Cannon", "Arquebus", "Energy", 925, 500, 180, 1621, null, 145, 359, 57, null, 210, null, 5190, 683],
+    ["VP-60LT", "Laser Turret", "Arquebus", "Energy", "146×10", "81×10", "39×10", null, null, 135, 304, 52, 5.0, null, null, 2800, 560],
+    ["Vvc-700LD", "Laser Drone", "VCPL", "Energy", "288×6", "105×6", "63×6", "1370×2", null, 135, 400, 120, 10.0, null, 1, 3800, 570],
+    ["Vvc-703PM", "Plasma Missile Launcher", "VCPL", "Energy", 760, 384, 248, null, 26, 125, 1500, 120, 4.2, null, 3, 2310, 210],
+    ["Vvc-706PM", "Plasma Missile Launcher", "VCPL", "Energy", 760, 384, 248, null, 26, 125, 1500, 210, 6.0, null, 6, 3650, 276],
+    ["Vvc-70VPM", "Plasma Missile Launcher", "VCPL", "Energy", 760, 384, 248, null, 26, 125, 750, 240, 6.2, null, 5, 3760, 268],
+    ["WR-0999 DELIVERY BOY", "Cluster Missile Launcher", "RaD", "Explosive", 2133, 2040, 1638, null, 24, 175, 1049, 20, 9.0, null, 1, 6890, 499],
+    ["WS-5001 SOUP", "Scatter Missile Launcher", "RaD", "Explosive", "78×10", "77×10", "55×10", null, null, 145, 2500, 420, 8.0, null, 1, 5620, 680]
+  ]
+};
+// Shields: left back only. "Guard" = the initial guard window right after raising the shield
+// (for the VE-61PSA pulse scutum, its idle values instead). Patch 1.09 values.
+const AC6_SHIELDS = {
+  name: 'Shields',
+  cols: [['type', 'Type'], ['maker', 'Maker'], ['mit', 'Damage mitigation %'], ['damp', 'Impact dampening %'], ['gmit', 'Guard mitigation %'], ['gdamp', 'Guard dampening %'], ['gdur', 'Guard window s'], ['dep', 'Deploy range'], ['heat', 'Deploy heat'], ['cool', 'Cooling'], ['w', 'Weight'], ['en', 'EN load']],
+  rows: [
+    ["IB-C03W4: NGI 028", "Coral Shield", "Rubicon Research Inst.", 55, 42, 68, 57, 0.8, 360, 450, 100, 2170, 800],
+    ["SI-24: SU-Q5", "Pulse Shield", "Takigawa", 45, 25, 65, 75, 1.0, 180, 160, 88, 2010, 220],
+    ["SI-27: SU-R8", "Pulse Shield", "Takigawa", 63, 48, 67, 79, 0.3, 180, 140, 110, 3150, 258],
+    ["SI-29: SU-TT/C", "Pulse Buckler", "Takigawa", 30, 56, 82, 76, 1.6, 180, 480, 142, 3380, 385],
+    ["VE-61PSA", "Pulse Scutum", "Arquebus ADD", 86, 70, 21, 18, 4.0, 180, 270, 113, 4100, 480],
+    ["VP-61PB", "Pulse Buckler", "Arquebus", 35, 35, 96, 95, 0.4, 180, 320, 132, 1920, 285],
+    ["VP-61PS", "Pulse Shield", "Arquebus", 58, 40, 72, 80, 0.6, 180, 205, 144, 2700, 310]
+  ]
+};
+const AC6_SETS = { weapons: AC6_WEAPONS, melee: AC6_MELEE, back: AC6_BACK, shields: AC6_SHIELDS, head: AC6_HEADS, core: AC6_CORES, arms: AC6_ARMS, legs: AC6_LEGS, booster: AC6_BOOSTERS, fcs: AC6_FCS, gen: AC6_GENS };
 
 // Every weapon type in the game, in our own words. Damage type only where it is clear-cut.
 const AC6_TYPES = [
@@ -394,20 +477,22 @@ const AC6_KEYS = [
 
 /* ---------------- State ---------------- */
 let ac6Tab = 'overview', ac6Pad = 'pc', ac6Spec = 'types', ac6Q = '', ac6Sort = { k: null, dir: -1 };
-const AC6_DEFAULT_BUILD = { head: 'HD-011 MELANDER', core: 'BD-011 MELANDER', arms: 'AR-011 MELANDER', legs: 'LG-011 MELANDER', booster: 'BST-G1/P10', fcs: 'FCS-G1/P01', gen: 'AG-J-098 JOSO', rarm: 'RF-024 TURNER', larm: 'HG-003 COQUILLETT', backW: 0, backEn: 0 };
+const AC6_DEFAULT_BUILD = { head: 'HD-011 MELANDER', core: 'BD-011 MELANDER', arms: 'AR-011 MELANDER', legs: 'LG-011 MELANDER', booster: 'BST-G1/P10', fcs: 'FCS-G1/P01', gen: 'AG-J-098 JOSO', rarm: 'RF-024 TURNER', larm: 'HG-003 COQUILLETT', rback: '', lback: '' };
 let ac6Build = ac6LoadBuild();
 function ac6LoadBuild() {
-  try { const b = JSON.parse(localStorage.getItem(AC6_KEY) || 'null'); if (b && typeof b === 'object') return { ...AC6_DEFAULT_BUILD, ...b }; } catch (e) { /* ignore */ }
+  try { const b = JSON.parse(localStorage.getItem(AC6_KEY) || 'null'); if (b && typeof b === 'object') { const o = { ...AC6_DEFAULT_BUILD, ...b }; delete o.backW; delete o.backEn; return o; } } catch (e) { /* ignore */ }
   return { ...AC6_DEFAULT_BUILD };
 }
 function ac6SaveBuild() { try { localStorage.setItem(AC6_KEY, JSON.stringify(ac6Build)); } catch (e) { /* storage full or blocked */ } }
 
+// Find a part by name in the first of several sets that has it
+const ac6RowIn = (sets, name) => { for (const set of sets) { const r = name && ac6Row(set, name); if (r) return r; } return null; };
 function ac6Row(set, name) {
   const r = set.rows.find((x) => x[0] === name); if (!r) return null;
   const o = { name: r[0] }; set.cols.forEach(([k], i) => { o[k] = r[i + 1]; }); return o;
 }
 const ac6Num = (v) => (typeof v === 'number' ? v : 0);
-const ac6Fmt = (v) => (v == null ? '\u2013' : typeof v === 'number' ? v.toLocaleString('en-US') : v);
+const ac6Fmt = (v) => (v == null ? '\u2013' : typeof v === 'number' ? v.toLocaleString('en-US') : String(v).replace(/^\d{4,}(?=×)/, (n) => (+n).toLocaleString('en-US')));
 
 /* ---------------- Build maths (the game's own rules) ----------------
    Total load (everything except legs) must stay within the legs' load limit,
@@ -418,13 +503,13 @@ function ac6Calc(b = ac6Build) {
   const tank = legs && legs.type === 'Tank';
   const boost = tank ? null : ac6Row(AC6_BOOSTERS, b.booster);
   const fcs = ac6Row(AC6_FCS, b.fcs), gen = ac6Row(AC6_GENS, b.gen);
-  const ra = ac6Row(AC6_WEAPONS, b.rarm), la = ac6Row(AC6_WEAPONS, b.larm);
-  const backW = Math.max(0, Math.min(40000, +b.backW || 0)), backEn = Math.max(0, Math.min(3000, +b.backEn || 0));
-  const parts = [head, core, arms, boost, fcs, gen, ra, la].filter(Boolean);
-  const upper = parts.reduce((s, p) => s + ac6Num(p.w), 0) + backW;
+  const ra = ac6Row(AC6_WEAPONS, b.rarm), la = ac6RowIn([AC6_WEAPONS, AC6_MELEE], b.larm);
+  const rb = ac6Row(AC6_BACK, b.rback), lb = ac6RowIn([AC6_BACK, AC6_SHIELDS], b.lback);
+  const parts = [head, core, arms, boost, fcs, gen, ra, la, rb, lb].filter(Boolean);
+  const upper = parts.reduce((s, p) => s + ac6Num(p.w), 0);
   const weight = upper + (legs ? legs.w : 0);
   const armsLoad = (ra ? ra.w : 0) + (la ? la.w : 0);
-  const enLoad = [head, core, arms, legs, boost, fcs, ra, la].filter(Boolean).reduce((s, p) => s + ac6Num(p.en), 0) + backEn;
+  const enLoad = [head, core, arms, legs, boost, fcs, ra, la, rb, lb].filter(Boolean).reduce((s, p) => s + ac6Num(p.en), 0);
   const enOut = gen && core ? Math.floor(gen.out * core.gout / 100) : 0;
   const qbw = tank ? (AC6_TANK_BOOST[legs.name] || {}).qbw : boost ? boost.qbw : 0;
   return {
@@ -543,16 +628,16 @@ function ac6Meter(label, val, max, hint) {
 
 function ac6Planner() {
   const c = ac6Calc();
+  const typed = [AC6_LEGS, AC6_WEAPONS, AC6_MELEE, AC6_BACK, AC6_SHIELDS];
+  const opt = (key, set, r) => h('option', { value: r[0], selected: ac6Build[key] === r[0] }, typed.includes(set) ? `${r[0]} (${r[1]})` : r[0]);
   const sel = (key, set, label, opts = {}) => {
+    const sets = Array.isArray(set) ? set : null;
     const s = h('select', { id: 'ac6-b-' + key, 'aria-label': label, disabled: !!opts.disabled, onchange: (e) => { ac6Build[key] = e.target.value; ac6SaveBuild(); renderAc6(); } },
       opts.none ? h('option', { value: '' }, 'None') : null,
-      set.rows.map((r) => h('option', { value: r[0], selected: ac6Build[key] === r[0] }, set === AC6_LEGS ? `${r[0]} (${r[1]})` : set === AC6_WEAPONS ? `${r[0]} (${r[1]})` : r[0])));
+      sets ? sets.map((x) => h('optgroup', { label: x.name }, x.rows.map((r) => opt(key, x, r)))) : set.rows.map((r) => opt(key, set, r)));
     if (opts.disabled) s.replaceChildren(h('option', {}, opts.disabled));
     return h('label', { class: 'ac6-field' }, h('span', {}, label), s);
   };
-  const num = (key, label, max) => h('label', { class: 'ac6-field' }, h('span', {}, label),
-    h('input', { type: 'number', id: 'ac6-b-' + key, min: '0', max: String(max), step: '10', inputmode: 'numeric', value: String(ac6Build[key] || 0), 'aria-label': label,
-      onchange: (e) => { ac6Build[key] = Math.max(0, Math.min(max, Math.round(+e.target.value || 0))); ac6SaveBuild(); renderAc6(); } }));
   const qbNote = c.qbw && c.weight > c.qbw
     ? `${ac6Fmt(c.weight - c.qbw)} over the booster\u2019s Quick Boost ideal weight (${ac6Fmt(c.qbw)}): dodges reload slower.`
     : `Within the Quick Boost ideal weight (${ac6Fmt(c.qbw)}): full-speed dodges.`;
@@ -564,11 +649,11 @@ function ac6Planner() {
         h('div', { class: 'ac6-fields' },
           sel('head', AC6_HEADS, 'Head'), sel('core', AC6_CORES, 'Core'), sel('arms', AC6_ARMS, 'Arms'), sel('legs', AC6_LEGS, 'Legs'),
           sel('booster', AC6_BOOSTERS, 'Booster', c.tank ? { disabled: 'Built into tank legs' } : {}), sel('fcs', AC6_FCS, 'FCS'), sel('gen', AC6_GENS, 'Generator'),
-          sel('rarm', AC6_WEAPONS, 'Right-arm weapon', { none: true }), sel('larm', AC6_WEAPONS, 'Left-arm weapon', { none: true }),
-          num('backW', 'Back units weight', 40000), num('backEn', 'Back units EN load', 3000)),
+          sel('rarm', AC6_WEAPONS, 'Right-arm weapon', { none: true }), sel('larm', [AC6_WEAPONS, AC6_MELEE], 'Left-arm weapon', { none: true }),
+          sel('rback', AC6_BACK, 'Right-back unit', { none: true }), sel('lback', [AC6_BACK, AC6_SHIELDS], 'Left-back unit', { none: true })),
         h('div', { class: 'ac6-row' },
           h('button', { type: 'button', class: 'ghost', onclick: () => { ac6Build = { ...AC6_DEFAULT_BUILD }; ac6SaveBuild(); renderAc6(); } }, 'Reset to starter build'),
-          h('span', { class: 'muted small' }, 'Back units and melee weapons aren\u2019t in the list yet: type their weight and EN load from the shop screen.'))),
+          h('span', { class: 'muted small' }, 'Melee weapons go in the left arm and shields in the left back, as in the Garage. Arm weapons moved to a back slot with the Weapon Bay upgrade aren\u2019t covered.'))),
       h('div', { class: 'ac6-plan-out' },
         h('div', { class: 'ac6-verdict ' + (canSortie ? 'ok' : 'over') }, canSortie ? '✓ Ready to sortie' : '✕ Over a limit: the Garage won\u2019t let this sortie'),
         ac6Meter('Total load (all but legs)', c.load, c.loadLimit, 'Over the legs\u2019 load limit: you can\u2019t sortie. Use lighter parts or stronger legs.'),
@@ -591,6 +676,12 @@ function ac6Planner() {
     ac6Source());
 }
 
+const AC6_SPEC_NOTES = {
+  weapons: 'Guns and launchers for either hand, from the wikidot community table. Melee weapons have their own tab.',
+  melee: 'Left arm only (or the left back with the Weapon Bay upgrade). Charged attack is what you get by holding the button; Hits is how many strikes one swing lands.',
+  back: 'Shoulder weapons for either back slot. Max locks is how many targets one volley can lock on to.',
+  shields: 'Left back only. Guard values apply in the short window right after raising the shield (for the VE-61PSA scutum, its idle values instead).'
+};
 function ac6Specs() {
   const chips = h('div', { class: 'chips ac6-spec-chips', role: 'group', 'aria-label': 'Part category' },
     [['types', 'Weapon types'], ...Object.entries(AC6_SETS).map(([k, v]) => [k, v.name])].map(([k, label]) => h('button', {
@@ -621,15 +712,16 @@ function ac6Specs() {
     h('div', { class: 'ac6-row' }, search, h('span', { class: 'muted small' }, `${rows.length} of ${set.rows.length} · tap a heading to sort`)),
     h('div', { class: 'ac6-table-wrap' }, h('table', { class: 'ac6-table ac6-spec' },
       h('thead', {}, h('tr', {}, th('Name', 0), set.cols.map(([, label], i) => th(label, i + 1)))),
-      h('tbody', {}, rows.map((r) => h('tr', {}, h('th', { scope: 'row' }, r[0]), r.slice(1).map((v) => h('td', { class: typeof v === 'number' || v == null ? 'n' : '' }, ac6Fmt(v)))))))),
+      h('tbody', {}, rows.map((r) => h('tr', {}, h('th', { scope: 'row' }, r[0]), r.slice(1).map((v) => h('td', { class: typeof v === 'number' || v == null || /^[\d.,]+×\d+$/.test(v) ? 'n' : '' }, ac6Fmt(v)))))))),
     !rows.length ? h('p', { class: 'empty' }, 'Nothing matches that filter.') : null,
-    ac6Spec === 'weapons' ? h('p', { class: 'muted small' }, 'Arm-mounted weapons from the community table. Back units and melee weapons aren\u2019t listed yet: see the full database link below.') : null,
+    AC6_SPEC_NOTES[ac6Spec] ? h('p', { class: 'muted small' }, AC6_SPEC_NOTES[ac6Spec]) : null,
     ac6Source());
 }
 
 function ac6Source() {
   return h('p', { class: 'ac6-source muted small' },
-    'Part and weapon numbers: ', ac6Link(AC6_SRC, 'Armored Core VI wiki (wikidot)'), ' community tables, CC BY-SA 3.0. Default controls: ',
+    'Frame parts and arm weapons: ', ac6Link(AC6_SRC, 'Armored Core VI wiki (wikidot)'), ' community tables. Melee, back weapons and shields (patch 1.09): ',
+    ac6Link('https://armoredcore.fandom.com/wiki/ARMORED_CORE_VI_FIRES_OF_RUBICON/Parts', 'Armored Core Wiki (Fandom)'), '. Both CC BY-SA 3.0. Default controls: ',
     ac6Link('https://armoredcore6.wiki.fextralife.com/Controls', 'Fextralife AC6 wiki'), '. Balance patches up to ',
     ac6Link('https://www.bandainamcoent.com/news/armored-core-vi-fires-of-rubicon-patch-notes-v-1-08', '1.08/1.09'),
     ' may have changed some values: the in-game Assembly screen is the final word.');

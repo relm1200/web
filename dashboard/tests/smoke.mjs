@@ -120,7 +120,7 @@ await page.goto(pageUrl + '#today');
 assert.match(await page.textContent('#tile-itlab'), /\d+ links/);
 // Today tiles share the width evenly and stay balanced as tiles are added (app.js balanceHub)
 {
-  const rowsOf = () => page.evaluate(() => { const m = new Map(); for (const t of document.querySelectorAll('.hub .tile')) { const r = t.getBoundingClientRect(); const y = Math.round(r.top); m.set(y, (m.get(y) || 0) + 1); } return [...m.values()]; });
+  const rowsOf = () => page.evaluate(() => { const m = new Map(); for (const t of document.querySelectorAll('.hub .tile')) { const y = t.offsetTop; m.set(y, (m.get(y) || 0) + 1); } return [...m.values()]; }); // layout rows, unaffected by the rise-in animation
   const widths = await page.$$eval('.hub .tile', (ts) => ts.map((t) => Math.round(t.getBoundingClientRect().width)));
   assert.equal(new Set(widths).size, 1, 'tiles are equal width');
   assert.deepEqual(await rowsOf(), [7], 'seven tiles in one row');
@@ -1251,13 +1251,33 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   assert.ok(await page.locator('#ac6-b-booster').isDisabled(), 'tanks have built-in boosters');
   calc = await page.evaluate(() => ac6Calc());
   assert.equal(calc.load, 42170 - 1300, 'no booster weight on a tank');
+  await page.selectOption('#ac6-b-legs', 'LG-011 MELANDER');
+  // Melee in the left arm, missiles and a shield on the back: weights and EN loads add up
+  assert.deepEqual(await page.$$eval('#ac6-b-larm optgroup', (g) => g.map((x) => x.label)), ['Arm weapons', 'Melee weapons']);
+  assert.deepEqual(await page.$$eval('#ac6-b-lback optgroup', (g) => g.map((x) => x.label)), ['Back weapons', 'Shields']);
+  assert.equal(await page.locator('#ac6-b-rback optgroup').count(), 0, 'shields only fit the left back');
+  await page.selectOption('#ac6-b-larm', 'IA-C01W2: MOONLIGHT');
+  await page.selectOption('#ac6-b-rback', 'BML-G2/P05MLT-10');
+  await page.selectOption('#ac6-b-lback', 'VP-61PS');
+  calc = await page.evaluate(() => ac6Calc());
+  assert.equal(calc.load, 42170 - 1200 + 2200 + 5220 + 2700);
+  assert.equal(calc.armsLoad, 4760 - 1200 + 2200, 'melee counts toward arms load');
+  assert.equal(calc.enLoad, 1621 - 122 + 544 + 320 + 310);
+  assert.match(await page.textContent('.ac6-verdict'), /Ready to sortie/);
   await page.selectOption('#ac6-b-legs', 'NACHTREIHER/42E');
-  await page.fill('#ac6-b-backW', '9000'); await page.locator('#ac6-b-backW').dispatchEvent('change');
+  await page.selectOption('#ac6-b-rback', 'SB-033M MORLEY');
   assert.match(await page.textContent('.ac6-verdict'), /Over a limit/, 'over the legs load limit');
   await page.reload(); await page.waitForSelector('#ac6-guide'); await page.click('#ac6-tab-build');
   assert.equal(await page.locator('#ac6-b-legs').inputValue(), 'NACHTREIHER/42E', 'build saved on this device');
+  assert.equal(await page.locator('#ac6-b-rback').inputValue(), 'SB-033M MORLEY', 'back units saved too');
   await page.click('.ac6-plan button.ghost');
   assert.equal(await page.locator('#ac6-b-legs').inputValue(), 'LG-011 MELANDER');
+  assert.equal(await page.locator('#ac6-b-rback').inputValue(), '');
+  // A build saved before back units were listed still loads (old manual weight fields are dropped)
+  await page.evaluate(() => localStorage.setItem('secondbrain.ac6Build', JSON.stringify({ legs: 'NACHTREIHER/42E', backW: 9000, backEn: 300 })));
+  await page.reload(); await page.waitForSelector('#ac6-guide'); await page.click('#ac6-tab-build');
+  assert.equal((await page.evaluate(() => ac6Calc())).load, 42170, 'old manual back weight ignored');
+  await page.click('.ac6-plan button.ghost');
   // Parts & weapons: tables, filter and sorting, with the source credited
   await page.click('#ac6-tab-specs');
   assert.equal(await page.locator('.ac6-type-group').count(), 3);
@@ -1268,13 +1288,22 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await page.fill('#ac6-q', '');
   await page.click('.ac6-spec thead button:has-text("AP")');
   assert.equal(await page.locator('.ac6-spec tbody th').first().textContent(), 'LG-022T BORNEMISSZA', 'sorted by AP, highest first');
+  for (const [chip, n] of [['Melee weapons', 13], ['Back weapons', 40], ['Shields', 7]]) {
+    await page.click(`.ac6-spec-chips button:has-text("${chip}")`);
+    assert.equal(await page.locator('.ac6-spec tbody tr').count(), n, chip + ' rows');
+  }
+  await page.fill('#ac6-q', 'pile bunker');
+  assert.equal(await page.locator('.ac6-spec tbody tr').count(), 0, 'shields tab has no pile bunker');
+  await page.click('.ac6-spec-chips button:has-text("Melee weapons")');
+  assert.equal(await page.locator('.ac6-spec tbody tr').count(), 1, 'filter carries across tabs');
+  await page.fill('#ac6-q', '');
   assert.match(await page.textContent('.ac6-source'), /CC BY-SA 3\.0/);
-  assert.equal(await page.locator('.ac6-source a[target="_blank"][rel~="noopener"]').count(), 3);
+  assert.equal(await page.locator('.ac6-source a[target="_blank"][rel~="noopener"]').count(), 4);
   // The YouTube AC6 card links here
   await page.goto(pageUrl + '#youtube');
   await page.click('[data-ac6-open]');
   await page.waitForFunction(() => location.hash === '#entertainment');
-  assert.ok(await page.isVisible('#ac6-guide'));
+  await page.waitForSelector('#ac6-guide', { state: 'visible', timeout: 5000 });
   await page.evaluate(() => localStorage.removeItem('secondbrain.ac6Build'));
 }
 

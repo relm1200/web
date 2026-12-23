@@ -124,10 +124,10 @@ On **Watch & Play**, below your watch list, is a gamer's guide to *Armored Core 
 - **Overview**: what the game is, its modes, and tips for new pilots.
 - **Controls**: default layouts for PC (keyboard and mouse), PlayStation and Xbox, with a keyboard or controller diagram. On a phone the table shows only the platform you pick.
 - **Moves**: boosting, Quick Boost, Assault Boost, stagger, charge shots, melee, repair kits, scan, Core Expansions and weapon bays. Inputs follow your platform. Also shows the four leg types.
-- **Build planner**: pick frame parts, inner parts and arm weapons to see total load, EN load and arms load against their limits, the same checks the Garage makes before a sortie. Your build is saved on this device only, as `secondbrain.ac6Build`. Back units and melee weapons aren't in the lists yet; type their weight and EN load in by hand.
-- **Parts & weapons**: every weapon type, plus sortable, filterable stat tables for arm weapons, heads, cores, arms, legs, boosters, FCS and generators.
+- **Build planner**: pick frame parts, inner parts, arm weapons (melee in the left arm) and both back units (shields in the left back only) to see total load, EN load and arms load against their limits, the same checks the Garage makes before a sortie. Your build is saved on this device only, as `secondbrain.ac6Build`. Arm weapons moved to a back slot with the Weapon Bay upgrade aren't covered.
+- **Parts & weapons**: every weapon type, plus sortable, filterable stat tables for arm weapons, melee weapons (13), back weapons (40), shields (7), heads, cores, arms, legs, boosters, FCS and generators.
 
-All text is original and every diagram was drawn for this page; there is no game art or logos. Stats come from the community tables at armoredcore6.wikidot.com (CC BY-SA 3.0). Default controls come from the Fextralife AC6 wiki. Patches up to 1.09 may have changed some numbers, so the in-game Assembly screen is the final word.
+All text is original and every diagram was drawn for this page; there is no game art or logos. Frame parts and arm weapons come from the community tables at armoredcore6.wikidot.com. Melee weapons, back weapons and shields come from the Armored Core Wiki on Fandom at patch 1.09. Both are CC BY-SA 3.0. Default controls come from the Fextralife AC6 wiki. Patches up to 1.09 may have changed some numbers, so the in-game Assembly screen is the final word.
 
 ## Chat
 
