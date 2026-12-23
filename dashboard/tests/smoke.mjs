@@ -1204,6 +1204,64 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await tctx.close();
 }
 
+// ---------------- All about Armored Core VI guide (ac6.js) on Watch & Play ----------------
+{
+  await page.goto(pageUrl + '#entertainment');
+  await page.evaluate(() => localStorage.removeItem('secondbrain.ac6Build'));
+  await page.waitForSelector('#ac6-guide');
+  assert.deepEqual(await page.$$eval('#ac6-tabs button', (b) => b.map((x) => x.textContent)), ['Overview', 'Controls', 'Moves', 'Build planner', 'Parts & weapons']);
+  assert.ok(!(await page.textContent('#ac6-body')).includes('[object'), 'overview renders cleanly');
+  // Controls: all three platforms, PC defaults from the in-game key list
+  await page.click('#ac6-tab-controls');
+  assert.equal(await page.locator('.ac6-ctl tbody tr').count(), 19);
+  const row = (a) => page.$$eval('.ac6-ctl tbody tr', (rs, a) => rs.map((r) => [...r.children].map((c) => c.textContent)).find((r) => r[0] === a), a);
+  assert.deepEqual(await row('Quick Boost'), ['Quick Boost', 'Shift', '□', 'X']);
+  assert.deepEqual(await row('Repair Kit'), ['Repair Kit', 'C', 'D-pad ↑', 'D-pad ↑']);
+  assert.ok(await page.isVisible('.ac6-keys'), 'PC shows the keyboard picture');
+  await page.click('.ac6-pads button:nth-child(3)');
+  assert.ok(await page.isVisible('.ac6-pad svg'), 'Xbox shows the controller diagram');
+  assert.match(await page.textContent('.ac6-zones'), /RT Right-hand weapon/);
+  // Moves follow the chosen platform
+  await page.click('#ac6-tab-moves');
+  assert.equal(await page.locator('.ac6-move').count(), 12);
+  assert.equal(await page.locator('.ac6-move').first().locator('kbd').textContent(), 'B');
+  // Build planner: the Garage's own load and EN checks
+  await page.click('#ac6-tab-build');
+  let calc = await page.evaluate(() => ac6Calc());
+  assert.equal(calc.load, 42170); assert.equal(calc.loadLimit, 60520);
+  assert.equal(calc.enLoad, 1621); assert.equal(calc.enOut, 2730);
+  assert.match(await page.textContent('.ac6-verdict'), /Ready to sortie/);
+  await page.selectOption('#ac6-b-legs', 'LG-022T BORNEMISSZA');
+  assert.ok(await page.locator('#ac6-b-booster').isDisabled(), 'tanks have built-in boosters');
+  calc = await page.evaluate(() => ac6Calc());
+  assert.equal(calc.load, 42170 - 1300, 'no booster weight on a tank');
+  await page.selectOption('#ac6-b-legs', 'NACHTREIHER/42E');
+  await page.fill('#ac6-b-backW', '9000'); await page.locator('#ac6-b-backW').dispatchEvent('change');
+  assert.match(await page.textContent('.ac6-verdict'), /Over a limit/, 'over the legs load limit');
+  await page.reload(); await page.waitForSelector('#ac6-guide'); await page.click('#ac6-tab-build');
+  assert.equal(await page.locator('#ac6-b-legs').inputValue(), 'NACHTREIHER/42E', 'build saved on this device');
+  await page.click('.ac6-plan button.ghost');
+  assert.equal(await page.locator('#ac6-b-legs').inputValue(), 'LG-011 MELANDER');
+  // Parts & weapons: tables, filter and sorting, with the source credited
+  await page.click('#ac6-tab-specs');
+  assert.equal(await page.locator('.ac6-type-group').count(), 3);
+  await page.click('.ac6-spec-chips button:has-text("Legs")');
+  assert.equal(await page.locator('.ac6-spec tbody tr').count(), 25);
+  await page.fill('#ac6-q', 'tetrapod');
+  assert.equal(await page.locator('.ac6-spec tbody tr').count(), 3);
+  await page.fill('#ac6-q', '');
+  await page.click('.ac6-spec thead button:has-text("AP")');
+  assert.equal(await page.locator('.ac6-spec tbody th').first().textContent(), 'LG-022T BORNEMISSZA', 'sorted by AP, highest first');
+  assert.match(await page.textContent('.ac6-source'), /CC BY-SA 3\.0/);
+  assert.equal(await page.locator('.ac6-source a[target="_blank"][rel~="noopener"]').count(), 3);
+  // The YouTube AC6 card links here
+  await page.goto(pageUrl + '#youtube');
+  await page.click('[data-ac6-open]');
+  await page.waitForFunction(() => location.hash === '#entertainment');
+  assert.ok(await page.isVisible('#ac6-guide'));
+  await page.evaluate(() => localStorage.removeItem('secondbrain.ac6Build'));
+}
+
 // ---------------- Phones (Samsung Galaxy sizes): phone layout from mobile.js ----------------
 for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 412, 915]]) {
   const pctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
@@ -1224,6 +1282,15 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   await pp.waitForFunction(() => location.hash === '#itlab');
   await pp.waitForTimeout(100);
   assert.ok(await pp.isVisible('#view-itlab'), name + ': IT Lab tile opens IT Lab');
+  // AC6 guide: controls table shows one platform, nothing wider than the screen
+  await pp.goto(pageUrl + '#entertainment');
+  await pp.waitForSelector('#ac6-guide');
+  await pp.tap('#ac6-tab-controls');
+  assert.equal(await pp.locator('.ac6-ctl thead th:visible').count(), 2, name + ': AC6 controls show one platform');
+  for (const t of ['controls', 'build', 'specs']) {
+    await pp.tap('#ac6-tab-' + t);
+    assert.ok(await pp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), name + ': AC6 ' + t + ' fits the screen');
+  }
   await pp.goto(pageUrl + '#today');
   // More sheet lists the other pages and the tools, and navigates
   await pp.tap('#nav-more');

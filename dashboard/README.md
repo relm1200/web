@@ -115,6 +115,18 @@ A page just for IT (menu → **IT Lab**):
 - **Filter** searches every link and command at once (try "dns", "drivers" or "Python").
 - **Fix-it commands** (about 95) for Windows, PowerShell, networking, drives & hardware and Linux, each with a **Copy** button and a note on what it does. Those that need an administrator prompt are marked *Admin*.
 
+## All about Armored Core VI
+
+On **Watch & Play**, below your watch list, is a gamer's guide to *Armored Core VI: Fires of Rubicon*. The YouTube page's AC6 card links to it.
+
+- **Overview**: what the game is, its modes, and tips for new pilots.
+- **Controls**: default layouts for PC (keyboard and mouse), PlayStation and Xbox, with a keyboard or controller diagram. On a phone the table shows only the platform you pick.
+- **Moves**: boosting, Quick Boost, Assault Boost, stagger, charge shots, melee, repair kits, scan, Core Expansions and weapon bays. Inputs follow your platform. Also shows the four leg types.
+- **Build planner**: pick frame parts, inner parts and arm weapons to see total load, EN load and arms load against their limits, the same checks the Garage makes before a sortie. Your build is saved on this device only, as `secondbrain.ac6Build`. Back units and melee weapons aren't in the lists yet; type their weight and EN load in by hand.
+- **Parts & weapons**: every weapon type, plus sortable, filterable stat tables for arm weapons, heads, cores, arms, legs, boosters, FCS and generators.
+
+All text is original and every diagram was drawn for this page; there is no game art or logos. Stats come from the community tables at armoredcore6.wikidot.com (CC BY-SA 3.0). Default controls come from the Fextralife AC6 wiki. Patches up to 1.09 may have changed some numbers, so the in-game Assembly screen is the final word.
+
 ## Chat
 
 Press **Ask** (bottom right, or Ctrl+J) to chat with an assistant that sees your tasks, Top 3, schedule, projects and note titles, and can make changes for you: add a task, tick one off, add a time block, set a Top 3 slot, save a note to the Inbox, or search your notes. Each change shows as a ✓ line in the chat.
