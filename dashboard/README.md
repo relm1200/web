@@ -41,6 +41,7 @@ The dashboard folder includes `Dockerfile` and `compose.yaml`, which run Chadwic
 - **Bring your data:** browsers keep data separately for each address, so the new address starts empty. Use **⤓ Export** on your old copy and **⤒ Import** at localhost:8080, or connect **⇅ Sync**. The theme, Gemini key, music files and Armored Core build don't come across; set them again.
 - **Start with your PC:** in Docker Desktop, tick **Settings › General › Start Docker Desktop when you sign in**. The container restarts by itself after that.
 - **Update:** copy in the new files, then run `docker compose up -d --build` again. Your data stays in the browser, so updates don't touch it.
+- **Keep it patched:** the image uses `nginx:alpine-slim` and applies the latest Alpine security fixes when it's built. About once a month, or whenever a scan such as `docker scout cves dashboard-chadwick-core:latest` flags something, run `docker compose build --pull --no-cache` and then `docker compose up -d`.
 - **Stop:** `docker compose down`.
 - **Phone or tablet:** they can open `http://<this PC's IP>:8080` on home Wi-Fi while the PC is on. Offline mode only works on `localhost` or https addresses.
 
