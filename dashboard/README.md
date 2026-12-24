@@ -30,6 +30,20 @@ Installing needs the page to be served from `http://localhost` or an `https://` 
 from a tablet, host the `dashboard/` folder on any static host (GitHub Pages, Netlify, Cloudflare
 Pages), or serve it on your home network.
 
+## Run it in Docker (optional)
+
+The dashboard folder includes `Dockerfile` and `compose.yaml`, which run Chadwick Core in a small web-server container at the same address every time. `.dockerignore` leaves the tests, build tools and notes out of the container.
+
+1. Install **Docker Desktop** (free for personal use) and wait until it says *Engine running*.
+2. Open PowerShell in the `dashboard` folder. In Windows 11, right-click an empty area of the folder and choose **Open in Terminal**.
+3. Run `docker compose up -d --build`, then open **http://localhost:8080**.
+
+- **Bring your data:** browsers keep data separately for each address, so the new address starts empty. Use **⤓ Export** on your old copy and **⤒ Import** at localhost:8080, or connect **⇅ Sync**. The theme, Gemini key, music files and Armored Core build don't come across; set them again.
+- **Start with your PC:** in Docker Desktop, tick **Settings › General › Start Docker Desktop when you sign in**. The container restarts by itself after that.
+- **Update:** copy in the new files, then run `docker compose up -d --build` again. Your data stays in the browser, so updates don't touch it.
+- **Stop:** `docker compose down`.
+- **Phone or tablet:** they can open `http://<this PC's IP>:8080` on home Wi-Fi while the PC is on. Offline mode only works on `localhost` or https addresses.
+
 ## Use it inside Claude (no GitHub setup)
 
 The same dashboard also runs as a private page in your Claude account:
