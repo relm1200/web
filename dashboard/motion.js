@@ -26,7 +26,7 @@ function arcPoint(t) {
   const u = 1 - t;
   return { x: u * u * 2 + 2 * u * t * 50 + t * t * 98, y: u * u * 40 + 2 * u * t * -36 + t * t * 40 };
 }
-const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+// toMin(hhmm) comes from app.js (loaded first)
 const dayX = (m) => 3 + Math.min(1, Math.max(0, (m - SKY_START) / (SKY_END - SKY_START))) * 94;
 
 function makeStars(box) {
@@ -198,7 +198,7 @@ function renderWeek() {
 function animateView(view) {
   const section = document.getElementById('view-' + view);
   if (!section || REDUCED.matches) return;
-  const items = [...section.querySelectorAll('.tile, .grid > .card, .proj-col, .mm-card, .yt-hub')].slice(0, 16);
+  const items = [...section.querySelectorAll('.dayline, .tile, .grid > .card, .proj-col, .mm-card, .yt-hub')].slice(0, 16);
   items.forEach((el, i) => el.style.setProperty('--i', i));
   section.classList.remove('view-enter');
   void section.offsetWidth; // restart the animation

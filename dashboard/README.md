@@ -157,6 +157,8 @@ Press **Ask** (bottom right, or Ctrl+J) to chat with an assistant that sees your
 The Today page moves with your day (`motion.js`):
 
 - **Sky** in Today's schedule: it follows the clock (sunrise, daytime, golden hour, night). The sun or moon travels an arc, stars come out at night, and your blocks sit as pins along the day, with the current and next ones labelled and a line for now.
+- **Your day** (top of Today): a full-width hour strip with today's time blocks and timed tasks as pills (dashed pills are tasks), a glowing "now" line and a "Now / Next … in 25 min" line. Click any time on the strip, or **+ Add block**, to add a block there. Pills that would touch stack in a second row.
+- **Add bar, Auto mode** (the default): type naturally and it shows how the line will be added before you press Enter. A time makes an event on that day ("dentist Tue 4pm", "lunch 12:30", "call mom at 4"; a time already past today means tomorrow). A date alone makes a task due then ("pay rent dec 28", "groceries tomorrow"). Anything else goes to the Inbox. Start with "todo" to force a task, or "note:" to force a note; pick Note or Task in the menu to skip the reading.
 - **Sunrise meter** on Top 3: a sun rises over a horizon as you finish your priorities (with "2 of 3 done"), and its rays turn when all are done.
 - **Your week**: a Monday-to-Sunday grid of tasks done, focus minutes and Top 3, with bars that fill toward each day's goal (5 tasks, 120 focus minutes, all of your Top 3) and totals that count up. Tasks come from your synced data; focus and Top 3 history is kept on each device (`secondbrain.weeklog`, 60 days).
 - **Motion**: ticking something off sets off a small spark burst, cards rise in when a page opens, Today tiles tilt toward the pointer, the focus timer glows while it runs, and gold or ember motes drift behind Volcano and Ember.
@@ -214,7 +216,7 @@ The heading font is DM Serif Display (SIL Open Font License, see `fonts/OFL-DM-S
 
 | Section | What it does |
 |---|---|
-| **Today** | Shortcut tiles, Top 3 priorities, focus timer (Pomodoro), tasks with due date, time, priority and reminder, today's schedule with a "Now" marker, upcoming reminders, Inbox |
+| **Today** | Greeting (click **+ your name** to add your name), a **Your day** timeline, slim shortcut tiles, Top 3 priorities, focus timer (Pomodoro), tasks with due date, time, priority and reminder, today's schedule with a "Now" marker, upcoming reminders, Inbox |
 | **Calendar** | Month view of tasks and time blocks. Click a day to plan it, drag a task to another day to reschedule, schedule unscheduled tasks with one click |
 | **Brain** | Notes organized as Inbox, Projects, Areas, Resources and Archive, with tags, pinning and search |
 | **Watch & Play** | Movies, shows, games, books and podcasts with a status and a 1–5 star rating |

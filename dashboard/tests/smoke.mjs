@@ -58,6 +58,47 @@ assert.equal(await page.locator('#task-list li:not(.empty)').count(), 4);
 await page.locator('#task-list li', { hasText: 'Ship dashboard' }).locator('input[type=checkbox]').click();
 assert.equal(await page.locator('#task-list li:not(.empty)').count(), 3);
 
+// Add bar in Auto mode reads dates and times (app.js parseQuick)
+{
+  const now = new Date(2026, 11, 23, 13, 31); // a Wednesday afternoon
+  const pq = (s) => page.evaluate(([s, t]) => parseQuick(s, new Date(t)), [s, now.getTime()]);
+  assert.deepEqual(await pq('dentist Tue 4pm'), { kind: 'event', date: '2026-12-29', time: '16:00', label: 'Dentist' });
+  assert.deepEqual(await pq('standup 9am'), { kind: 'event', date: '2026-12-24', time: '09:00', label: 'Standup' }, 'a time already past means tomorrow');
+  assert.deepEqual(await pq('call mom at 4'), { kind: 'event', date: '2026-12-23', time: '16:00', label: 'Call mom' });
+  assert.deepEqual(await pq('pay rent dec 28'), { kind: 'task', due: '2026-12-28', time: '', label: 'Pay rent' });
+  assert.deepEqual(await pq('haircut 1/5 at 2pm'), { kind: 'event', date: '2027-01-05', time: '14:00', label: 'Haircut' });
+  assert.equal((await pq('todo buy milk')).kind, 'task');
+  assert.equal((await pq('sat down with the team')).kind, 'note', 'short day names in ordinary words stay notes');
+  assert.equal((await pq('wake 13pm')).kind, 'note', 'impossible times are not read');
+  await page.selectOption('#capture-kind', 'auto');
+  await page.fill('#capture-input', 'Vet appointment tomorrow 10:15am');
+  assert.match(await page.textContent('#capture-hint'), /Event · Tomorrow · 10:15/);
+  await page.press('#capture-input', 'Enter');
+  assert.equal(await page.inputValue('#capture-input'), '');
+  const vet = await page.evaluate(() => state.schedule.find((b) => b.label === 'Vet appointment'));
+  assert.ok(vet && vet.time === '10:15' && vet.date === await page.evaluate(() => dateKey(addDays(new Date(), 1))), 'event added for tomorrow');
+}
+// Greeting name
+await page.click('#name-btn');
+await page.fill('.name-input', 'Keith');
+await page.press('.name-input', 'Enter');
+assert.match(await page.textContent('.greet h1'), /, Keith$/);
+assert.equal(await page.evaluate(() => state.settings.name), 'Keith');
+// Your day timeline: add a block from the strip, see it as a pill with what's next
+await page.click('#dl-add');
+assert.ok(await page.isVisible('#dl-form'));
+await page.fill('#dl-time', '23:30');
+await page.fill('#dl-label', 'Late call');
+await page.press('#dl-label', 'Enter');
+assert.ok(await page.isHidden('#dl-form'));
+assert.equal(await page.locator('#dl-track .dl-item', { hasText: 'Late call' }).count(), 1);
+assert.match(await page.textContent('#dl-summary'), /1 block/);
+assert.match(await page.textContent('#dl-next'), /Next: Late call at/);
+await page.locator('#dl-track').click({ position: { x: 30, y: 60 } });
+assert.ok(/^\d\d:[0-5][05]$/.test(await page.inputValue('#dl-time')), 'clicking the strip picks a time');
+await page.click('#dl-cancel');
+await page.evaluate(() => { state.schedule = state.schedule.filter((b) => b.label !== 'Late call' && b.label !== 'Vet appointment'); commit(); });
+
 // Top 3 + schedule
 await page.fill('.top3-text[data-i="0"]', 'Finish report');
 await page.fill('#block-time', '00:01');

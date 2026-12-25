@@ -49,3 +49,4 @@ importance/urgency split, time estimates with a free-time total, and forgiving h
 5. Are reminders currently too many, too few or about right?
 6. Willing to enter time estimates on tasks?
 7. Should new tools replace Today cards, live behind a Plan/Review mode, or both?
+   *Settled (Dec 2026):* new planning tools go at the top of Today, and the existing cards stay below. The first ones are the "Your day" timeline and the add bar's Auto mode, with slim shortcut tiles between them and the cards.

@@ -104,17 +104,20 @@
       <button type="button" class="m-ask" id="m-ask" aria-label="Ask (chat)"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Ask</span></button>
     </div>
     <header class="topbar">
-      <div>
-        <h1 id="greeting">Hello</h1>
+      <div class="greet">
+        <h1><span id="greeting">Hello</span><span id="greet-name"></span></h1>
+        <button type="button" id="name-btn" class="name-btn" aria-label="Add your name to the greeting">+ your name</button>
         <p id="today-date" class="muted"></p>
       </div>
       <form id="capture-form" class="capture" autocomplete="off">
         <select id="capture-kind" aria-label="Capture as">
+          <option value="auto" selected>Auto</option>
           <option value="note">Note</option>
           <option value="task">Task</option>
         </select>
-        <input id="capture-input" placeholder="Capture anything…  (Ctrl+K)" aria-label="Quick capture" maxlength="500" required>
+        <input id="capture-input" placeholder="Add anything: “dentist Tue 4pm” or an idea  (Ctrl+K)" aria-label="Quick capture" aria-describedby="capture-hint" maxlength="500" required>
         <button class="primary" type="submit">Add</button>
+        <div id="capture-hint" class="capture-hint" aria-live="polite"></div>
       </form>
     </header>
 
@@ -132,6 +135,23 @@
     <!-- TODAY -->
     <section class="view" id="view-today" data-view="today" aria-labelledby="h-today">
       <h2 id="h-today" class="sr-only">Today</h2>
+      <article class="card dayline" id="dayline" aria-labelledby="h-dayline">
+        <div class="card-head">
+          <h3 id="h-dayline"><svg class="ic ttl" aria-hidden="true"><use href="#i-today"/></svg>Your day</h3>
+          <span id="dl-summary" class="dl-summary"></span>
+          <button type="button" id="dl-add" class="ghost dl-add">+ Add block</button>
+        </div>
+        <div class="dl-scroll" id="dl-scroll">
+          <div class="dl-track" id="dl-track" title="Click a time to add a block"></div>
+        </div>
+        <form id="dl-form" class="dl-form inline-form" autocomplete="off" hidden>
+          <input type="time" id="dl-time" required aria-label="Time">
+          <input id="dl-label" placeholder="What's happening?" required maxlength="120" aria-label="Activity">
+          <button class="primary" type="submit">Add</button>
+          <button class="ghost" type="button" id="dl-cancel">Cancel</button>
+        </form>
+        <p id="dl-next" class="dl-next"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span id="dl-next-text"></span></p>
+      </article>
       <nav class="hub" aria-label="Shortcuts">
         <a class="tile t-cal" href="#calendar"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span><span class="tile-name">Calendar</span><span class="tile-sub" id="tile-cal"></span></a>
         <a class="tile t-brain" href="#brain"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-brain"/></svg></span><span class="tile-name">Brain</span><span class="tile-sub" id="tile-brain"></span></a>

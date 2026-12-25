@@ -409,6 +409,12 @@ function renderHeader() {
   const now = new Date();
   const hr = now.getHours();
   $('#greeting').textContent = hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  const name = String(state.settings.name || '').trim();
+  $('#greet-name').textContent = name ? ', ' + name : '';
+  const nb = $('#name-btn');
+  nb.textContent = name ? '✎' : '+ your name';
+  nb.classList.toggle('set', !!name);
+  nb.setAttribute('aria-label', name ? 'Change the name in the greeting' : 'Add your name to the greeting');
   $('#today-date').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   $('#clock').textContent = now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
@@ -950,6 +956,196 @@ function renderSchedule() {
   )));
   if (!blocks.length) list.append(h('li', { class: 'empty' }, 'Plan your day in blocks: e.g. 9:00 Deep work, 12:30 Lunch, 14:00 Email.'));
   if (typeof renderSky === 'function') renderSky(blocks); // motion.js: the living sky
+  renderDayline();
+}
+
+/* ---------------- Today: Your day (horizontal timeline) ----------------
+   Today's time blocks (about an hour each, or up to the next block) and timed tasks as pills
+   on an hour strip, with a "now" line and what's next. Click the strip to add a block there. */
+const toMin = (hhmm) => { const [a, b] = hhmm.split(':').map(Number); return a * 60 + b; };
+const fromMin = (m) => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
+function fmtDur(m) {
+  if (m < 60) return `${m} min`;
+  const hh = Math.floor(m / 60), mm = m % 60;
+  return mm ? `${hh} h ${mm} min` : `${hh} h`;
+}
+function daylineItems(day = dateKey()) {
+  const blocks = blocksOn(day);
+  const items = blocks.map((b, i) => {
+    const start = toMin(b.time);
+    const next = blocks.slice(i + 1).find((x) => toMin(x.time) > start);
+    const dur = Math.max(20, Math.min(60, next ? toMin(next.time) - start : 60));
+    return { kind: 'block', label: b.label, time: b.time, start, end: start + dur };
+  });
+  state.tasks.filter((t) => !t.done && t.due === day && t.time)
+    .forEach((t) => items.push({ kind: 'task', label: t.text, time: t.time, start: toMin(t.time), end: toMin(t.time) + 30 }));
+  items.sort((a, b) => a.start - b.start || (a.kind === 'block' ? -1 : 1));
+  return items;
+}
+// Items that would touch on screen (pills have a minimum width) stack in lanes
+function daylineLanes(items, minDur) {
+  const laneEnd = [];
+  for (const it of items) {
+    let l = laneEnd.findIndex((e) => e <= it.start);
+    if (l < 0) { l = laneEnd.length; laneEnd.push(0); }
+    laneEnd[l] = Math.max(it.end, it.start + minDur);
+    it.lane = l;
+  }
+  return Math.max(1, laneEnd.length);
+}
+let dlRange = [7, 22];
+function renderDayline() {
+  const track = $('#dl-track');
+  if (!track) return;
+  const now = new Date();
+  const nowM = now.getHours() * 60 + now.getMinutes();
+  const items = daylineItems();
+  let from = 7, to = 22;
+  for (const it of items) { from = Math.min(from, Math.floor(it.start / 60)); to = Math.max(to, Math.ceil(it.end / 60)); }
+  if (now.getHours() >= 5) { from = Math.min(from, now.getHours()); to = Math.max(to, now.getHours() + 1); }
+  from = Math.max(0, from); to = Math.min(24, to);
+  dlRange = [from, to];
+  const span = (to - from) * 60;
+  const pct = (m) => ((m - from * 60) / span) * 100;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const innerW = Math.max(track.clientWidth, 640) - 2.2 * rem;
+  const lanes = daylineLanes(items, ((5.4 * rem + 6) / innerW) * span); // 5.4rem is the pill's minimum width
+  const setL = (el, m) => { el.style.setProperty('--l', pct(m).toFixed(3)); return el; }; // 0-100, placed by CSS inside the track's padding
+
+  const hours = [];
+  for (let hr = from; hr <= to; hr++) {
+    const lbl = hr === 24 ? '' : new Date(2000, 0, 1, hr).toLocaleTimeString(undefined, { hour: 'numeric' });
+    hours.push(setL(h('span', { class: 'dl-hour' + (hr % 2 ? ' odd' : '') + (hr === to ? ' last' : '') }, lbl), hr * 60));
+  }
+  const pills = items.map((it) => {
+    const state_ = it.end <= nowM ? 'past' : it.start <= nowM ? 'now' : '';
+    const el = h('li', { class: `dl-item ${it.kind} ${state_}`.trim(), title: `${formatTime(it.time)}  ${it.label}${it.kind === 'task' ? ' (task)' : ''}` },
+      h('span', { class: 'dl-label' }, it.label),
+      h('span', { class: 'dl-time' }, formatTime(it.time)));
+    setL(el, it.start);
+    el.style.setProperty('--w', (((it.end - it.start) / span) * 100).toFixed(3));
+    el.style.setProperty('--lane', it.lane);
+    return el;
+  });
+  const showNow = nowM >= from * 60 && nowM <= to * 60;
+  track.style.setProperty('--lanes', lanes);
+  track.replaceChildren(
+    h('div', { class: 'dl-hours', 'aria-hidden': 'true' }, hours),
+    h('ul', { class: 'dl-items', 'aria-label': "Today's timeline" }, pills),
+    showNow ? setL(h('span', { class: 'dl-now', 'aria-hidden': 'true' }), nowM) : null,
+  );
+
+  const nBlocks = items.filter((i) => i.kind === 'block').length, nTasks = items.length - nBlocks;
+  $('#dl-summary').textContent = items.length
+    ? [nBlocks && `${nBlocks} block${nBlocks === 1 ? '' : 's'}`, nTasks && `${nTasks} timed task${nTasks === 1 ? '' : 's'}`].filter(Boolean).join(' · ')
+    : '';
+  const cur = items.filter((i) => i.start <= nowM && i.end > nowM).pop();
+  const next = items.find((i) => i.start > nowM);
+  const parts = [];
+  if (cur) parts.push(`Now: ${cur.label}`);
+  if (next) parts.push(`Next: ${next.label} at ${formatTime(next.time)}, in ${fmtDur(next.start - nowM)}`);
+  else if (items.length) parts.push(cur ? 'Nothing after this today.' : 'That’s everything on today’s timeline.');
+  else parts.push('Nothing on your day yet. Click a time on the strip, or type “lunch 12:30” in the add bar.');
+  $('#dl-next-text').textContent = parts.join('  ·  ');
+  $('#dl-next').classList.toggle('soon', !!next && next.start - nowM <= 30);
+
+  // Phones: the strip scrolls sideways, so start with "now" in view
+  const sc = $('#dl-scroll');
+  if (sc.scrollWidth > sc.clientWidth + 4 && !sc.dataset.placed && !$('#view-today').hidden) {
+    sc.dataset.placed = '1';
+    sc.scrollLeft = Math.max(0, (pct(nowM) / 100) * sc.scrollWidth - sc.clientWidth / 3);
+  }
+}
+function openDaylineForm(time) {
+  const f = $('#dl-form');
+  f.hidden = false;
+  $('#dl-time').value = time;
+  $('#dl-label').focus();
+}
+
+/* ---------------- Add bar: reads "dentist Tue 4pm" ----------------
+   A time makes an event (a time block) on that day, a date alone makes a task due then,
+   anything else is a note for the Inbox. "todo …" or "task: …" forces a task. */
+const QP_DAYS = /(?:^|\s)(on\s+)?(next\s+)?(sun(?:day)?|mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:rs?(?:day)?)?|fri(?:day)?|sat(?:urday)?)\.?(?=[\s,.!?]|$)/i;
+const QP_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+function parseQuick(text, now = new Date()) {
+  let s = ' ' + String(text).replace(/\s+/g, ' ').trim() + ' ';
+  let force = '';
+  s = s.replace(/^\s(todo|task)\b:?\s*/i, () => { force = 'task'; return ' '; })
+       .replace(/^\s(note|idea)\b:\s*/i, () => { force = 'note'; return ' '; });
+  const take = (re, fn) => { const m = s.match(re); if (!m || fn(m) === false) return false; s = s.replace(m[0], ' '); return true; };
+  let time = '', date = null;
+  const at = '(?:^|\\s)(?:at\\s+|@\\s*)?';
+  take(new RegExp(at + '(\\d{1,2})(?::([0-5]\\d))?\\s*(a\\.?m\\.?|p\\.?m\\.?|a|p)(?=[\\s,.!?]|$)', 'i'), (m) => {
+    const n = +m[1]; if (n < 1 || n > 12) return false;
+    time = `${pad((n % 12) + (/^p/i.test(m[3]) ? 12 : 0))}:${m[2] || '00'}`;
+  })
+  || take(new RegExp(at + '([01]?\\d|2[0-3]):([0-5]\\d)(?=[\\s,.!?]|$)'), (m) => { time = `${pad(+m[1])}:${m[2]}`; })
+  || take(/(?:^|\s)(?:at\s+)?(noon|midday)(?=[\s,.!?]|$)/i, () => { time = '12:00'; })
+  || take(/(?:^|\s)at\s+(\d{1,2})(?=[\s,.!?]|$)/i, (m) => {
+    const n = +m[1]; if (n < 1 || n > 12) return false;
+    time = `${pad(n < 7 ? n + 12 : n)}:00`; // "at 4" means 4 PM, "at 9" means 9 AM
+  });
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  take(/(?:^|\s)(today|tonight)(?=[\s,.!?]|$)/i, () => { date = today; })
+  || take(/(?:^|\s)(tomorrow|tmrw|tmr)(?=[\s,.!?]|$)/i, () => { date = addDays(today, 1); })
+  || take(QP_DAYS, (m) => {
+    // Short forms ("sat", "sun") also mean ordinary words, so they count only with a time,
+    // after "on" or "next", or as the last word
+    const atEnd = m.index + m[0].length >= s.trimEnd().length;
+    if (!/day$/i.test(m[3]) && !m[1] && !m[2] && !time && !atEnd) return false;
+    const wd = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(m[3].slice(0, 3).toLowerCase());
+    const diff = (wd - today.getDay() + 7) % 7;
+    date = addDays(today, m[2] ? (diff || 7) : diff);
+  })
+  || take(/(?:^|\s)(?:on\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?=[\s,.!?]|$)/i, (m) => {
+    date = monthDay(QP_MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()), +m[2], today); return !!date;
+  })
+  || take(/(?:^|\s)(?:on\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?(?=[\s,.!?]|$)/i, (m) => {
+    date = monthDay(QP_MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()), +m[1], today); return !!date;
+  })
+  || take(/(?:^|\s)(?:on\s+)?(\d{4})-(\d{2})-(\d{2})(?=[\s,.!?]|$)/, (m) => {
+    const d = new Date(+m[1], +m[2] - 1, +m[3]); if (d.getMonth() !== +m[2] - 1) return false; date = d;
+  })
+  || take(/(?:^|\s)(?:on\s+)?(\d{1,2})\/(\d{1,2})(?=[\s,.!?]|$)/, (m) => { date = monthDay(+m[1] - 1, +m[2], today); return !!date; });
+
+  let label = s.replace(/\s+/g, ' ').trim()
+    .replace(/^(?:at|on|by|for|from)\s+/i, '').replace(/\s+(?:at|on|by|for|from)$/i, '')
+    .replace(/^[\s,.;:–-]+|[\s,;:–-]+$/g, '');
+  if (!label) label = String(text).trim();
+  label = label.charAt(0).toUpperCase() + label.slice(1);
+  if (force === 'note') return { kind: 'note', label: String(text).trim() };
+  if (time && force !== 'task') {
+    if (!date) date = toMin(time) < now.getHours() * 60 + now.getMinutes() ? addDays(today, 1) : today; // a time already past means tomorrow
+    return { kind: 'event', date: dateKey(date), time, label: label.slice(0, 120) };
+  }
+  if (date || force === 'task') return { kind: 'task', due: date ? dateKey(date) : '', time: date ? time : '', label: label.slice(0, 200) };
+  return { kind: 'note', label: String(text).trim() };
+}
+function monthDay(mi, d, today) {
+  if (mi < 0 || mi > 11 || d < 1 || d > 31) return null;
+  let x = new Date(today.getFullYear(), mi, d);
+  if (x.getMonth() !== mi) return null;
+  if (x < today) x = new Date(today.getFullYear() + 1, mi, d); // a date already past means next year
+  return x;
+}
+function quickDayLabel(key) {
+  const today = dateKey();
+  if (key === today) return 'Today';
+  if (key === dateKey(addDays(new Date(), 1))) return 'Tomorrow';
+  return parseDateKey(key).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+}
+function describeQuick(p) {
+  if (p.kind === 'event') return `Event · ${quickDayLabel(p.date)} · ${formatTime(p.time)} · “${p.label}”`;
+  if (p.kind === 'task') return `Task${p.due ? ' due ' + quickDayLabel(p.due) : ''}${p.time ? ' at ' + formatTime(p.time) : ''} · “${p.label}”`;
+  return 'Note for your Inbox';
+}
+function renderCaptureHint() {
+  const hint = $('#capture-hint');
+  const text = $('#capture-input').value.trim();
+  const on = $('#capture-kind').value === 'auto' && !!text;
+  hint.textContent = on ? 'Adds as: ' + describeQuick(parseQuick(text)) : '';
+  hint.classList.toggle('on', on);
 }
 function formatTime(hhmm) {
   const [hh, mm] = hhmm.split(':').map(Number);
@@ -2210,7 +2406,15 @@ function init() {
     const input = $('#capture-input');
     const text = input.value.trim();
     if (!text) return;
-    if ($('#capture-kind').value === 'task') {
+    const kind = $('#capture-kind').value;
+    const p = kind === 'auto' ? parseQuick(text) : null;
+    if (p && p.kind === 'event') {
+      state.schedule.push({ id: uid(), date: p.date, time: p.time, label: p.label });
+      toast(`Added to ${quickDayLabel(p.date)} at ${formatTime(p.time)}`);
+    } else if (p && p.kind === 'task') {
+      state.tasks.push(newTask({ text: p.label, due: p.due, time: p.time }));
+      toast(p.due ? `Task added for ${quickDayLabel(p.due)}` : 'Task added');
+    } else if (kind === 'task') {
       state.tasks.push(newTask({ text }));
       toast('Task added');
     } else {
@@ -2219,6 +2423,53 @@ function init() {
       toast('Captured to Inbox');
     }
     input.value = '';
+    renderCaptureHint();
+    commit();
+  });
+  $('#capture-input').addEventListener('input', renderCaptureHint);
+  $('#capture-kind').addEventListener('change', renderCaptureHint);
+
+  // Greeting name: click to add or change it (synced with your other settings)
+  $('#name-btn').addEventListener('click', () => {
+    const btn = $('#name-btn');
+    const inp = h('input', { class: 'name-input', maxlength: '30', value: state.settings.name || '', placeholder: 'Your name', 'aria-label': 'Your name' });
+    let done = false;
+    const finish = (keep) => {
+      if (done) return; done = true;
+      if (keep) { state.settings.name = inp.value.trim().slice(0, 30); save(); }
+      inp.replaceWith(btn); renderHeader(); btn.focus();
+    };
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') finish(false); });
+    inp.addEventListener('blur', () => finish(true));
+    btn.replaceWith(inp); inp.focus(); inp.select();
+  });
+
+  // Your day: lanes depend on the strip's width, so redraw when it changes
+  let dlW = 0;
+  new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && Math.abs(w - dlW) > 24) { dlW = w; renderDayline(); } }).observe($('#dl-track'));
+  // Your day: click the strip to add a block at that time
+  $('#dl-track').addEventListener('click', (e) => {
+    if (e.target.closest('.dl-item')) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const padL = parseFloat(getComputedStyle(e.currentTarget).paddingLeft) || 0;
+    const [from, to] = dlRange;
+    const x = Math.max(0, Math.min(1, (e.clientX - r.left - padL) / (r.width - 2 * padL)));
+    const m = from * 60 + Math.round(x * (to - from) * 4) * 15;
+    openDaylineForm(fromMin(Math.max(0, Math.min(23 * 60 + 45, m))));
+  });
+  $('#dl-add').addEventListener('click', () => {
+    const d = new Date(); const m = Math.ceil((d.getHours() * 60 + d.getMinutes()) / 15) * 15;
+    openDaylineForm(fromMin(Math.min(23 * 60 + 45, m)));
+  });
+  $('#dl-cancel').addEventListener('click', () => { $('#dl-form').reset(); $('#dl-form').hidden = true; });
+  $('#dl-form').addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#dl-cancel').click(); });
+  $('#dl-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const time = $('#dl-time').value, label = $('#dl-label').value.trim();
+    if (!TIME_RE.test(time) || !label) return;
+    state.schedule.push({ id: uid(), date: dateKey(), time, label: label.slice(0, 120) });
+    e.target.reset(); e.target.hidden = true;
+    toast(`Added at ${formatTime(time)}`);
     commit();
   });
 
