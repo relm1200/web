@@ -1348,6 +1348,43 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await page.evaluate(() => localStorage.removeItem('secondbrain.ac6Build'));
 }
 
+// ---------------- Insights page (insights.js) ----------------
+{
+  await page.setViewportSize({ width: 1360, height: 900 });
+  await page.goto(pageUrl + '#insights');
+  await page.waitForSelector('#view-insights:not([hidden])');
+  assert.ok(await page.isVisible('.nav a[data-view="insights"].active'), 'Insights is in the menu and marked current');
+  assert.ok(await page.isHidden('#nav-more'), 'the phone-only More button stays hidden on PC');
+  assert.equal(await page.locator('#ins-stats .ins-stat').count(), 5);
+  // Known history: 3 tasks done today, 2 done 10 days ago (inside 4 weeks, outside 7 days), focus log for today
+  const base = await page.evaluate(() => {
+    const before = state.tasks.filter((t) => t.done && t.doneAt && t.doneAt > Date.now() - 28 * 864e5).length;
+    const mk = (text, daysAgo, area) => { const t = newTask({ text, area }); t.done = true; t.doneAt = Date.now() - daysAgo * 864e5; return t; };
+    state.tasks.push(mk('ins a', 0, 'work'), mk('ins b', 0, 'work'), mk('ins c', 0, 'home'), mk('ins d', 10, 'family'), mk('ins e', 10, ''));
+    commit();
+    return before;
+  });
+  await page.click('#ins-range [data-r="28"]');
+  assert.equal(await page.textContent('#ins-stat-tasks .ins-stat-val'), String(base + 5));
+  await page.click('#ins-range [data-r="7"]');
+  assert.ok(await page.locator('#ins-range [data-r="7"]').evaluate((b) => b.classList.contains('active')));
+  assert.match(await page.textContent('.ins-sub'), /last 7 days/);
+  assert.equal(await page.evaluate(() => localStorage.getItem('secondbrain.insightsRange')), '7', 'range remembered on this device');
+  assert.ok(+(await page.textContent('#ins-stat-tasks .ins-stat-val')) >= 3);
+  assert.ok(await page.locator('#ins-trend svg .ins-line').count() === 1 && await page.locator('#ins-trend svg .ins-line-prev').count() === 1);
+  assert.match(await page.textContent('#ins-areas'), /Work/);
+  assert.equal(await page.locator('#ins-hours rect').count(), 24);
+  assert.match(await page.textContent('#ins-hours-note'), /Most productive/);
+  assert.equal(await page.locator('#ins-weekdays tr').count(), 7);
+  await page.click('#ins-metric [data-m="focus"]');
+  assert.match(await page.textContent('#ins-trend-note'), /of focus/);
+  await page.hover('#ins-trend svg', { position: { x: 200, y: 80 } });
+  assert.ok(await page.isVisible('.ins-tip'), 'hovering the chart shows the day and value');
+  await page.click('#ins-metric [data-m="tasks"]');
+  await page.click('#ins-range [data-r="28"]');
+  await page.evaluate(() => { state.tasks = state.tasks.filter((t) => !/^ins [a-e]$/.test(t.text)); commit(); });
+}
+
 // ---------------- Phones (Samsung Galaxy sizes): phone layout from mobile.js ----------------
 for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 412, 915]]) {
   const pctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
@@ -1369,6 +1406,10 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   await pp.waitForTimeout(100);
   assert.ok(await pp.isVisible('#view-itlab'), name + ': IT Lab tile opens IT Lab');
   // AC6 guide: controls table shows one platform, nothing wider than the screen
+  await pp.goto(pageUrl + '#insights');
+  await pp.waitForSelector('#view-insights:not([hidden])');
+  assert.ok(await pp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), name + ': Insights fits without sideways scrolling');
+  assert.ok(await pp.isVisible('#nav-more.active'), name + ': Insights opens from More on phones');
   await pp.goto(pageUrl + '#entertainment');
   await pp.waitForSelector('#ac6-guide');
   await pp.tap('#ac6-tab-controls');

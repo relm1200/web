@@ -3523,3 +3523,83 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
   .dayline { padding: .95rem 1rem .9rem; }
   .greet .name-btn:not(.set) { font-size: .72rem; }
 }
+
+/* ---------------- Insights: stat row, trend, hours, areas, weekdays (all themes, tuned for Ember) ---------------- */
+.ins-head .ins-sub { margin: .3rem 0 0; }
+.ins-head .seg button.active, #ins-metric button.active { background: var(--accent); color: #fff; }
+.ins-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.ins-stat { padding: 1rem 1.15rem .95rem; min-width: 0; }
+.ins-stat-label { margin: 0 0 .45rem; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.ins-stat-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.ins-stat-val { font-size: clamp(1.45rem, 2vw, 1.9rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ins-stat-sub { margin: .45rem 0 0; font-size: .72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ins-delta { font-size: .72rem; font-weight: 700; padding: .14rem .45rem; border-radius: 7px; white-space: nowrap; }
+.ins-delta.up { color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, transparent); }
+.ins-delta.down { color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, transparent); }
+.ins-delta.flat { color: var(--muted); background: var(--glass-2); }
+.ins-trend { position: relative; }
+.ins-trend-svg, .ins-hours-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ins-trend-svg { touch-action: pan-y; cursor: crosshair; }
+.ins-gridline { stroke: var(--border); stroke-width: 1; }
+.ins-axis { fill: var(--muted); font-size: 11px; font-family: inherit; }
+.ins-line { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--accent) 45%, transparent)); }
+.ins-line-prev { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 4 5; opacity: .75; }
+.ins-area { fill: url(#ins-fill); }
+.ins-stop-a { stop-color: var(--accent); stop-opacity: .32; }
+.ins-stop-b { stop-color: var(--accent); stop-opacity: 0; }
+.ins-hover-dot { fill: var(--accent-2); stroke: var(--bg1); stroke-width: 2; }
+.ins-hover-line { stroke: var(--border-strong); stroke-dasharray: 3 4; }
+.ins-tip {
+  position: absolute; top: -.2rem; left: var(--x); transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+  padding: .3rem .6rem; border-radius: 9px; font-size: .74rem; background: var(--glass-strong); border: 1px solid var(--border-strong); box-shadow: var(--shadow);
+}
+.ins-legend { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; margin: .6rem 0 0; font-size: .78rem; color: var(--muted); }
+.ins-key { display: inline-block; width: 18px; height: 0; border-top: 2.4px solid var(--accent); margin-left: .3rem; }
+.ins-key:first-child { margin-left: 0; }
+.ins-key.prev { border-top: 2px dashed var(--muted); margin-left: .9rem; }
+.ins-legend .ins-note { margin-left: auto; }
+.ins-note { margin: .6rem 0 0; font-size: .8rem; color: var(--muted); }
+.ins-bar { fill: color-mix(in srgb, var(--accent) 40%, transparent); transition: fill .2s; }
+.ins-bar.zero { fill: var(--border-strong); }
+.ins-bar.peak { fill: var(--accent); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent)); }
+.ins-bar:hover { fill: var(--accent-2); }
+.ins-areas { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.ins-area-row { display: grid; grid-template-columns: minmax(0, 1fr) 3.2rem 3rem; align-items: center; gap: .7rem; font-size: .86rem; }
+.ins-area-bar { --area: var(--accent); position: relative; height: 2.2rem; display: flex; align-items: center; padding: 0 .8rem; border-radius: 10px; overflow: hidden; background: var(--glass-2); }
+.ins-area-bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--f) * 100%); border-radius: 10px; background: color-mix(in srgb, var(--area) 30%, transparent); border-right: 2px solid var(--area); transition: width .6s var(--ease); }
+.ins-area-row.area-work .ins-area-bar { --area: #74a6ff; }
+.ins-area-row.area-home .ins-area-bar { --area: #2fd08a; }
+.ins-area-row.area-personal .ins-area-bar { --area: #ffbe3d; }
+.ins-area-row.area-family .ins-area-bar { --area: #f58bbf; }
+.ins-area-name { position: relative; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ins-area-val { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ins-area-pct { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ins-areas .empty { color: var(--muted); font-size: .86rem; }
+.ins-table { width: 100%; border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.ins-table th, .ins-table td { padding: .5rem .4rem; text-align: right; border-bottom: 1px solid var(--border); }
+.ins-table th:first-child { text-align: left; }
+.ins-table thead th { font-size: .72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.ins-table tbody th { font-weight: 600; }
+.ins-table tr.best th, .ins-table tr.best td:nth-child(2) { color: var(--accent-2); }
+.ins-table tr.best th::after { content: " ★"; font-size: .8em; }
+.ins-foot { margin: 1rem 0 0; }
+@media (prefers-reduced-motion: reduce) { .ins-area-bar::before { transition: none; } }
+@media (max-width: 1200px) and (min-width: 761px) { .ins-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .ins-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .ins-stats > :last-child { grid-column: 1 / -1; }
+  .ins-stat-sub { white-space: normal; }
+  .ins-legend .ins-note { margin-left: 0; flex-basis: 100%; }
+  .ins-table th, .ins-table td { padding: .45rem .25rem; font-size: .8rem; }
+}
+/* Ember: charcoal cards, orange line with a glow, green and red change chips like a mech's readout */
+:root[data-skin="ember"] .ins-stat-label { text-transform: uppercase; letter-spacing: .1em; font-size: .7rem; color: #c9ccd2; }
+:root[data-skin="ember"] .ins-stat-val { font-family: var(--mono); font-weight: 600; letter-spacing: -.01em; }
+:root[data-skin="ember"] .ins-head .seg button.active, :root[data-skin="ember"] #ins-metric button.active { background: var(--ember-grad); color: #1b0c03; }
+:root[data-skin="ember"] .ins-stop-a { stop-opacity: .38; }
+:root[data-skin="volcano"] .ins-stat-val { font-family: var(--serif); font-weight: 400; }
+:root[data-skin="light"] .ins-tip { background: #fff; }
+.span-6 { grid-column: span 6; }
+@media (max-width: 1000px) { .span-6 { grid-column: span 12; } }
+/* "More" (phone bottom bar) isn't needed on PC and tablet, where every page is in the menu */
+@media (min-width: 761px) { .nav a.nav-more { display: none; } }

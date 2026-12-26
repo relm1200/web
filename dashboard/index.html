@@ -65,6 +65,7 @@
   <symbol id="i-g-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 2.8v5.6c0 4.6-3.2 8.2-7.5 9.6-4.3-1.4-7.5-5-7.5-9.6V5.8z"/><path class="a" d="M8.6 12.2l2.4 2.4 4.6-4.8"/></symbol>
   <symbol id="i-g-cap" viewBox="0 0 24 24"><path d="M2.5 9.2L12 4.8l9.5 4.4L12 13.6z"/><path d="M6.5 11.2v4.6c1.6 1.5 3.4 2.2 5.5 2.2s3.9-.7 5.5-2.2v-4.6"/><path class="a" d="M21.5 9.2v5.4"/></symbol>
   <symbol id="i-g-spark" viewBox="0 0 24 24"><path class="a" d="M10 3.5l1.6 4.3 4.3 1.6-4.3 1.6L10 15.3 8.4 11 4.1 9.4 8.4 7.8z"/><path d="M17.5 13.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/><path class="dot" d="M5 18.5h.01M19 5h.01"/></symbol>
+  <symbol id="i-insights" viewBox="0 0 24 24"><path d="M4 4v15.5a.5.5 0 0 0 .5.5H20"/><path class="a" d="M7.5 15.5 11 11.5l3 2.5 4.5-6"/><path class="dot a" d="M18.5 8h.01"/><path d="M8 20v-1.5M12 20v-2.5M16 20v-3.5"/></symbol>
   <symbol id="i-core" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.5l4.8 2.75v5.5L12 17.5l-4.8-2.75v-5.5z"/><circle class="af" cx="12" cy="12" r="1.9"/><path d="M12 1.5v1.6M12 20.9v1.6M1.5 12h1.6M20.9 12h1.6"/></symbol>
 </svg>
 <a class="skip" href="#main">Skip to content</a>
@@ -78,6 +79,7 @@
       <a href="#projects" data-view="projects"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-projects"/></svg></span><span class="lbl">Projects</span><span class="badge" id="badge-projects"></span></a>
       <a href="#mindmap" data-view="mindmap"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-mindmap"/></svg></span><span class="lbl">Mind Map</span></a>
       <a href="#brain" data-view="brain"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-brain"/></svg></span><span class="lbl">Brain</span><span class="badge" id="badge-brain"></span></a>
+      <a href="#insights" data-view="insights"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-insights"/></svg></span><span class="lbl">Insights</span></a>
       <a href="#entertainment" data-view="entertainment"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span><span class="lbl">Watch &amp; Play</span></a>
       <a href="#music" data-view="music"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-music"/></svg></span><span class="lbl">Music</span></a>
       <a href="#youtube" data-view="youtube"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-video"/></svg></span><span class="lbl">YouTube</span></a>
@@ -558,6 +560,55 @@
     </section>
 
     <!-- RESEARCH -->
+    <!-- INSIGHTS -->
+    <section class="view" id="view-insights" data-view="insights" aria-labelledby="h-insights" hidden>
+      <div class="view-head ins-head">
+        <div>
+          <h2 id="h-insights">Insights</h2>
+          <p class="muted ins-sub">How your days are going: tasks, focus and plans for the <span id="ins-range-label">last 4 weeks</span>, compared with the period before.</p>
+        </div>
+        <div class="seg" id="ins-range" role="group" aria-label="Time range">
+          <button type="button" data-r="7">7 days</button>
+          <button type="button" data-r="28">4 weeks</button>
+          <button type="button" data-r="56">8 weeks</button>
+        </div>
+      </div>
+      <div id="ins-root">
+        <div class="ins-stats" id="ins-stats"></div>
+        <div class="grid">
+          <article class="card span-8 ins-trend-card">
+            <div class="card-head">
+              <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-insights"/></svg>Daily trend</h3>
+              <div class="seg" id="ins-metric" role="group" aria-label="Show">
+                <button type="button" data-m="tasks">Tasks done</button>
+                <button type="button" data-m="focus">Focus minutes</button>
+              </div>
+            </div>
+            <div class="ins-trend" id="ins-trend"></div>
+            <p class="ins-legend"><span class="ins-key cur"></span>This period <span class="ins-key prev"></span>Period before <span class="ins-note" id="ins-trend-note"></span></p>
+          </article>
+          <article class="card span-4 ins-hours-card">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-clock"/></svg>When you get things done</h3>
+            <div class="ins-hours" id="ins-hours"></div>
+            <p class="ins-note" id="ins-hours-note"></p>
+          </article>
+          <article class="card span-6">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-layers"/></svg>Tasks by area</h3>
+            <ul class="ins-areas" id="ins-areas"></ul>
+          </article>
+          <article class="card span-6">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-calendar"/></svg>By weekday</h3>
+            <table class="ins-table">
+              <thead><tr><th scope="col">Day</th><th scope="col">Tasks / day</th><th scope="col">Focus / day</th><th scope="col">Top 3 done</th></tr></thead>
+              <tbody id="ins-weekdays"></tbody>
+            </table>
+            <p class="ins-note" id="ins-weekday-note"></p>
+          </article>
+        </div>
+        <p class="muted small ins-foot">Tasks, events and notes come from your synced data, so clearing finished tasks also removes them here. Focus and Top 3 history is kept on this device for 60 days.</p>
+      </div>
+    </section>
+
     <section class="view" id="view-itlab" data-view="itlab" aria-labelledby="h-itlab" hidden>
       <div class="view-head itlab-head">
         <h2 id="h-itlab">IT Lab</h2>
@@ -915,6 +966,7 @@
 <script src="files.js"></script>
 <script src="motion.js"></script>
 <script src="itlab.js"></script>
+<script src="insights.js"></script>
 <script src="ac6.js"></script>
 <script src="chat.js"></script>
 <script src="mobile.js"></script>

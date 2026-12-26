@@ -395,7 +395,7 @@ function toast(msg) {
 }
 
 /* ---------------- Views / navigation ---------------- */
-const VIEWS = ['today', 'calendar', 'projects', 'mindmap', 'brain', 'entertainment', 'music', 'youtube', 'research', 'itlab', 'files'];
+const VIEWS = ['today', 'calendar', 'projects', 'mindmap', 'brain', 'insights', 'entertainment', 'music', 'youtube', 'research', 'itlab', 'files'];
 function showView() {
   const name = location.hash.slice(1);
   const view = VIEWS.includes(name) ? name : 'today';
@@ -2318,6 +2318,7 @@ function renderAll() {
   if (typeof window.renderMindMap === 'function') window.renderMindMap(); // mindmap.js
   if (typeof renderWeek === 'function') renderWeek(); // motion.js: Your week
   if (typeof renderItLab === 'function') renderItLab(); // itlab.js
+  if (typeof renderInsights === 'function') renderInsights(); // insights.js
 }
 
 /* ---------------- Confirm (in-page; browser pop-ups are blocked inside Claude) ---------------- */
