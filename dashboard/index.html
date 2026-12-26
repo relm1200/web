@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="volcano" data-rail>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1a2c">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Chadwick Core">
+  <link rel="manifest" href="manifest.webmanifest">
+  <!-- Desktop app permissions (used only when installed as an app from the Claude desktop app) -->
+  <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org; frame-src https://www.youtube-nocookie.com https://open.spotify.com; media-src 'self' blob:; connect-src 'self' https://generativelanguage.googleapis.com https://en.wikipedia.org https://api.github.com https://gist.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Chadwick Core</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- Chadwick Core icon set: original line icons on a 24px grid. Lines use the theme's icon color;
+     parts marked "a" (accent) and "af" (accent fill) take the theme's accent. -->
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="ig-ember" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stop-color="#ffa45c"/><stop offset="1" stop-color="#e0531b"/></linearGradient>
+    <linearGradient id="ig-volcano" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stop-color="#ffdf8a"/><stop offset="1" stop-color="#e8921c"/></linearGradient>
+    <linearGradient id="ig-nebula" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stop-color="#bfe0ff"/><stop offset=".55" stop-color="#5b9bff"/><stop offset="1" stop-color="#2f5bff"/></linearGradient>
+    <linearGradient id="ig-liquid" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stop-color="#ffd1e7"/><stop offset=".55" stop-color="#f58bbf"/><stop offset="1" stop-color="#a88bff"/></linearGradient>
+  </defs>
+  <symbol id="i-today" viewBox="0 0 24 24"><path d="M3 18h18M5.5 21h4M14.5 21h4"/><path class="a" d="M7 18a5 5 0 0 1 10 0"/><path d="M12 9.5V11.5M6.6 12.6 5.2 11.2M17.4 12.6l1.4-1.4M12 3.5v2.5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path class="dot" d="M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/><rect class="af" x="14.8" y="15.8" width="3.4" height="3.4" rx=".9"/></symbol>
+  <symbol id="i-projects" viewBox="0 0 24 24"><rect x="4.5" y="4" width="15" height="17.5" rx="2.6"/><path d="M9 4.5v-1A1 1 0 0 1 10 2.5h4a1 1 0 0 1 1 1v1"/><path class="a" d="M7.6 10.1l1.1 1.1 2-2.4"/><path d="M12.5 10.3h4M12.5 14.3h4M12.5 18.1h2.6"/><path class="dot" d="M8.7 14.3h.01M8.7 18.1h.01"/></symbol>
+  <symbol id="i-mindmap" viewBox="0 0 24 24"><circle class="a" cx="12" cy="12" r="3.4"/><circle class="af" cx="12" cy="12" r="1.3"/><circle cx="5" cy="5.5" r="2"/><circle cx="19" cy="5.5" r="2"/><circle cx="19" cy="18.5" r="2"/><circle cx="5" cy="18.5" r="2"/><path d="M9.6 9.6 6.4 6.9M14.4 9.6l3.2-2.7M14.4 14.4l3.2 2.7M9.6 14.4l-3.2 2.7"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5.6A3 3 0 0 0 6.6 5.8 3 3 0 0 0 4.2 10a3.2 3.2 0 0 0 .9 5.4A3 3 0 0 0 9 19.2a3 3 0 0 0 3-1.6"/><path d="M12 5.6a3 3 0 0 1 5.4.2 3 3 0 0 1 2.4 4.2 3.2 3.2 0 0 1-.9 5.4 3 3 0 0 1-3.9 3.8 3 3 0 0 1-3-1.6"/><path d="M12 5.6v12"/><path class="a" d="M12 10h2.4l1.6-1.6M12 14H9.6L8 15.6"/><path class="dot a" d="M16.4 8h.01M7.6 16h.01"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 3.9 3.1l.9 4.3a2.4 2.4 0 0 1-4.2 2l-1.9-2.4H8.3l-1.9 2.4a2.4 2.4 0 0 1-4.2-2l.9-4.3A4 4 0 0 1 7 8z"/><path d="M6.6 11.5h3M8.1 10v3"/><path class="dot a" d="M15.5 10.8h.01M17.6 12.9h.01"/><path class="a" d="M10.5 5.5 12 4l1.5 1.5"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V6.6l11-2.4v10.6"/><path class="a" d="M9 10.2l11-2.4"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="14.8" r="2.5"/></symbol>
+  <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3" y="14" width="4.2" height="6.6" rx="1.8"/><rect x="16.8" y="14" width="4.2" height="6.6" rx="1.8"/><path class="a" d="M10 15.5v2M12 14v5M14 15.5v2"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path class="af" d="M10.2 9.3v5.4l4.6-2.7z"/><path d="M7 21.5h10"/></symbol>
+  <symbol id="i-research" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4l5.1 5.1"/><path class="a" d="M7.4 9.4a3.3 3.3 0 0 1 2.6-2.4"/><path class="a" d="M19 3v3M17.5 4.5h3"/></symbol>
+  <symbol id="i-files" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2.2h7.4A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path class="a" d="M7 14.5h6M7 11h3"/></symbol>
+  <symbol id="i-top3" viewBox="0 0 24 24"><path d="M3 20.5h18"/><path d="M3.5 20.5v-5h5.5v5M9 20.5v-8h6v8M15 20.5v-3.5h5.5v3.5"/><path class="af" d="M12.00 2.80L12.85 5.03L15.23 5.15L13.38 6.65L14.00 8.95L12.00 7.65L10.00 8.95L10.62 6.65L8.77 5.15L11.15 5.03z"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M10 2.5h4M12 2.5V6M18.3 7.2l1.4-1.4"/><path class="a" d="M12 13.5V9.6M12 13.5l2.6 1.6"/></symbol>
+  <symbol id="i-tasks" viewBox="0 0 24 24"><path class="a" d="M3.8 6.4l1.6 1.6 3-3.2"/><path d="M11.5 6.5h9M11.5 12h9M11.5 17.5h9"/><circle cx="6" cy="12" r="1.9"/><circle cx="6" cy="17.5" r="1.9"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path class="a" d="M12 7v5l3.4 2.1"/><path class="dot" d="M12 4.6h.01M19.4 12h.01M12 19.4h.01M4.6 12h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13.5l2.4-6.6A2.2 2.2 0 0 1 7.5 5.4h9a2.2 2.2 0 0 1 2.1 1.5L21 13.5V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 13.5h5l1.5 2.5h5l1.5-2.5h5"/><path class="a" d="M12 7.6v4.2M10 9.9l2 2 2-2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.2V11a6 6 0 0 1 12 0v5.2l1.6 2.1H4.4z"/><path class="a" d="M10 21a2.2 2.2 0 0 0 4 0"/><path d="M12 3v2"/><path class="a" d="M19.6 4.6a4.5 4.5 0 0 1 1.6 3"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.2 13.8a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7l-1.1 1.1"/><path class="a" d="M13.8 10.2a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.1-1.1"/></symbol>
+  <symbol id="i-channels" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="13.5" rx="3"/><path d="M8.5 3l3.5 4 3.5-4"/><path class="af" d="M12.00 10.30L12.91 12.65L15.42 12.79L13.47 14.38L14.12 16.81L12.00 15.45L9.88 16.81L10.53 14.38L8.58 12.79L11.09 12.65z"/></symbol>
+  <symbol id="i-later" viewBox="0 0 24 24"><path d="M6.5 3.5h11a1.2 1.2 0 0 1 1.2 1.2V21L12 17l-6.7 4V4.7a1.2 1.2 0 0 1 1.2-1.2z"/><path class="af" d="M10.4 7.6v4.6l3.8-2.3z"/></symbol>
+  <symbol id="i-reticle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><path class="af" d="M12 9.4l2.6 2.6-2.6 2.6-2.6-2.6z"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.6V5a1.5 1.5 0 0 1 1.5-1.5h7.6l8 8a1.5 1.5 0 0 1 0 2.1l-7.5 7.5a1.5 1.5 0 0 1-2.1 0z"/><circle class="af" cx="8.2" cy="8.2" r="1.7"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.6C10 5.1 7 4.6 3.5 5.1v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5v-13c-3.5-.5-6.5 0-8.5 1.5z"/><path d="M12 6.6v13"/><path class="a" d="M6.2 9.2h3M6.2 12.2h3M14.8 9.2h3"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path class="af" d="M15.6 8.4l-2.2 5-5 2.2 2.2-5z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path class="a" d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/><path d="M3.5 12l8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M6 3.5v17M12 3.5v17M18 3.5v17"/><circle class="af" cx="6" cy="14" r="2.3"/><circle class="af" cx="12" cy="8.5" r="2.3"/><circle class="af" cx="18" cy="16" r="2.3"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5v-3.5H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path class="a" d="M12 7.2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></symbol>
+  <symbol id="i-itlab" viewBox="0 0 24 24"><rect x="2.8" y="4" width="18.4" height="12.6" rx="2"/><path d="M8.5 20.5h7M12 16.6v3.9"/><path class="a" d="M6.6 8.2l2.6 2.1-2.6 2.1M11 12.6h4.6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect class="a" x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-g-desktop" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><path d="M3 9h18"/><path class="dot a" d="M6 6.8h.01M8.6 6.8h.01"/><path class="a" d="M7 13h6M7 16h9"/></symbol>
+  <symbol id="i-g-server" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="17" height="7" rx="1.8"/><path class="dot a" d="M7 7h.01M7 17h.01"/><path d="M11 7h6M11 17h6"/></symbol>
+  <symbol id="i-g-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect class="a" x="9.3" y="9.3" width="5.4" height="5.4" rx="1"/><path d="M9.5 2.8V6M14.5 2.8V6M9.5 18v3.2M14.5 18v3.2M2.8 9.5H6M2.8 14.5H6M18 9.5h3.2M18 14.5h3.2"/></symbol>
+  <symbol id="i-g-terminal" viewBox="0 0 24 24"><rect x="2.8" y="4" width="18.4" height="16" rx="2.4"/><path class="a" d="M6.8 9.2l3 2.8-3 2.8M12.2 15.4h5"/></symbol>
+  <symbol id="i-g-wrench" viewBox="0 0 24 24"><path d="M14.8 3.6a5 5 0 0 0-4.6 6.9l-6.4 6.4a2 2 0 0 0 2.8 2.8l6.4-6.4a5 5 0 0 0 6.9-4.6l-2.9 2.9-2.8-.7-.7-2.8z"/><path class="dot a" d="M5.9 18.1h.01"/></symbol>
+  <symbol id="i-g-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 2.8v5.6c0 4.6-3.2 8.2-7.5 9.6-4.3-1.4-7.5-5-7.5-9.6V5.8z"/><path class="a" d="M8.6 12.2l2.4 2.4 4.6-4.8"/></symbol>
+  <symbol id="i-g-cap" viewBox="0 0 24 24"><path d="M2.5 9.2L12 4.8l9.5 4.4L12 13.6z"/><path d="M6.5 11.2v4.6c1.6 1.5 3.4 2.2 5.5 2.2s3.9-.7 5.5-2.2v-4.6"/><path class="a" d="M21.5 9.2v5.4"/></symbol>
+  <symbol id="i-g-spark" viewBox="0 0 24 24"><path class="a" d="M10 3.5l1.6 4.3 4.3 1.6-4.3 1.6L10 15.3 8.4 11 4.1 9.4 8.4 7.8z"/><path d="M17.5 13.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/><path class="dot" d="M5 18.5h.01M19 5h.01"/></symbol>
+  <symbol id="i-insights" viewBox="0 0 24 24"><path d="M4 4v15.5a.5.5 0 0 0 .5.5H20"/><path class="a" d="M7.5 15.5 11 11.5l3 2.5 4.5-6"/><path class="dot a" d="M18.5 8h.01"/><path d="M8 20v-1.5M12 20v-2.5M16 20v-3.5"/></symbol>
+  <symbol id="i-core" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.5l4.8 2.75v5.5L12 17.5l-4.8-2.75v-5.5z"/><circle class="af" cx="12" cy="12" r="1.9"/><path d="M12 1.5v1.6M12 20.9v1.6M1.5 12h1.6M20.9 12h1.6"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="sidebar">
+   <div class="rail-inner">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg class="ic"><use href="#i-core"/></svg></span><span>Chadwick Core</span></div>
+    <nav class="nav" aria-label="Sections">
+      <a href="#today" data-view="today"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-today"/></svg></span><span class="lbl">Today</span><span class="badge" id="badge-today"></span></a>
+      <a href="#calendar" data-view="calendar"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span><span class="lbl">Calendar</span></a>
+      <a href="#projects" data-view="projects"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-projects"/></svg></span><span class="lbl">Projects</span><span class="badge" id="badge-projects"></span></a>
+      <a href="#mindmap" data-view="mindmap"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-mindmap"/></svg></span><span class="lbl">Mind Map</span></a>
+      <a href="#brain" data-view="brain"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-brain"/></svg></span><span class="lbl">Brain</span><span class="badge" id="badge-brain"></span></a>
+      <a href="#insights" data-view="insights"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-insights"/></svg></span><span class="lbl">Insights</span></a>
+      <a href="#entertainment" data-view="entertainment"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span><span class="lbl">Watch &amp; Play</span></a>
+      <a href="#music" data-view="music"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-music"/></svg></span><span class="lbl">Music</span></a>
+      <a href="#youtube" data-view="youtube"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-video"/></svg></span><span class="lbl">YouTube</span></a>
+      <a href="#research" data-view="research"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-research"/></svg></span><span class="lbl">Research</span></a>
+      <a href="#itlab" data-view="itlab"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-itlab"/></svg></span><span class="lbl">IT Lab</span></a>
+      <a href="#files" data-view="files" id="nav-files"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-files"/></svg></span><span class="lbl">Files</span></a>
+      <a href="#more" class="nav-more" id="nav-more" role="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="m-sheet"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-more"/></svg></span><span class="lbl">More</span><span class="badge more-dot" aria-hidden="true"></span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <span id="clock" class="clock" aria-label="Current time"></span>
+      <button id="sync-btn" class="tool sync-btn" type="button" data-state="off" title="Sync between devices" aria-label="Sync between devices">⇅</button>
+      <button id="theme-toggle" class="tool" type="button" title="Choose a theme" aria-label="Choose a theme" aria-haspopup="dialog">☀</button>
+      <button id="export-btn" class="tool" type="button" title="Export backup" aria-label="Export backup">⤓</button>
+      <button id="import-btn" class="tool" type="button" title="Import backup" aria-label="Import backup">⤒</button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </div>
+   </div>
+  </aside>
+
+  <main id="main">
+    <div class="m-appbar">
+      <span class="brand-mark" aria-hidden="true"><svg class="ic"><use href="#i-core"/></svg></span>
+      <span class="m-brand">Chadwick Core</span>
+      <button type="button" class="m-ask" id="m-ask" aria-label="Ask (chat)"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Ask</span></button>
+    </div>
+    <header class="topbar">
+      <div class="greet">
+        <h1><span id="greeting">Hello</span><span id="greet-name"></span></h1>
+        <button type="button" id="name-btn" class="name-btn" aria-label="Add your name to the greeting">+ your name</button>
+        <p id="today-date" class="muted"></p>
+      </div>
+      <form id="capture-form" class="capture" autocomplete="off">
+        <select id="capture-kind" aria-label="Capture as">
+          <option value="auto" selected>Auto</option>
+          <option value="note">Note</option>
+          <option value="task">Task</option>
+        </select>
+        <input id="capture-input" placeholder="Add anything: “dentist Tue 4pm” or an idea  (Ctrl+K)" aria-label="Quick capture" aria-describedby="capture-hint" maxlength="500" required>
+        <button class="primary" type="submit">Add</button>
+        <div id="capture-hint" class="capture-hint" aria-live="polite"></div>
+      </form>
+    </header>
+
+    <div class="mobile-tools">
+      <button class="ghost" type="button" data-proxy="sync-btn">Sync</button>
+      <button class="ghost" type="button" data-proxy="theme-toggle">Theme</button>
+      <button class="ghost" type="button" data-proxy="export-btn">Export</button>
+      <button class="ghost" type="button" data-proxy="import-btn">Import</button>
+    </div>
+
+    <div id="storage-warning" class="banner" hidden>
+      Your browser is blocking local storage, so changes won't be kept after you close this tab. Use <strong>Export backup</strong> to save your work.
+    </div>
+
+    <!-- TODAY -->
+    <section class="view" id="view-today" data-view="today" aria-labelledby="h-today">
+      <h2 id="h-today" class="sr-only">Today</h2>
+      <article class="card dayline" id="dayline" aria-labelledby="h-dayline">
+        <div class="card-head">
+          <h3 id="h-dayline"><svg class="ic ttl" aria-hidden="true"><use href="#i-today"/></svg>Your day</h3>
+          <span id="dl-summary" class="dl-summary"></span>
+          <button type="button" id="dl-add" class="ghost dl-add">+ Add block</button>
+        </div>
+        <div class="dl-scroll" id="dl-scroll">
+          <div class="dl-track" id="dl-track" title="Click a time to add a block"></div>
+        </div>
+        <form id="dl-form" class="dl-form inline-form" autocomplete="off" hidden>
+          <input type="time" id="dl-time" required aria-label="Time">
+          <input id="dl-label" placeholder="What's happening?" required maxlength="120" aria-label="Activity">
+          <button class="primary" type="submit">Add</button>
+          <button class="ghost" type="button" id="dl-cancel">Cancel</button>
+        </form>
+        <div class="dl-foot">
+          <p id="dl-next" class="dl-next"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span id="dl-next-text"></span></p>
+          <div class="day-rings" id="day-rings" aria-label="Today's goals"></div>
+        </div>
+      </article>
+      <nav class="hub" aria-label="Shortcuts">
+        <a class="tile t-cal" href="#calendar"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span><span class="tile-name">Calendar</span><span class="tile-sub" id="tile-cal"></span></a>
+        <a class="tile t-brain" href="#brain"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-brain"/></svg></span><span class="tile-name">Brain</span><span class="tile-sub" id="tile-brain"></span></a>
+        <a class="tile t-ent" href="#entertainment"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span><span class="tile-name">Watch &amp; Play</span><span class="tile-sub" id="tile-ent"></span></a>
+        <a class="tile t-music" href="#music"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-headphones"/></svg></span><span class="tile-name">Music</span><span class="tile-sub" id="tile-music"></span></a>
+        <a class="tile t-yt" href="#youtube"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-video"/></svg></span><span class="tile-name">YouTube</span><span class="tile-sub" id="tile-yt"></span></a>
+        <a class="tile t-research" href="#research"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-research"/></svg></span><span class="tile-name">Research</span><span class="tile-sub" id="tile-research"></span></a>
+        <a class="tile t-itlab" href="#itlab"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-itlab"/></svg></span><span class="tile-name">IT Lab</span><span class="tile-sub" id="tile-itlab"></span></a>
+      </nav>
+      <div class="grid today-grid">
+        <article class="card span-7 today-top3">
+          <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-top3"/></svg>Top 3 for today</h3>
+          <div class="top3-meter" aria-hidden="true"><span class="tm-rays"></span><span class="tm-sun"></span><span class="tm-horizon"></span></div>
+          <p class="muted small">If you only finish these, today is a win. <span id="top3-count" class="top3-count"></span></p>
+          <ol class="top3">
+            <li><input type="checkbox" class="top3-check" data-i="0" aria-label="Priority 1 done"><input class="top3-text" data-i="0" placeholder="Most important thing" maxlength="140" aria-label="Priority 1"></li>
+            <li><input type="checkbox" class="top3-check" data-i="1" aria-label="Priority 2 done"><input class="top3-text" data-i="1" placeholder="Second priority" maxlength="140" aria-label="Priority 2"></li>
+            <li><input type="checkbox" class="top3-check" data-i="2" aria-label="Priority 3 done"><input class="top3-text" data-i="2" placeholder="Third priority" maxlength="140" aria-label="Priority 3"></li>
+          </ol>
+        </article>
+
+        <article class="card span-5 today-focus">
+          <div class="card-head">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-timer"/></svg>Focus timer</h3>
+            <div class="seg" role="group" aria-label="Timer mode">
+              <button type="button" data-mode="work">Focus</button>
+              <button type="button" data-mode="break">Break</button>
+            </div>
+          </div>
+          <div class="timer-body">
+            <div class="ring" id="timer-ring">
+              <span id="timer-display" class="timer-display">25:00</span>
+              <span id="timer-mode-label" class="small muted">Focus</span>
+            </div>
+            <div class="timer-side">
+              <div class="row">
+                <button id="timer-start" class="primary" type="button">Start</button>
+                <button id="timer-reset" class="ghost" type="button">Reset</button>
+              </div>
+              <p class="stat"><strong id="focus-sessions">0</strong> sessions · <strong id="focus-minutes">0</strong> min focused today</p>
+              <div class="row small">
+                <label>Focus <input type="number" id="set-work" min="1" max="180" inputmode="numeric"> min</label>
+                <label>Break <input type="number" id="set-break" min="1" max="60" inputmode="numeric"> min</label>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card span-7">
+          <div class="card-head">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-tasks"/></svg>Tasks</h3>
+            <select id="task-area-filter" class="area-filter" aria-label="Show tasks from"></select>
+            <div class="chips" id="task-filters" role="group" aria-label="Task filter">
+              <button type="button" data-filter="today">Today</button>
+              <button type="button" data-filter="upcoming">Upcoming</button>
+              <button type="button" data-filter="all">All open</button>
+              <button type="button" data-filter="done">Done</button>
+            </div>
+          </div>
+          <form id="task-form" class="inline-form" autocomplete="off">
+            <div class="form-row">
+            <input id="task-text" placeholder="Add a task…" required maxlength="200" aria-label="Task">
+            <input type="date" id="task-due" aria-label="Due date">
+            <input type="time" id="task-time" aria-label="Due time">
+            </div>
+            <div class="form-row">
+            <select id="task-remind" class="remind-select" aria-label="Reminder"></select>
+            <select id="task-repeat" class="repeat-select" aria-label="Repeat"></select>
+            <select id="task-priority" aria-label="Priority">
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+              <option value="low">Low</option>
+            </select>
+            <select id="task-area" aria-label="Area"></select>
+            <button class="primary" type="submit">Add</button>
+            </div>
+          </form>
+          <ul id="task-list" class="list"></ul>
+          <button id="clear-done" class="link" type="button" hidden>Clear completed</button>
+        </article>
+
+        <article class="card span-5">
+          <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-clock"/></svg>Today's schedule</h3>
+          <div class="day-sky" id="day-sky" data-phase="day" aria-hidden="true">
+            <div class="sky-stars"></div>
+            <svg class="sky-arc" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M2 40 Q50 -36 98 40" vector-effect="non-scaling-stroke"/></svg>
+            <span class="sky-body"><span class="sky-glow"></span></span>
+            <svg class="sky-ridges" viewBox="0 0 400 70" preserveAspectRatio="none">
+              <path class="r1" d="M0 34 C40 22 70 38 110 28 S180 12 230 26 S320 40 360 24 S390 20 400 24 V70 H0Z"/>
+              <path class="r2" d="M0 50 C50 40 90 54 140 46 S220 36 270 48 S350 56 400 44 V70 H0Z"/>
+            </svg>
+            <div class="sky-pins"></div>
+            <span class="sky-now"></span>
+            <span class="sky-phase"></span>
+          </div>
+          <form id="block-form" class="inline-form" autocomplete="off">
+            <input type="time" id="block-time" required aria-label="Time">
+            <input id="block-label" placeholder="What's happening?" required maxlength="120" aria-label="Activity">
+            <button class="primary" type="submit">Add</button>
+          </form>
+          <ul id="block-list" class="timeline"></ul>
+        </article>
+
+        <article class="card span-12 week-card" id="week-card">
+          <div class="card-head">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-layers"/></svg>Your week</h3>
+            <p class="week-total small"><strong id="week-pct" class="week-pct">0%</strong> <span class="muted">of this week's goals so far</span></p>
+          </div>
+          <div class="week-stats" id="week-stats"></div>
+          <div class="week-grid" id="week-grid" role="img" aria-label="This week's progress"></div>
+          <p class="muted small week-note">Goals per day: 5 tasks, 120 focus minutes and all of your Top 3. Focus and Top 3 history is kept on this device.</p>
+        </article>
+
+        <article class="card span-12" id="proj-today-card" hidden>
+          <div class="card-head">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-projects"/></svg>Projects: what needs attention</h3>
+            <a href="#projects" class="link">Open Projects →</a>
+          </div>
+          <ul id="proj-today" class="list proj-today"></ul>
+        </article>
+
+        <article class="card span-7">
+          <div class="card-head">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-inbox"/></svg>Inbox</h3>
+            <a href="#brain" class="link">Open Brain →</a>
+          </div>
+          <p class="muted small">Things you captured. Open one to sort it into a Project, Area or Resource.</p>
+          <ul id="inbox-list" class="inbox"></ul>
+        </article>
+
+        <article class="card span-5" id="reminders-card">
+          <div class="card-head">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-bell"/></svg>Reminders</h3>
+            <span id="notif-status" class="tag"></span>
+          </div>
+          <p class="muted small">Reminders go off while this dashboard is open in a browser tab.</p>
+          <div class="reminder-settings">
+            <button id="notif-enable" type="button">🔔 Turn on desktop alerts</button>
+            <label class="check small"><input type="checkbox" id="remind-sound"> Sound</label>
+            <label class="small">Tasks without a time remind at <input type="time" id="remind-default" aria-label="Default reminder time for tasks without a time"></label>
+          </div>
+          <h4 class="sub">Coming up</h4>
+          <ul id="reminder-list" class="list"></ul>
+        </article>
+
+        <article class="card span-12" id="pins-card" hidden>
+          <div class="card-head">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-files"/></svg>Quick files</h3>
+            <a href="#files" class="link">Open Files →</a>
+          </div>
+          <ul id="pins-list" class="pins"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="view" id="view-calendar" data-view="calendar" aria-labelledby="h-cal" hidden>
+      <div class="view-head">
+        <h2 id="h-cal">Calendar</h2>
+        <div class="row cal-nav">
+          <button id="cal-prev" class="tool" type="button" aria-label="Previous month">‹</button>
+          <span id="cal-month" class="cal-month" aria-live="polite"></span>
+          <button id="cal-next" class="tool" type="button" aria-label="Next month">›</button>
+          <button id="cal-today" type="button">Today</button>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card span-8">
+          <div class="cal-week" id="cal-week" aria-hidden="true"></div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <p class="muted small cal-hint">Click a day to plan it. Drag a task onto another day to move it, or tap a task to change its date.</p>
+        </article>
+        <article class="card span-4 cal-side">
+          <h3 id="cal-day-title"></h3>
+          <form id="cal-task-form" class="inline-form" autocomplete="off">
+            <input id="cal-task-text" placeholder="Add a task for this day…" required maxlength="200" aria-label="Task">
+            <input type="time" id="cal-task-time" aria-label="Due time">
+            <select id="cal-task-remind" class="remind-select" aria-label="Reminder"></select>
+            <select id="cal-task-repeat" class="repeat-select" aria-label="Repeat"></select>
+            <select id="cal-task-priority" aria-label="Priority">
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+              <option value="low">Low</option>
+            </select>
+            <button class="primary" type="submit">Add</button>
+          </form>
+          <h4 class="sub">Tasks</h4>
+          <ul id="cal-task-list" class="list"></ul>
+          <h4 class="sub">Time blocks &amp; events</h4>
+          <form id="cal-block-form" class="inline-form" autocomplete="off">
+            <input type="time" id="cal-block-time" required aria-label="Time">
+            <input id="cal-block-label" placeholder="Event or time block" required maxlength="120" aria-label="Event">
+            <button class="primary" type="submit">Add</button>
+          </form>
+          <ul id="cal-block-list" class="timeline"></ul>
+          <h4 class="sub">Unscheduled tasks</h4>
+          <ul id="cal-unscheduled" class="list"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- BRAIN -->
+    <section class="view" id="view-brain" data-view="brain" aria-labelledby="h-brain" hidden>
+      <div class="view-head">
+        <h2 id="h-brain">Brain</h2>
+        <div class="row">
+          <input type="search" id="note-search" placeholder="Search notes…  ( / )" aria-label="Search notes">
+          <button id="new-note" class="primary" type="button">New note</button>
+        </div>
+      </div>
+      <div class="chips" id="note-filters" role="group" aria-label="Note type"></div>
+      <div id="note-grid" class="note-grid"></div>
+    </section>
+
+    <!-- ENTERTAINMENT -->
+    <section class="view" id="view-entertainment" data-view="entertainment" aria-labelledby="h-ent" hidden>
+      <div class="view-head"><h2 id="h-ent">Watch &amp; Play</h2></div>
+      <article class="card">
+        <form id="watch-form" class="inline-form" autocomplete="off">
+          <input id="watch-title" placeholder="Movie, show, game, book…" required maxlength="140" aria-label="Title">
+          <select id="watch-kind" aria-label="Kind"></select>
+          <select id="watch-status" aria-label="Status"></select>
+          <button class="primary" type="submit">Add</button>
+        </form>
+        <div class="chips" id="watch-filters" role="group" aria-label="Status filter"></div>
+        <ul id="watch-list" class="list"></ul>
+      </article>
+      <article class="card ac6" id="ac6-guide" aria-labelledby="h-ac6-guide">
+        <div class="ac6-head">
+          <span class="ac6-badge" aria-hidden="true"><svg class="ic"><use href="#i-reticle"/></svg></span>
+          <div>
+            <p class="yt-kicker">Digital gamer's guide</p>
+            <h3 id="h-ac6-guide">All about Armored Core VI</h3>
+            <p class="muted small ac6-sub-title">Fires of Rubicon: controls, moves, build planner, and weapon &amp; part specs for PC, PlayStation and Xbox</p>
+          </div>
+        </div>
+        <div class="chips ac6-tabs" id="ac6-tabs" role="tablist" aria-label="Guide section"></div>
+        <div id="ac6-body" role="tabpanel"></div>
+      </article>
+    </section>
+
+    <!-- MUSIC -->
+    <section class="view" id="view-music" data-view="music" aria-labelledby="h-music" hidden>
+      <div class="view-head"><h2 id="h-music">Music</h2></div>
+      <article class="card mp" id="mp-card" aria-labelledby="h-mp">
+        <div class="mp-top">
+          <div class="mp-now">
+            <canvas id="mp-viz" class="mp-viz" aria-hidden="true"></canvas>
+            <div class="mp-meta">
+              <h3 id="h-mp" class="sr-only">Music player</h3>
+              <div id="mp-title" class="mp-title">Nothing playing</div>
+              <div id="mp-artist" class="mp-artist-line muted small"></div>
+            </div>
+            <div class="mp-seek">
+              <span id="mp-cur" class="mp-time">0:00</span>
+              <input id="mp-seek" type="range" min="0" max="1000" value="0" aria-label="Position in song">
+              <span id="mp-dur" class="mp-time">0:00</span>
+            </div>
+            <div class="mp-controls">
+              <button id="mp-shuffle" class="icon-btn mp-toggle" type="button" aria-pressed="false" aria-label="Shuffle" title="Shuffle">⤮</button>
+              <button id="mp-prev" class="icon-btn mp-skip" type="button" aria-label="Previous" title="Previous">⏮</button>
+              <button id="mp-play" class="mp-play" type="button" aria-label="Play">▶</button>
+              <button id="mp-next" class="icon-btn mp-skip" type="button" aria-label="Next" title="Next">⏭</button>
+              <button id="mp-repeat" class="icon-btn mp-toggle" type="button" aria-pressed="false" aria-label="Repeat: off" title="Repeat: off">🔁</button>
+            </div>
+            <label class="mp-vol"><span aria-hidden="true">🔈</span><input id="mp-volume" type="range" min="0" max="100" value="80" aria-label="Volume"><span aria-hidden="true">🔊</span></label>
+          </div>
+          <div class="mp-eq">
+            <div class="mp-eq-head">
+              <h4><svg class="ic ttl" aria-hidden="true"><use href="#i-sliders"/></svg>Equalizer</h4>
+              <label class="switch"><input type="checkbox" id="eq-on"> <span>On</span></label>
+              <span class="grow"></span>
+              <select id="eq-preset" aria-label="EQ preset"></select>
+              <button id="eq-reset" class="ghost" type="button">Reset</button>
+            </div>
+            <div id="eq-bands" class="eq-bands" role="group" aria-label="Equalizer bands"></div>
+            <p class="muted small eq-hint">Drag a slider up to boost or down to cut (±12 dB). Double-tap (or double-click) a slider to reset it to 0. A built-in limiter keeps boosts from distorting.</p>
+          </div>
+        </div>
+        <div class="mp-lib-head">
+          <h4><svg class="ic ttl" aria-hidden="true"><use href="#i-music"/></svg>Your music <span id="mp-count" class="count"></span></h4>
+          <input id="mp-filter" type="search" placeholder="Search songs…" aria-label="Search songs">
+          <button id="mp-add" class="primary" type="button">＋ Add music</button>
+          <input type="file" id="mp-files" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.webm" multiple hidden>
+        </div>
+        <p id="mp-store-note" class="muted small mp-note"></p>
+        <div id="mp-pl-bar" class="chips mp-pl-bar" role="group" aria-label="Playlists"></div>
+        <form id="mp-pl-form" class="inline-form mp-pl-form" autocomplete="off" hidden>
+          <input id="mp-pl-name" placeholder="Playlist name (e.g. Road trip)" required maxlength="60" aria-label="Playlist name">
+          <button class="primary" type="submit" id="mp-pl-save">Create</button>
+          <button type="button" id="mp-pl-cancel">Cancel</button>
+        </form>
+        <div id="mp-pl-target-row" class="mp-pl-target" hidden>
+          <label for="mp-pl-target">Add songs to</label>
+          <select id="mp-pl-target"></select>
+          <button type="button" id="mp-pl-addall">＋ Add all shown</button>
+          <span class="muted small">or press ＋ on a song</span>
+        </div>
+        <div id="mp-genre-bar" class="chips mp-genre-bar" role="group" aria-label="Sort by genre" hidden></div>
+        <datalist id="mp-genre-options"></datalist>
+        <div id="mp-pl-view" class="mp-pl-view" hidden>
+          <div class="mp-pl-head">
+            <div class="mp-pl-info">
+              <h4 id="mp-pl-title"></h4>
+              <p id="mp-pl-stats" class="muted small"></p>
+            </div>
+            <div class="mp-pl-actions">
+              <button class="primary" type="button" id="mp-pl-play">▶ Play</button>
+              <button type="button" id="mp-pl-shuffle">⤮ Shuffle</button>
+              <button type="button" id="mp-pl-rename">Rename</button>
+              <button type="button" id="mp-pl-delete" class="ghost">Delete</button>
+            </div>
+          </div>
+          <div class="mp-pl-meter" id="mp-pl-meter" role="meter" aria-valuemin="0" aria-valuemax="200" aria-label="Songs in playlist"><span id="mp-pl-fill"></span></div>
+          <ol id="mp-pl-list" class="list mp-list mp-pl-list"></ol>
+        </div>
+        <ul id="mp-list" class="list mp-list"></ul>
+        <div id="mp-folder-wrap" hidden>
+          <div class="mp-lib-head">
+            <h4>From your folders <span id="mp-folder-count" class="count"></span></h4>
+            <button id="mp-rescan" type="button">↻ Rescan</button>
+            <a href="#files" class="link">Manage folders →</a>
+          </div>
+          <p id="mp-folder-note" class="muted small mp-note"></p>
+          <ul id="mp-folder-list" class="list mp-list"></ul>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-link"/></svg>Saved links</h3>
+        <p class="muted small">Save songs, albums and playlists from YouTube, YouTube Music, Spotify or anywhere else. Links open in a new tab; on the web version, YouTube and Spotify links can also play right here (▶).</p>
+        <form id="music-form" class="inline-form" autocomplete="off">
+          <input id="music-title" placeholder="Song, album, playlist…" required maxlength="140" aria-label="Title">
+          <input id="music-url" type="text" inputmode="url" placeholder="https://… (optional)" aria-label="Link">
+          <input id="music-mood" list="mood-options" placeholder="Mood (focus, chill…)" maxlength="30" aria-label="Mood">
+          <datalist id="mood-options"></datalist>
+          <button class="primary" type="submit">Add</button>
+        </form>
+        <div class="chips" id="music-filters" role="group" aria-label="Mood filter"></div>
+        <ul id="music-list" class="list"></ul>
+      </article>
+    </section>
+
+    <!-- YOUTUBE -->
+    <section class="view" id="view-youtube" data-view="youtube" aria-labelledby="h-yt" hidden>
+      <div class="view-head"><h2 id="h-yt">YouTube</h2></div>
+      <div class="grid">
+        <article class="card span-7">
+          <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-channels"/></svg>Favorite channels</h3>
+          <form id="channel-form" class="inline-form" autocomplete="off">
+            <input id="channel-name" placeholder="Channel name" required maxlength="80" aria-label="Channel name">
+            <input id="channel-url" placeholder="@handle or channel link" required aria-label="Channel handle or link">
+            <input id="channel-cat" list="cat-options" placeholder="Category" maxlength="30" aria-label="Category">
+            <datalist id="cat-options"></datalist>
+            <button class="primary" type="submit">Add</button>
+          </form>
+          <div class="chips" id="channel-filters" role="group" aria-label="Category filter"></div>
+          <div id="channel-grid" class="channel-grid"></div>
+        </article>
+        <article class="card span-5">
+          <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-later"/></svg>Watch later</h3>
+          <form id="video-form" class="inline-form" autocomplete="off">
+            <input id="video-url" type="text" inputmode="url" placeholder="YouTube video link" required aria-label="Video link">
+            <input id="video-title" placeholder="Title (optional)" maxlength="140" aria-label="Video title">
+            <button class="primary" type="submit">Add</button>
+          </form>
+          <ul id="video-list" class="list"></ul>
+        </article>
+        <article class="card span-7 yt-hub" aria-labelledby="h-ac6">
+          <div class="card-head">
+            <div>
+              <p class="yt-kicker">Featured game</p>
+              <h3 id="h-ac6"><svg class="ic ttl" aria-hidden="true"><use href="#i-reticle"/></svg>Armored Core VI: Fires of Rubicon</h3>
+            </div>
+          </div>
+          <form id="ac6-form" class="inline-form yt-search" autocomplete="off" role="search">
+            <input id="ac6-q" type="search" placeholder="Search Armored Core VI videos (a boss, a part, a build…)" maxlength="120" aria-label="Search Armored Core VI videos">
+            <button class="primary" type="submit">Search</button>
+          </form>
+          <div id="ac6-groups" class="yt-groups"></div>
+          <a class="link ac6-open" href="#entertainment" data-ac6-open>Open the full Armored Core VI guide: controls, moves, builds, specs ›</a>
+        </article>
+        <article class="card span-5" aria-labelledby="h-gaming">
+          <h3 id="h-gaming"><svg class="ic ttl" aria-hidden="true"><use href="#i-play"/></svg>Gaming</h3>
+          <div id="gaming-groups" class="yt-groups"></div>
+        </article>
+        <article class="card span-12" aria-labelledby="h-topics">
+          <div class="card-head">
+            <h3 id="h-topics"><svg class="ic ttl" aria-hidden="true"><use href="#i-tag"/></svg>Topics</h3>
+            <form id="yt-search-form" class="inline-form yt-search yt-search-all" autocomplete="off" role="search">
+              <input id="yt-q" type="search" placeholder="Search all of YouTube" maxlength="120" aria-label="Search YouTube">
+              <button type="submit">Search</button>
+            </form>
+          </div>
+          <form id="topic-form" class="inline-form" autocomplete="off">
+            <input id="topic-name" placeholder="New topic (e.g. Cooking)" required maxlength="40" aria-label="Topic name">
+            <input id="topic-terms" placeholder="Searches, separated by commas (e.g. quick dinners, meal prep)" maxlength="400" aria-label="Searches for this topic">
+            <button class="primary" type="submit">Add topic</button>
+          </form>
+          <div id="topic-grid" class="topic-grid"></div>
+          <div id="topic-suggest" class="topic-suggest"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- RESEARCH -->
+    <!-- INSIGHTS -->
+    <section class="view" id="view-insights" data-view="insights" aria-labelledby="h-insights" hidden>
+      <div class="view-head ins-head">
+        <div>
+          <h2 id="h-insights">Insights</h2>
+          <p class="muted ins-sub">How your days are going: tasks, focus and plans for the <span id="ins-range-label">last 4 weeks</span>, compared with the period before.</p>
+        </div>
+        <div class="seg" id="ins-range" role="group" aria-label="Time range">
+          <button type="button" data-r="7">7 days</button>
+          <button type="button" data-r="28">4 weeks</button>
+          <button type="button" data-r="56">8 weeks</button>
+        </div>
+      </div>
+      <div id="ins-root">
+        <div class="ins-stats" id="ins-stats"></div>
+        <div class="grid">
+          <article class="card span-8 ins-trend-card">
+            <div class="card-head">
+              <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-insights"/></svg>Daily trend</h3>
+              <div class="seg" id="ins-metric" role="group" aria-label="Show">
+                <button type="button" data-m="tasks">Tasks done</button>
+                <button type="button" data-m="focus">Focus minutes</button>
+              </div>
+            </div>
+            <div class="ins-trend" id="ins-trend"></div>
+            <p class="ins-legend"><span class="ins-key cur"></span>This period <span class="ins-key prev"></span>Period before <span class="ins-note" id="ins-trend-note"></span></p>
+          </article>
+          <article class="card span-4 ins-hours-card">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-clock"/></svg>When you get things done</h3>
+            <div class="ins-hours" id="ins-hours"></div>
+            <p class="ins-note" id="ins-hours-note"></p>
+          </article>
+          <article class="card span-6">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-layers"/></svg>Tasks by area</h3>
+            <ul class="ins-areas" id="ins-areas"></ul>
+          </article>
+          <article class="card span-6">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-calendar"/></svg>By weekday</h3>
+            <table class="ins-table">
+              <thead><tr><th scope="col">Day</th><th scope="col">Tasks / day</th><th scope="col">Focus / day</th><th scope="col">Top 3 done</th></tr></thead>
+              <tbody id="ins-weekdays"></tbody>
+            </table>
+            <p class="ins-note" id="ins-weekday-note"></p>
+          </article>
+        </div>
+        <p class="muted small ins-foot">Tasks, events and notes come from your synced data, so clearing finished tasks also removes them here. Focus and Top 3 history is kept on this device for 60 days.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-itlab" data-view="itlab" aria-labelledby="h-itlab" hidden>
+      <div class="view-head itlab-head">
+        <h2 id="h-itlab">IT Lab</h2>
+        <p class="muted itlab-sub">Learning, tools, fixes and the sites you research with, in one place.</p>
+      </div>
+      <div class="grid">
+        <article class="card span-12 itlab-bar">
+          <div class="itlab-search">
+            <svg class="ic" aria-hidden="true"><use href="#i-research"/></svg>
+            <input type="search" id="itlab-q" placeholder="Filter links and commands: drivers, DNS, Linux, Python, CompTIA…" maxlength="80" aria-label="Filter IT Lab">
+          </div>
+          <div class="chips" id="itlab-chips" role="group" aria-label="Show a group"></div>
+          <div class="itlab-row">
+            <div id="itlab-pinned" class="itlab-pinned" aria-label="Pinned links"></div>
+            <button type="button" class="ghost itlab-add-btn" id="itlab-add-btn" aria-expanded="false" aria-controls="itlab-form">+ Add link</button>
+          </div>
+          <form id="itlab-form" class="itlab-form" autocomplete="off" hidden>
+            <input id="itlab-title" placeholder="Name (e.g. My homelab notes)" required maxlength="140" aria-label="Link name">
+            <input id="itlab-url" type="text" inputmode="url" placeholder="https://…" required aria-label="Link">
+            <select id="itlab-group" aria-label="Group"></select>
+            <label class="itlab-pin"><input type="checkbox" id="itlab-pinit"> Pin</label>
+            <button class="primary" type="submit">Save link</button>
+            <p class="muted small itlab-form-note">Your links sync with the rest of your data and also appear under Research → IT &amp; tech.</p>
+          </form>
+        </article>
+        <div id="itlab-groups" class="itlab-groups span-12"></div>
+        <article class="card span-12 itlab-cmds" id="itlab-cmds-card">
+          <div class="card-head">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-itlab"/></svg>Fix-it commands</h3>
+            <div class="chips" id="itlab-cmd-tabs" role="tablist" aria-label="Command set"></div>
+          </div>
+          <ul id="itlab-cmds" class="itlab-cmd-list"></ul>
+          <p class="muted small">Commands marked <span class="adm">Admin</span> need Terminal, PowerShell or Command Prompt opened with <em>Run as administrator</em> (on Linux they already start with <code>sudo</code>). Read what a command does before running it.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="view-research" data-view="research" aria-labelledby="h-research" hidden>
+      <div class="view-head"><h2 id="h-research">Research</h2></div>
+      <div class="grid">
+        <article class="card span-12">
+          <form id="research-form" class="research-form" autocomplete="off">
+            <input type="search" id="research-q" placeholder="Search a topic, game, error message, CVE…" required maxlength="200" aria-label="Research query">
+            <button class="primary" type="submit">Wikipedia</button>
+          </form>
+          <p class="muted small">Press Enter for a Wikipedia preview below, or send the same search to another source. Sources open in a new tab.</p>
+          <div id="source-groups" class="source-groups"></div>
+        </article>
+        <article class="card span-7">
+          <div class="card-head">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-book"/></svg>Wikipedia preview</h3>
+            <a id="wiki-open" class="link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open article ↗</a>
+          </div>
+          <div id="wiki-result" class="wiki-result"><p class="empty">Search above to see a summary here.</p></div>
+        </article>
+        <article class="card span-5">
+          <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-compass"/></svg>Handy references</h3>
+          <div id="ref-links" class="ref-links"></div>
+        </article>
+        <article class="card span-12">
+          <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-layers"/></svg>Saved resources</h3>
+          <form id="resource-form" class="inline-form" autocomplete="off">
+            <input id="resource-title" placeholder="Name (e.g. Kubernetes cheat sheet)" required maxlength="140" aria-label="Resource name">
+            <input id="resource-url" type="text" inputmode="url" placeholder="https://…" required aria-label="Resource link">
+            <select id="resource-cat" aria-label="Category"></select>
+            <button class="primary" type="submit">Save</button>
+          </form>
+          <div class="chips" id="resource-filters" role="group" aria-label="Category filter"></div>
+          <ul id="resource-list" class="list"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- PROJECTS: work, home, personal and family -->
+    <section class="view" id="view-projects" data-view="projects" aria-labelledby="h-projects" hidden>
+      <div class="view-head">
+        <h2 id="h-projects">Projects</h2>
+        <div class="row">
+          <div class="seg" id="proj-views" role="group" aria-label="Show as">
+            <button type="button" data-pview="board">Board</button>
+            <button type="button" data-pview="people">People</button>
+          </div>
+          <button id="project-new" class="primary" type="button">＋ New project</button>
+        </div>
+      </div>
+      <div class="proj-filters">
+        <div class="chips" id="proj-areas" role="group" aria-label="Area"></div>
+        <select id="proj-person" aria-label="Show projects for"></select>
+        <input id="proj-search" type="search" placeholder="Search projects…" aria-label="Search projects" maxlength="100">
+      </div>
+      <div id="proj-board" class="proj-board"></div>
+      <div id="proj-people" class="proj-people" hidden></div>
+    </section>
+
+    <!-- MIND MAP: research, tasks & schedule, projects (mindmap.js) -->
+    <section class="view" id="view-mindmap" data-view="mindmap" aria-labelledby="h-mindmap" hidden>
+      <div class="view-head">
+        <h2 id="h-mindmap">Mind Map</h2>
+        <div class="row">
+          <div class="seg" id="mm-modes" role="group" aria-label="Show as">
+            <button type="button" data-mmode="orbit" title="Circular view around a glowing core">Orbit</button>
+            <button type="button" data-mmode="map" title="Classic left-and-right branches">Tree</button>
+            <button type="button" data-mmode="outline" title="Indented list, easiest on a phone">Outline</button>
+          </div>
+          <button id="mm-new" class="primary" type="button">＋ Bubble</button>
+        </div>
+      </div>
+      <div class="mm-bar">
+        <div class="chips" id="mm-maps" role="group" aria-label="Which map">
+          <button type="button" data-mmap="all">🌐 Everything</button>
+          <button type="button" data-mmap="research">🔎 Research</button>
+          <button type="button" data-mmap="tasks">✅ Tasks &amp; schedule</button>
+          <button type="button" data-mmap="projects">📋 Projects</button>
+        </div>
+        <input id="mm-search" type="search" placeholder="Find in this map…" aria-label="Find in this map" maxlength="80">
+        <span id="mm-count" class="muted small mm-count" aria-live="polite"></span>
+      </div>
+      <div class="grid">
+        <article class="card span-8 mm-card">
+          <div id="mm-canvas" class="mm-canvas">
+            <div id="mm-readout" class="mm-readout" aria-hidden="true" hidden></div>
+            <svg id="mm-svg" class="mm-svg" tabindex="0" role="application" aria-label="Mind map. Drag to move around, scroll to zoom, Tab to go through the bubbles." xmlns="http://www.w3.org/2000/svg"><g class="mm-world"></g></svg>
+            <div class="mm-tools mm-maponly" role="group" aria-label="Map view">
+              <button id="mm-zoom-out" type="button" class="icon-btn" aria-label="Zoom out" title="Zoom out">−</button>
+              <span id="mm-zoom-level" class="small muted mm-zoom-level"></span>
+              <button id="mm-zoom-in" type="button" class="icon-btn" aria-label="Zoom in" title="Zoom in">＋</button>
+              <button id="mm-fit" type="button">Fit</button>
+              <button id="mm-tidy" type="button" title="Put every bubble back in place and fold branches the default way">Tidy up</button>
+            </div>
+          </div>
+          <div id="mm-outline" class="mm-outline" hidden></div>
+        </article>
+        <article class="card span-4 mm-panel" aria-labelledby="h-mm-panel">
+          <h3 id="h-mm-panel">Details</h3>
+          <div id="mm-panel-body"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- FILES (desktop app only) -->
+    <section class="view" id="view-files" data-view="files" aria-labelledby="h-files" hidden>
+      <div class="view-head"><h2 id="h-files">Files</h2></div>
+      <article class="card" id="files-gate">
+        <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-files"/></svg>Use your own folders</h3>
+        <p id="files-gate-msg" class="muted">Checking what this window can do…</p>
+        <div class="row">
+          <button id="files-install" class="primary" type="button" hidden>Install as app</button>
+          <button id="files-grant" class="primary" type="button" hidden>Allow folder access</button>
+          <button id="files-recheck" type="button" hidden>Check again</button>
+        </div>
+      </article>
+      <div class="grid" id="files-main" hidden>
+        <article class="card span-4">
+          <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-files"/></svg>Your folders</h3>
+          <p class="muted small">Folders are remembered on this computer only.</p>
+          <ul id="folder-list" class="list folder-list"></ul>
+          <form id="folder-form" class="folder-form" autocomplete="off">
+            <input id="folder-path" placeholder="Folder path, e.g. ~/Music" required maxlength="1000" aria-label="Folder path">
+            <div class="row">
+              <select id="folder-kind" aria-label="What's in it">
+                <option value="music">Music</option>
+                <option value="video">Videos</option>
+                <option value="docs">Documents</option>
+                <option value="any">Anything</option>
+              </select>
+              <button class="primary" type="submit">Add folder</button>
+            </div>
+          </form>
+          <p class="muted small">Quick add:</p>
+          <div id="folder-quick" class="chips"></div>
+        </article>
+        <article class="card span-8">
+          <div class="card-head">
+            <nav id="fb-crumbs" class="crumbs" aria-label="Folder path"></nav>
+            <input id="fb-filter" type="search" placeholder="Filter this folder…" aria-label="Filter files">
+          </div>
+          <div class="chips" id="fb-kinds" role="group" aria-label="File type"></div>
+          <ul id="fb-list" class="list fb-list"><li class="empty">Add a folder, then pick it to see its files.</li></ul>
+        </article>
+      </div>
+    </section>
+  </main>
+  <div class="m-sheet" id="m-sheet" hidden>
+    <div class="m-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="m-sheet-title">
+      <div class="m-grip" aria-hidden="true"></div>
+      <h2 id="m-sheet-title" class="m-sheet-title">More</h2>
+      <nav class="m-pages" id="m-pages" aria-label="More sections"></nav>
+      <div class="m-tools">
+        <button type="button" class="ghost" data-m-proxy="sync-btn"><span aria-hidden="true">⇅</span> Sync</button>
+        <button type="button" class="ghost" data-m-proxy="theme-toggle"><span aria-hidden="true">☀</span> Theme</button>
+        <button type="button" class="ghost" data-m-proxy="export-btn"><span aria-hidden="true">⤓</span> Export</button>
+        <button type="button" class="ghost" data-m-proxy="import-btn"><span aria-hidden="true">⤒</span> Import</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mini player: keeps playing while you switch sections -->
+<div id="np-dock" class="np-dock" hidden>
+  <button id="np-play" class="mp-play sm" type="button" aria-label="Play">▶</button>
+  <a href="#music" class="np-info" title="Open the music player"><span id="np-title" class="np-title"></span><span id="np-artist" class="np-artist"></span></a>
+  <button id="np-next" class="icon-btn" type="button" aria-label="Next song">⏭</button>
+</div>
+
+<div id="player" class="player" hidden>
+  <div class="player-head">
+    <span id="player-title" class="player-title"></span>
+    <button id="player-close" class="icon-btn" type="button" aria-label="Close player">✕</button>
+  </div>
+  <div id="player-frame"></div>
+</div>
+
+<dialog id="note-dialog" aria-labelledby="note-dialog-title">
+  <form id="note-form" autocomplete="off">
+    <h3 id="note-dialog-title">Note</h3>
+    <input id="note-title" placeholder="Title" required maxlength="140" aria-label="Title">
+    <div class="row">
+      <label class="grow">Type
+        <select id="note-type"></select>
+      </label>
+      <label class="grow">Tags
+        <input id="note-tags" placeholder="ideas, health" aria-label="Tags, comma separated">
+      </label>
+    </div>
+    <textarea id="note-body" rows="10" placeholder="Write anything…" aria-label="Note body"></textarea>
+    <label class="check"><input type="checkbox" id="note-pinned"> Pin to top</label>
+    <div class="dialog-actions">
+      <button id="note-delete" class="danger ghost" type="button">Delete</button>
+      <span class="grow"></span>
+      <button id="note-cancel" class="ghost" type="button">Cancel</button>
+      <button class="primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="task-dialog" aria-labelledby="task-dialog-title">
+  <form id="task-edit-form" class="dialog-form" autocomplete="off">
+    <h3 id="task-dialog-title">Edit task</h3>
+    <input id="te-text" required maxlength="200" aria-label="Task">
+    <div class="row">
+      <label class="grow">Due date <input type="date" id="te-due"></label>
+      <label class="grow">Time <input type="time" id="te-time"></label>
+    </div>
+    <div class="row">
+      <label class="grow">Priority
+        <select id="te-priority">
+          <option value="normal">Normal</option>
+          <option value="high">High</option>
+          <option value="low">Low</option>
+        </select>
+      </label>
+      <label class="grow">Reminder <select id="te-remind" class="remind-select"></select></label>
+    </div>
+    <label>Area <select id="te-area"></select></label>
+    <div class="row">
+      <label class="grow">Repeat <select id="te-repeat" class="repeat-select"></select></label>
+      <button id="te-skip" class="ghost skip-btn" type="button" hidden title="Move this task to its next date without completing it">Skip this one ↷</button>
+    </div>
+    <p id="te-hint" class="muted small te-hint"></p>
+    <div class="dialog-actions">
+      <button id="te-delete" class="danger ghost" type="button">Delete</button>
+      <span class="grow"></span>
+      <button id="te-cancel" class="ghost" type="button">Cancel</button>
+      <button class="primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="sync-dialog" aria-labelledby="sync-dialog-title">
+  <form id="sync-form" class="dialog-form" autocomplete="off">
+    <h3 id="sync-dialog-title">Sync between your devices</h3>
+    <div id="sync-claude" hidden>
+      <p class="muted small">Your dashboard is saved to <strong>your Claude account</strong> automatically, in a private
+        area only you can read. Open this same page on your PC or tablet while signed in to the same Claude account and
+        everything stays in step. Nothing to set up.</p>
+    </div>
+    <p id="sync-intro" class="muted small">Keeps your PC and tablet up to date with each other automatically. Your data is
+      <strong>encrypted on this device</strong> with your passphrase, then stored in a private (secret) GitHub Gist,
+      so GitHub can&rsquo;t read it.</p>
+
+    <div id="sync-connected" hidden>
+      <p id="sync-status" class="sync-status"></p>
+      <p class="muted small">Syncs a few seconds after each change, every minute while open, and whenever you come back to the app.
+        To add another device, open the dashboard there, press Sync, and enter a token and the <strong>same passphrase</strong>.</p>
+    </div>
+
+    <div id="sync-setup">
+      <ol class="sync-steps small">
+        <li>Create a GitHub token: open
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">new fine-grained token ↗</a>,
+          name it &ldquo;Chadwick Core&rdquo;, pick an expiration, and under <em>Permissions → Account → Gists</em> choose <strong>Read and write</strong>.
+          Nothing else is needed. Generate it and copy it.</li>
+        <li>Paste it below and choose a passphrase you&rsquo;ll remember. <strong>It can&rsquo;t be recovered.</strong></li>
+        <li>On your other device, do the same with the <strong>same passphrase</strong> (the same token is fine).</li>
+      </ol>
+      <label>GitHub token <input id="sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <label>Passphrase <input id="sync-pass" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+      <label class="check"><input type="checkbox" id="sync-show"> Show what I typed</label>
+      <p class="muted small">The token and passphrase are saved only on this device so it can sync on its own.</p>
+    </div>
+
+    <p id="sync-msg" class="small sync-msg" role="status"></p>
+    <div class="dialog-actions">
+      <button id="sync-disconnect" class="danger ghost" type="button" hidden>Turn off on this device</button>
+      <span class="grow"></span>
+      <button id="sync-close" class="ghost" type="button">Close</button>
+      <button id="sync-now" type="button" hidden>Sync now</button>
+      <button id="sync-connect" class="primary" type="submit">Turn on sync</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="project-dialog" class="project-dialog" aria-labelledby="pd-title">
+  <div id="pd-body" class="pd-body"></div>
+</dialog>
+
+<dialog id="video-dialog" class="video-dialog" aria-labelledby="video-title">
+  <div class="video-head">
+    <span id="video-title" class="player-title"></span>
+    <button id="video-close" class="icon-btn" type="button" aria-label="Close video">✕</button>
+  </div>
+  <video id="video-el" controls playsinline></video>
+</dialog>
+
+<dialog id="theme-dialog" class="theme-dialog" aria-labelledby="theme-dialog-title">
+  <form method="dialog" class="dialog-form">
+    <h3 id="theme-dialog-title">Theme</h3>
+    <p class="small muted theme-note">Pick a look. It changes right away and is saved on this device only, so your PC and tablet can each have their own.</p>
+    <div id="theme-options" class="theme-options" role="radiogroup" aria-labelledby="theme-dialog-title"></div>
+    <div class="dialog-actions">
+      <span class="grow"></span>
+      <button class="primary" value="done">Done</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-msg">
+  <form method="dialog" class="dialog-form">
+    <p id="confirm-msg"></p>
+    <div class="dialog-actions">
+      <span class="grow"></span>
+      <button id="confirm-cancel" class="ghost" value="cancel">Cancel</button>
+      <button id="confirm-ok" class="primary danger-fill" value="ok">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="alerts" class="alerts" aria-live="assertive"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+<script src="tags.js"></script>
+<script src="music.js"></script>
+<script src="projects.js"></script>
+<script src="mindmap.js"></script>
+<script src="files.js"></script>
+<script src="motion.js"></script>
+<script src="itlab.js"></script>
+<script src="insights.js"></script>
+<script src="ac6.js"></script>
+<script src="chat.js"></script>
+<script src="mobile.js"></script>
+</body>
+</html>

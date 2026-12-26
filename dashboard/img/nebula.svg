@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Chadwick Core "Nebula" theme backdrop: soft glowing ribbons of blue light (original artwork) -->
+  <defs>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="38"/></filter>
+    <filter id="mid" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="fine" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b3dff" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#2f6bff"/>
+      <stop offset=".6" stop-color="#7fb4ff"/>
+      <stop offset="1" stop-color="#1636c9" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="core" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#cfe2ff" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#e8f1ff"/>
+      <stop offset="1" stop-color="#9cc3ff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="pool" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#2450ff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#2450ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="1060" cy="420" rx="520" ry="340" fill="url(#pool)"/>
+  <ellipse cx="300" cy="880" rx="420" ry="220" fill="url(#pool)" opacity=".45"/>
+  <path d="M520 1060 C 700 760, 760 420, 980 300 S 1380 180, 1520 -40" fill="none" stroke="url(#band)" stroke-width="230" stroke-linecap="round" filter="url(#soft)" opacity=".85"/>
+  <path d="M640 1040 C 800 760, 860 470, 1040 360 S 1360 250, 1480 40" fill="none" stroke="url(#band)" stroke-width="90" stroke-linecap="round" filter="url(#mid)" opacity=".9"/>
+  <path d="M700 1020 C 850 760, 900 500, 1070 395 S 1350 300, 1450 90" fill="none" stroke="url(#core)" stroke-width="10" stroke-linecap="round" filter="url(#fine)" opacity=".75"/>
+  <path d="M1600 760 C 1360 700, 1220 600, 1150 470" fill="none" stroke="url(#band)" stroke-width="120" stroke-linecap="round" filter="url(#soft)" opacity=".5"/>
+</svg>

@@ -1,0 +1,23 @@
+{
+  "name": "Chadwick Core",
+  "short_name": "Chadwick Core",
+  "description": "Time management, notes, calendar, reminders, entertainment and research in one dashboard.",
+  "id": "./",
+  "start_url": "./#today",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071231",
+  "theme_color": "#071231",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Calendar", "url": "./#calendar" },
+    { "name": "Brain", "url": "./#brain" },
+    { "name": "Research", "url": "./#research" }
+  ]
+}

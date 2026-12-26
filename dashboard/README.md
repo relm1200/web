@@ -1,0 +1,296 @@
+# Chadwick Core: personal dashboard
+
+A dark, game-console-style dashboard for time management and a personal knowledge base ("second brain"), plus
+entertainment, music, favorite YouTube channels and research tools. Plain HTML, CSS and
+JavaScript: no build step, no accounts, no server.
+
+## Open it
+
+Quickest: double-click `index.html`.
+
+Best: serve the folder over http(s). That makes it **installable** (its own window on PC,
+an icon on a tablet's home screen), **work offline**, and send **desktop/tablet notifications**:
+
+```bash
+cd dashboard && python3 -m http.server 8000   # then open http://localhost:8000
+```
+
+## Use it on a PC and a tablet
+
+The layout adapts to phones, tablets (portrait and landscape) and desktops, with larger touch
+targets on touch screens.
+
+- **PC (Chrome / Edge):** open the page, then use the install icon in the address bar
+  (or ⋮ → *Install app*). It opens in its own window and can be pinned to the taskbar.
+- **iPad (Safari):** Share → *Add to Home Screen*. Reminder notifications on iPad only work
+  from the home-screen app (iPadOS 16.4+).
+- **Android tablet (Chrome):** ⋮ → *Install app* / *Add to Home screen*.
+
+Installing needs the page to be served from `http://localhost` or an `https://` address. To reach it
+from a tablet, host the `dashboard/` folder on any static host (GitHub Pages, Netlify, Cloudflare
+Pages), or serve it on your home network.
+
+## Run it in Docker (optional)
+
+The dashboard folder includes `Dockerfile` and `compose.yaml`, which run Chadwick Core in a small web-server container at the same address every time. `.dockerignore` leaves the tests, build tools and notes out of the container.
+
+1. Install **Docker Desktop** (free for personal use) and wait until it says *Engine running*.
+2. Open PowerShell in the `dashboard` folder. In Windows 11, right-click an empty area of the folder and choose **Open in Terminal**.
+3. Run `docker compose up -d --build`, then open **http://localhost:8080**.
+
+- **Bring your data:** browsers keep data separately for each address, so the new address starts empty. Use **⤓ Export** on your old copy and **⤒ Import** at localhost:8080, or connect **⇅ Sync**. The theme, Gemini key, music files and Armored Core build don't come across; set them again.
+- **Start with your PC:** in Docker Desktop, tick **Settings › General › Start Docker Desktop when you sign in**. The container restarts by itself after that.
+- **Update:** copy in the new files, then run `docker compose up -d --build` again. Your data stays in the browser, so updates don't touch it. An open dashboard notices the new version (when you return to the tab, or within the hour) and shows **A new version of Chadwick Core is ready · Reload**; click **Reload** to switch.
+- **Keep it patched:** the image uses `nginx:alpine-slim` and applies the latest Alpine security fixes when it's built. About once a month, or whenever a scan such as `docker scout cves dashboard-chadwick-core:latest` flags something, run `docker compose build --pull --no-cache` and then `docker compose up -d`.
+- **Stop:** `docker compose down`.
+- **Phone or tablet:** they can open `http://<this PC's IP>:8080` on home Wi-Fi while the PC is on. Offline mode only works on `localhost` or https addresses.
+
+## Use it inside Claude (no GitHub setup)
+
+The same dashboard also runs as a private page in your Claude account:
+**https://claude.ai/artifact/RcsiC5y8JjEv5d9t1b7ex3**. Open that link on your PC and your tablet, in a
+browser or the Claude app, signed in to the same Claude account.
+
+- **Saving and sync are automatic.** Everything is saved to a private area of your Claude account that only
+  you can read, and every device that opens the page stays in step. No token or passphrase is needed.
+- **What's different there:** Claude pages can't embed players or call other websites, so YouTube and Spotify
+  open in a new tab instead of playing in the page, and Wikipedia search gives you a link rather than an
+  in-page summary. Reminders show as in-page alerts with a chime while the page is open (no system
+  notifications), and Export saves through Claude's download prompt.
+- To rebuild it after changing the code: `node dashboard/tools/build-claude.mjs` writes `dashboard/dist/claude/`,
+  which is what gets uploaded to Claude.
+
+## Sync between PC and tablet
+
+Press **⇅ Sync** in the top bar (on phones: *Sync* under the greeting) and follow the steps:
+
+1. Create a GitHub **fine-grained token** at github.com → Settings → Developer settings →
+   Personal access tokens → Fine-grained tokens. Give it **Account permissions → Gists: Read and write**
+   and nothing else.
+2. Paste the token and choose a **passphrase** (it can't be recovered, so keep it safe).
+3. On the other device, do the same with the **same passphrase**.
+
+How it works:
+- Your data is **encrypted on the device** (AES-256-GCM, key from your passphrase via PBKDF2-SHA256,
+  310,000 rounds) and stored as one file in a **secret Gist** on your GitHub account. GitHub only
+  stores the encrypted file and can't read your data.
+- It syncs a few seconds after each change, every minute while open, when you return to the app,
+  and when you come back online. The dot on the Sync button shows status (green synced, blue syncing,
+  grey offline, red needs attention).
+- Changes **merge item by item**: edits to different tasks or notes on both devices are all kept,
+  and deletions carry over. If the same item is edited on both devices, the newest edit wins. If two
+  devices upload at the same moment, the one that lost re-uploads a few seconds later.
+- The theme (Liquid, Console or Light) stays per device. The token and passphrase are stored only on that device.
+  Exported backups never include them.
+- To stop syncing on one device: Sync → *Turn off on this device*. To stop everywhere, also delete the
+  token (and, if you like, the "Chadwick Core sync (encrypted)" Gist) on GitHub.
+
+Without sync, use **Export** (⤓) on one device and **Import** (⤒) on the other.
+
+## Projects: work, home, personal and family
+
+**Projects** is for things bigger than a quick to-do. Each project has:
+
+- an **area** (💼 Work, 🏠 Home, 🙂 Personal, 👪 Family), a **status** (Not started, In progress, Waiting on someone, Blocked, Done), a priority and a due date;
+- **people involved**, each with their part (names only: nobody else needs an account);
+- **what needs to be done**: a checklist of steps, each with who does it and by when, and a progress bar;
+- **notes & updates**: a dated log of what happened and what's next.
+
+Show it as a **Board** (drag cards between status columns) or by **People** (everyone's open steps, overdue first), and filter by area, person or search. **Today** lists steps that are due and projects that are waiting or blocked. Quick tasks can also be given an area, and the Tasks list can show a single area.
+
+## Look
+
+The menu, the Today tiles, the card titles and the logo use Chadwick Core's own drawn icon set (line icons in `index.html`, not emoji), so they look the same on every device and take each theme's colors: an orange gradient in Ember, white and pink-violet in Liquid.
+
+Click the theme button (◆) at the bottom of the sidebar, or **Theme** on a phone, to open the theme picker. Each theme has a small preview. Your choice applies right away and is saved on that device only, so your PC and tablet can each use a different theme.
+
+- **Volcano** (the default): midnight-navy panels with thin gold outlines, gold and cream highlights with dark text on them, a serif page title, Today tiles in gold, cream and navy, and layered ridges with gold edges along the bottom of the page. Its base rules are made from Ember's by `tools/volcano-theme.py` (run it after changing Ember); the hand-written extras sit after the generated block in `styles.css`.
+- **Ember:** near-black armor-plate panels with burnt-orange accents and glowing orange edges (the Today tiles have a lit rim, panels an orange top seam), plus green and red numbers. Started from the TP2OS dashboard look; the colors are now taken from an orange-and-black mech design. The menu is a side rail on wide screens. The Mind Map matches in all three views: a black display with an orange seam and lit rim, an armor-orange core, and branches in the mech's colors (Research burnt orange, Tasks steel white, Projects lit amber). The Projects board's columns and cards are armor plates with a status-colored rim under each column heading, and the calendar's days are armor plates too (today has a lit orange rim, weekends a deeper plate), and the music player, the now-playing bar and the YouTube page use Ember's charcoal and orange.
+- **Nebula:** black-navy with a large glowing blue swirl drifting slowly behind the page (original artwork in `img/nebula.svg`), frosted glass cards it glows through, multi-color Today tiles (blue Calendar, violet Brain, pink-purple Watch & Play, teal Music, red YouTube, amber Research, aqua IT Lab) that glow in their own color with a slow sheen of light sweeping across them, electric-blue accents and buttons, and warm orange highlights (the "now" line, badges, the busiest hour on Insights). The menu is a side rail on wide screens; phones use a lighter blur so scrolling stays smooth.
+- **Liquid:** navy and pink glass with a sci-fi HUD frame. It has a fine grid, corner brackets and pastel-to-purple tiles, with text in Sora, a modern font bundled with the dashboard (SIL Open Font License, see `fonts/OFL-Sora.txt`).
+- **Console:** midnight-blue glass, like a game console menu.
+- **Light:** bright and clean, for daytime.
+
+**Today tiles** are compact and share the full width of the page in every theme. On a PC or tablet they sit in one row as long as each tile can stay at least about 130 px wide (about 105 px on a tablet). Once more tiles are added than fit, they wrap into balanced rows, for example 6 + 5 rather than 10 + 1, with a shorter last row centered. `balanceHub` in `app.js` works out the column count. On a phone the tiles keep their own four-across grid.
+
+A device still on an earlier default (Ember, or Liquid before that) moves to Volcano once. Anything you pick after that is kept. Moving parts stop if your device is set to reduce motion.
+
+## On your phone
+
+On screens up to 760px wide (tuned for Samsung Galaxy phones) the dashboard switches to a phone layout (`mobile.js` + the "Phone layout" CSS block):
+
+- A slim app bar with **Ask**, which opens the chat.
+- A five-button bottom bar: **Today, Calendar, Brain, YouTube** and **More**. More opens a sheet with every other page plus Sync, Theme, Export and Import; a dot on More means a page inside it has something waiting.
+- The greeting and capture box show on Today (capture also on Brain); other pages start straight with their content.
+- Add it to your home screen from Samsung Internet (menu → Add page to → Home screen) or Chrome (⋮ → Add to home screen / Install app) to open it full screen like an app. Sync keeps it in step with your PC.
+
+## IT Lab
+
+A page just for IT (menu → **IT Lab**):
+
+- **Link library** of about 120 trusted sites in eight groups (each shows 8, with **Show all** for the rest): Windows, Linux, PC parts & hardware, Command line & tools, Computer fixes, Networking & security, IT courses & certs (Udemy, Microsoft Learn, Professor Messer, CompTIA, Cisco, Google, AWS) and AI learning & research. The built-in links live in `itlab.js` (`IT_LIBRARY`) and are easy to edit.
+- **Pin** (☆) any link to the row at the top. **+ Add link** saves your own link into a group; your links sync and also show under Research → IT & tech.
+- **Filter** searches every link and command at once (try "dns", "drivers" or "Python").
+- **Fix-it commands** (about 95) for Windows, PowerShell, networking, drives & hardware and Linux, each with a **Copy** button and a note on what it does. Those that need an administrator prompt are marked *Admin*.
+
+## All about Armored Core VI
+
+On **Watch & Play**, below your watch list, is a gamer's guide to *Armored Core VI: Fires of Rubicon*. The YouTube page's AC6 card links to it.
+
+- **Overview**: what the game is, its modes, and tips for new pilots.
+- **Controls**: default layouts for PC (keyboard and mouse), PlayStation and Xbox, with a keyboard or controller diagram. On a phone the table shows only the platform you pick.
+- **Moves**: boosting, Quick Boost, Assault Boost, stagger, charge shots, melee, repair kits, scan, Core Expansions and weapon bays. Inputs follow your platform. Also shows the four leg types.
+- **Build planner**: pick frame parts, inner parts, arm weapons (melee in the left arm) and both back units (shields in the left back only) to see total load, EN load and arms load against their limits, the same checks the Garage makes before a sortie. Your build is saved on this device only, as `secondbrain.ac6Build`. Arm weapons moved to a back slot with the Weapon Bay upgrade aren't covered.
+- **Parts & weapons**: every weapon type, plus sortable, filterable stat tables for arm weapons, melee weapons (13), back weapons (40), shields (7), heads, cores, arms, legs, boosters, FCS and generators.
+
+All text is original and every diagram was drawn for this page; there is no game art or logos. Frame parts and arm weapons come from the community tables at armoredcore6.wikidot.com. Melee weapons, back weapons and shields come from the Armored Core Wiki on Fandom at patch 1.09. Both are CC BY-SA 3.0. Default controls come from the Fextralife AC6 wiki. Patches up to 1.09 may have changed some numbers, so the in-game Assembly screen is the final word.
+
+## Chat
+
+Press **Ask** (bottom right, or Ctrl+J) to chat with an assistant that sees your tasks, Top 3, schedule, projects and note titles, and can make changes for you: add a task, tick one off, add a time block, set a Top 3 slot, save a note to the Inbox, or search your notes. Each change shows as a ✓ line in the chat.
+
+- **Inside Claude** the assistant is Claude. Claude asks you once to allow it; nothing to set up.
+- **Anywhere else** (the downloaded copy, GitHub Pages) it is **Google Gemini**: press ⚙ in the chat and paste a free API key from Google AI Studio (aistudio.google.com → Get API key). The key stays in that browser only (`secondbrain.geminiKey`): it is never synced or exported, and is sent only to Google. You can change the model name there too.
+- **Notebooks** tab: keep links to your Gemini notebooks (NotebookLM) and open them in one tap. Google offers no way for other pages to show or chat with a NotebookLM notebook, so they open in their own tab. **Copy my dashboard** copies a text summary of your tasks, schedule, projects and notes that you can paste into a notebook as a source. Saved notebooks are Research links in the *Notebooks* category, so they sync.
+
+## Living details
+
+The Today page moves with your day (`motion.js`):
+
+- **Sky** in Today's schedule: it follows the clock (sunrise, daytime, golden hour, night). The sun or moon travels an arc, stars come out at night, and your blocks sit as pins along the day, with the current and next ones labelled and a line for now.
+- **Your day** (top of Today): a full-width hour strip with today's time blocks and timed tasks as pills (dashed pills are tasks), a glowing "now" line and a "Now / Next … in 25 min" line. Click any time on the strip, or **+ Add block**, to add a block there. Pills that would touch stack in a second row. Under the strip, three **rings** fill as the day goes on: tasks done (goal 5), focus minutes (goal 2 h) and Top 3 (out of the priorities you set), the same goals as **Your week**.
+- **Add bar, Auto mode** (the default): type naturally and it shows how the line will be added before you press Enter. A time makes an event on that day ("dentist Tue 4pm", "lunch 12:30", "call mom at 4"; a time already past today means tomorrow). A date alone makes a task due then ("pay rent dec 28", "groceries tomorrow"). Anything else goes to the Inbox. Start with "todo" to force a task, or "note:" to force a note; pick Note or Task in the menu to skip the reading.
+- **Sunrise meter** on Top 3: a sun rises over a horizon as you finish your priorities (with "2 of 3 done"), and its rays turn when all are done.
+- **Your week**: a Monday-to-Sunday grid of tasks done, focus minutes and Top 3, with bars that fill toward each day's goal (5 tasks, 120 focus minutes, all of your Top 3) and totals that count up. Tasks come from your synced data; focus and Top 3 history is kept on each device (`secondbrain.weeklog`, 60 days).
+- **Motion**: ticking something off sets off a small spark burst, cards rise in when a page opens, Today tiles tilt toward the pointer, the focus timer glows while it runs, and gold or ember motes drift behind Volcano and Ember.
+
+All of it stops if your device is set to reduce motion.
+
+## Mind Map
+
+**Mind Map** in the menu shows everything in Chadwick Core as a map. Choose which map to see:
+
+- **Everything:** one map with three branches from the Chadwick Core center: Research, Tasks & schedule, and Projects.
+- **Research:** your saved links, grouped by category, plus the resource notes from Brain.
+- **Tasks & schedule:** today's Top 3, open tasks by area (Work, Home, Personal, Family), and the next 7 days of your schedule.
+- **Projects:** each project by area, with its open steps and the people involved.
+
+These maps build themselves from your data and update as it changes.
+
+Three ways to see a map, using the buttons at the top right:
+
+- **Orbit** (the default): a glowing core in the middle, with branches on rings around it. Links glow and flow, and a readout in the corner counts what's in each branch. The animation stops if your device is set to reduce motion.
+- **Tree:** the same map as left-to-right branches.
+- **Outline:** the same map as an indented list.
+
+- **Your own bubbles:** click any bubble, then use "Add a bubble here" (or the "＋ Bubble" button) to attach your own idea, question or reminder. Your bubbles can hold notes and a color, and can be moved under a different bubble. They sync like everything else.
+- **If an item is finished or removed:** a bubble you attached to it moves to the center of its map instead of disappearing.
+- **Move around:** drag a bubble to move it, and its branch comes along. Drag empty space to look around. Scroll or pinch to zoom. The small circle next to a bubble folds or unfolds its branch.
+- **Saved per device:** where you put bubbles and which branches are folded. "Tidy up" puts everything back.
+- **Open:** opens the task, note, project or link behind a bubble.
+- **Find in this map:** highlights matches and unfolds the way to them.
+- **Outline:** shows the same map as an indented list, which is easier on a phone.
+
+## Desktop app: your own folders
+
+Inside Claude, the dashboard can be installed as an app on a Mac, Windows or Linux computer (Claude desktop app → open the dashboard → **Files** → **Install as app**, or **Install as app** in the artifact's menu). The installed app gets a **Files** section:
+
+- **Your folders:** add folders such as `~/Music`, `~/Videos` or `~/Documents` (or use the quick-add buttons) and browse them. The list is kept on that computer only.
+- **Music:** songs in folders marked *Music* appear in the music player under "From your folders", with the same EQ. They play straight from disk; nothing is copied.
+- **Videos** play in a window in the dashboard (very large ones open in your usual player). **Other files** open in their own app, or show in their folder.
+- **Pin** any file or folder (☆) to see it on Today under **Quick files**.
+- **Reminders** can use the computer's own notifications.
+
+The first time, the app asks to *allow folder access*. Claude's prompt says the app could run programs and change files, because that's what the permission covers in general. This dashboard only reads folders you add, opens files you click, and never deletes, moves or changes files or runs programs. In a browser, on a tablet or on the GitHub Pages copy, the Files section stays hidden.
+
+## Themes
+
+The theme button in the menu (✦ / ☾ / ☀; **Theme** on phones) cycles through three looks:
+
+- **Liquid** (default): pastel liquid-marble background, deep navy glass cards, serif headings, a pink accent and a left-hand menu rail on desktop and landscape tablets.
+- **Console**: the original midnight-blue look with a top menu bar.
+- **Light**: a bright version for daytime.
+
+The heading font is DM Serif Display (SIL Open Font License, see `fonts/OFL-DM-Serif-Display.txt`), bundled locally so it works offline. The background (`img/liquid-bg.jpg`) is generated for this project.
+
+## Sections
+
+| Section | What it does |
+|---|---|
+| **Today** | Greeting (click **+ your name** to add your name), a **Your day** timeline, slim shortcut tiles, Top 3 priorities, focus timer (Pomodoro), tasks with due date, time, priority and reminder, today's schedule with a "Now" marker, upcoming reminders, Inbox |
+| **Calendar** | Month view of tasks and time blocks. Click a day to plan it, drag a task to another day to reschedule, schedule unscheduled tasks with one click |
+| **Brain** | Notes organized as Inbox, Projects, Areas, Resources and Archive, with tags, pinning and search |
+| **Insights** | How your days are going over the last 7 days, 4 weeks or 8 weeks: a stat row (tasks done, focus time, Top 3 days, events, notes captured) with the change from the period before, a daily trend with the previous period dashed behind it (tasks or focus minutes; hover for a day's numbers), when you get things done by hour, tasks by area, and a by-weekday table with your best day. Tasks, events and notes come from synced data; focus and Top 3 come from this device's 60-day log. The range is remembered on each device (`secondbrain.insightsRange`). |
+| **Watch & Play** | Movies, shows, games, books and podcasts with a status and a 1–5 star rating |
+| **Music** | Saved songs and playlists. YouTube, YouTube Music and Spotify links play in a mini player that keeps going while you switch sections. The player for songs on this device has **playlists** (up to 50, each holding up to 200 songs) with a numbered list, a fill bar (e.g. 37 / 200), total time, "Now playing: song 12 of 37", a ✓ on songs played this session, and ↑ ↓ or drag to reorder; next and previous follow the playlist's order. It also **sorts music by genre** on its own: the genre tag is read from each file (MP3, FLAC, OGG/Opus, M4A, WAV) on the device, songs in folders named after a genre count as that genre, songs are grouped under genre headings, and one click turns a genre into a playlist. Tap a song's genre to set or fix it. Playlists and genres stay on the device, like the songs |
+| **YouTube** | Favorite channels by @handle with categories, a Watch later queue, an Armored Core VI hub (beginner tips, builds, boss guides, story and endings, challenges), a Gaming card, and Topics: save your own topics with a few searches each, or add a ready-made one (Tech & IT, AI, Trading & forex, Personal finance, Home & DIY, Music). Every button is a YouTube search that opens in a new tab |
+| **Research** | Wikipedia preview (save to Brain in one click), one-box search across general, gaming review and IT sources, reference links, saved resources |
+
+Shortcuts: **Ctrl/Cmd + K** quick capture, **/** search notes. Click any task to edit it.
+
+## Music player
+
+The Music section has a player for songs stored on your PC or tablet:
+- **Add music** (or drag files onto the player on a PC) to pick MP3, M4A/AAC, WAV, OGG/Opus or FLAC files.
+  They're saved in that browser on that device. They aren't uploaded anywhere, so add them on each device
+  you want to play them on. FLAC and OGG don't play on some older iPads.
+- Play/pause, previous/next, seek, volume, shuffle and repeat (all or one song). A now-playing bar stays at the
+  bottom while you use other sections, and tablet lock-screen controls work where the browser allows.
+- **10-band equalizer** (31 Hz–16 kHz, ±12 dB) with a preamp, presets (Bass boost, Vocal, Rock, Pop, Hip-hop,
+  Electronic, Jazz, Classical, Loudness, Podcast…), an on/off switch and a limiter so boosts don't distort.
+  Your EQ settings sync between devices along with the rest of your data.
+
+## Reminders
+
+- Give a task a due date (and optionally a time), then choose when to be reminded: at the due
+  time, 5/15/30/60 minutes before, or 1 day before. Tasks without a time use your default
+  reminder time (9:00 AM unless you change it in the Reminders card).
+- When a reminder is due you get a chime, an on-screen card (**Done**, **Snooze 10 min / 1 hour /
+  Tomorrow**, dismiss) and, if you turn them on, desktop/tablet notifications.
+- Reminders fire **while the dashboard is open** (a background tab or the installed app is fine;
+  browsers may delay background tabs by up to about a minute). Reminders missed in the last
+  24 hours show up when you open it again; older ones are skipped.
+- No server is involved, so nothing can ring while the app is fully closed.
+
+## Recurring tasks
+
+- Set **Repeat** on a task (Today form, the calendar's day panel, or by tapping a task): every
+  day, every weekday (Mon–Fri), weekly, every 2 weeks, monthly or yearly. A task with a repeat
+  but no date starts today. Repeating tasks show a **↻** badge; hover or long-press it to see the rule.
+- Ticking it off creates the next one with the same time, priority and reminder. If you finish
+  late, the next date is the first one still ahead (no pile of missed copies). Un-ticking
+  removes the copy it just created.
+- **Skip this one** (in the task's edit dialog) moves it to its next date without completing it.
+- Monthly tasks on the 29th–31st land on the last day of shorter months and go back to the
+  original day afterwards (31 Jan → 28 Feb → 31 Mar). Yearly on 29 Feb works the same way.
+- The calendar shows upcoming repeats as faint dashed **↻** items. Tap one to edit the series.
+- With sync, finishing the same repeating task on both devices still gives one next task.
+
+## Your data
+
+- Everything is stored in this browser's `localStorage` under `secondbrain.v1`.
+  It does not sync across browsers or devices.
+- Use **Export** (⤓) regularly to download a JSON backup, and **Import** (⤒) to restore it
+  or move to another device. Importing replaces the current data.
+- The only network calls the page makes itself are the Wikipedia preview (`en.wikipedia.org`)
+  and, if you turn it on, sync (`api.github.com`).
+  Players load from `youtube-nocookie.com` and `open.spotify.com` only when you press play.
+
+## Security
+
+- All user text is rendered with `textContent`, never as HTML.
+- Links are limited to http/https and re-checked on render, including imported data.
+- Players are built from parsed video and playlist IDs, never from a raw pasted URL.
+- A Content-Security-Policy limits scripts to this folder, frames to YouTube (no-cookie) and
+  Spotify, and network calls to Wikipedia and (for sync) GitHub's API.
+- Sync data is end-to-end encrypted. A wrong passphrase is refused and never overwrites the
+  synced copy.
+
+## Test
+
+```bash
+NODE_PATH=$(npm root -g) node dashboard/tests/smoke.mjs
+```
+
+Runs a headless Chromium pass over every section (network mocked) and fails on any page error.
+Set `SHOTS_DIR=/some/dir` to save screenshots.

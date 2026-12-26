@@ -1,0 +1,7 @@
+# Runs the dashboard at http://localhost:8080 and restarts it whenever Docker starts.
+services:
+  chadwick-core:
+    build: .
+    ports:
+      - "8080:80"
+    restart: unless-stopped
