@@ -3773,3 +3773,33 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 :root[data-skin="nebula"] .chips button.active { background: var(--nebula-grad); color: #fff; border-color: transparent; box-shadow: 0 4px 14px rgba(47, 107, 255, .4); }
 /* Six themes: three per row on wider screens */
 @media (min-width: 640px) { .theme-options { grid-template-columns: repeat(3, 1fr); } }
+
+/* Nebula tiles: each shortcut keeps its own color (glassy gradients that glow in that color),
+   with a slow sheen of light sweeping across them one after another */
+:root[data-skin="nebula"] .tile { --tc: 61, 130, 255; border: 1px solid rgba(255, 255, 255, .16); color: #fff; backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: 0 12px 30px rgba(var(--tc), .28), 0 0 0 1px rgba(var(--tc), .25), inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -14px 24px -14px rgba(0, 0, 0, .45); }
+:root[data-skin="nebula"] .tile.t-cal      { --tc: 61, 140, 255;  background: linear-gradient(140deg, #7ad7ff 0%, #3d7bff 50%, #2a2fb8 100%); }
+:root[data-skin="nebula"] .tile.t-brain    { --tc: 120, 90, 255;  background: linear-gradient(140deg, #8f73ff 0%, #5a4dff 50%, #2a1f9e 100%); }
+:root[data-skin="nebula"] .tile.t-ent      { --tc: 220, 70, 200;  background: linear-gradient(140deg, #ff5e8a 0%, #b03cff 55%, #4b1fa8 100%); }
+:root[data-skin="nebula"] .tile.t-music    { --tc: 24, 200, 200;  background: linear-gradient(140deg, #18e0b4 0%, #12a1e6 55%, #1546b8 100%); }
+:root[data-skin="nebula"] .tile.t-yt       { --tc: 240, 50, 70;   background: linear-gradient(140deg, #ff6a4a 0%, #e5183c 55%, #7d0b2b 100%); }
+:root[data-skin="nebula"] .tile.t-research { --tc: 255, 150, 40;  background: linear-gradient(140deg, #ffcf4a 0%, #ff8a2b 55%, #c2410c 100%); }
+:root[data-skin="nebula"] .tile.t-itlab    { --tc: 60, 210, 220;  background: linear-gradient(140deg, #5ef0d6 0%, #1fa6c9 55%, #14457f 100%); }
+:root[data-skin="nebula"] .tile::after { display: block; background: linear-gradient(155deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, 0) 40%), radial-gradient(120% 90% at 100% 100%, rgba(0, 0, 20, .35), transparent 60%); }
+:root[data-skin="nebula"] .tile::before {
+  content: ""; position: absolute; inset: -40% auto -40% -60%; width: 45%; pointer-events: none; z-index: 1;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .28), transparent);
+  transform: translateX(0) skewX(-18deg); animation: nebulaSheen 9s ease-in-out infinite;
+}
+:root[data-skin="nebula"] .hub .tile:nth-child(2)::before { animation-delay: .35s; }
+:root[data-skin="nebula"] .hub .tile:nth-child(3)::before { animation-delay: .7s; }
+:root[data-skin="nebula"] .hub .tile:nth-child(4)::before { animation-delay: 1.05s; }
+:root[data-skin="nebula"] .hub .tile:nth-child(5)::before { animation-delay: 1.4s; }
+:root[data-skin="nebula"] .hub .tile:nth-child(6)::before { animation-delay: 1.75s; }
+:root[data-skin="nebula"] .hub .tile:nth-child(7)::before { animation-delay: 2.1s; }
+@keyframes nebulaSheen { 0%, 70% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(420%) skewX(-18deg); } }
+:root[data-skin="nebula"] .tile .tile-ico, :root[data-skin="nebula"] .tile.t-cal .tile-ico { --ic-stroke: #fff; --ic-accent: rgba(255, 255, 255, .55); filter: drop-shadow(0 3px 8px rgba(0, 0, 20, .35)); }
+:root[data-skin="nebula"] .tile .tile-sub, :root[data-skin="nebula"] .tile.t-cal .tile-sub { color: rgba(255, 255, 255, .85); }
+:root[data-skin="nebula"] .tile:hover,
+:root[data-skin="nebula"] .tile:focus-visible { border-color: rgba(255, 255, 255, .4); box-shadow: 0 16px 38px rgba(var(--tc), .45), 0 0 28px rgba(var(--tc), .5), 0 0 0 1px rgba(var(--tc), .6), inset 0 1px 0 rgba(255, 255, 255, .45); }
+@media (hover: none) { :root[data-skin="nebula"] .tile:hover { box-shadow: 0 12px 30px rgba(var(--tc), .28), 0 0 0 1px rgba(var(--tc), .25), inset 0 1px 0 rgba(255, 255, 255, .35); } }
