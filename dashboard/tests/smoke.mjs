@@ -1348,6 +1348,35 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await page.evaluate(() => localStorage.removeItem('secondbrain.ac6Build'));
 }
 
+// ---------------- Today's rings and the "new version" bar ----------------
+{
+  await page.setViewportSize({ width: 1360, height: 900 });
+  await page.goto(pageUrl + '#today');
+  await page.waitForSelector('#day-rings .dring');
+  assert.equal(await page.locator('#day-rings .dring').count(), 3, 'three rings: tasks, focus, Top 3');
+  await page.evaluate(() => {
+    const t = newTask({ text: 'ring task' }); t.done = true; t.doneAt = Date.now(); state.tasks.push(t);
+    state.focus = { date: dateKey(), sessions: 1, minutes: 60 };
+    state.top3 = { date: dateKey(), items: ['a', 'b', ''], done: [true, false, false] };
+    commit();
+  });
+  const doneToday = await page.evaluate(() => state.tasks.filter((t) => t.done && t.doneAt && dateKey(new Date(t.doneAt)) === dateKey()).length);
+  assert.equal(await page.textContent('#dring-tasks .dring-val'), String(doneToday));
+  assert.equal(await page.textContent('#dring-focus .dring-val'), '1h', 'focus ring shows 60 minutes as 1h');
+  assert.equal(await page.textContent('#dring-top3 .dring-val'), '1/2', 'Top 3 counts only the priorities that were set');
+  assert.equal(await page.locator('#dring-focus .dring-fill').evaluate((c) => c.style.strokeDashoffset), '50', 'focus ring half full (60 of 120 min)');
+  assert.match(await page.getAttribute('#day-rings', 'aria-label'), /60 of 120 focus minutes/);
+  await page.evaluate(() => { state.tasks = state.tasks.filter((t) => t.text !== 'ring task'); commit(); });
+  // The bar that offers to reload when a new version has been installed
+  await page.evaluate(() => showUpdateBar());
+  await page.waitForSelector('#update-bar.show');
+  assert.match(await page.textContent('#update-bar'), /new version/i);
+  await page.evaluate(() => showUpdateBar());
+  assert.equal(await page.locator('#update-bar').count(), 1, 'shown once');
+  await page.click('#update-bar .update-close');
+  assert.equal(await page.locator('#update-bar').count(), 0, 'Later hides it');
+}
+
 // ---------------- Insights page (insights.js) ----------------
 {
   await page.setViewportSize({ width: 1360, height: 900 });
@@ -1579,7 +1608,7 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await tab.pg.getAttribute('html', 'data-skin'), 'volcano', 'theme stays per device (tablet keeps the default, Volcano)');
   await pc.pg.click('#theme-toggle');
   assert.ok(await pc.pg.isVisible('#theme-dialog'), 'theme picker opens');
-  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 5);
+  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 6);
   assert.equal(await pc.pg.getAttribute('#theme-options [data-theme="console"]', 'aria-checked'), 'true', 'current theme is marked');
   await pc.pg.click('#theme-options [data-theme="light"]');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'picking Light applies it at once');
@@ -1591,6 +1620,11 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'ember', 'arrow key: Ember');
   assert.equal(await pc.pg.getAttribute('html', 'data-rail'), '', 'Ember uses the side rail');
+  await pc.pg.keyboard.press('ArrowRight');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'nebula', 'arrow key: Nebula');
+  assert.equal(await pc.pg.getAttribute('html', 'data-rail'), '', 'Nebula uses the side rail');
+  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#03060f', 'Nebula sets the browser bar color');
+  assert.match(await pc.pg.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage), /nebula\.svg/, 'Nebula draws its glowing swirl');
   await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'arrow key: Liquid');
   await pc.pg.click('#theme-dialog button[value="done"]');

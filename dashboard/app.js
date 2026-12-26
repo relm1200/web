@@ -129,7 +129,7 @@ const AREAS = { work: ['💼', 'Work'], home: ['🏠', 'Home'], personal: ['🙂
 const AREA_KEYS = Object.keys(AREAS);
 const PROJECT_STATUS = { todo: 'Not started', doing: 'In progress', waiting: 'Waiting on someone', blocked: 'Blocked', done: 'Done' };
 const SINGLETONS = ['top3', 'focus', 'settings'];
-const THEMES = ['volcano', 'ember', 'liquid', 'console', 'light'];
+const THEMES = ['volcano', 'ember', 'nebula', 'liquid', 'console', 'light'];
 // Ember became the default in v2 of the theme list. A device still on the old default (Liquid)
 // moves to Ember once; after that, whatever the person picks is kept.
 const SKIN_VERSION_KEY = 'secondbrain.skinv';
@@ -420,11 +420,12 @@ function renderHeader() {
 }
 
 // Skins live on data-skin (not data-theme: the Claude page sets data-theme on <html> itself).
-const THEME_NAMES = { liquid: 'Liquid', ember: 'Ember', volcano: 'Volcano', console: 'Console', light: 'Light' };
-const THEME_ICONS = { liquid: '✦', ember: '◆', volcano: '▲', console: '☾', light: '☀' };
+const THEME_NAMES = { liquid: 'Liquid', ember: 'Ember', volcano: 'Volcano', nebula: 'Nebula', console: 'Console', light: 'Light' };
+const THEME_ICONS = { liquid: '✦', ember: '◆', volcano: '▲', nebula: '◉', console: '☾', light: '☀' };
 const THEME_INFO = {
   volcano: 'Midnight navy with gold outlines, cream and lava orange, and a serif title. The default.',
   ember: 'Charcoal and orange, colors from an orange-and-black mech.',
+  nebula: 'Black-navy with a glowing blue swirl, frosted glass cards and electric-blue accents.',
   liquid: 'Navy and pink glass with the sci-fi HUD frame.',
   console: 'Midnight-blue glass, like a game console menu.',
   light: 'Bright and clean, for daytime.',
@@ -443,14 +444,14 @@ function migrateDefaultSkin() {
 function applyTheme() {
   const t = THEMES.includes(state.settings.theme) ? state.settings.theme : 'volcano';
   document.documentElement.dataset.skin = t;
-  document.documentElement.toggleAttribute('data-rail', t === 'liquid' || t === 'ember' || t === 'volcano'); // side rail layout
+  document.documentElement.toggleAttribute('data-rail', t === 'liquid' || t === 'ember' || t === 'volcano' || t === 'nebula'); // side rail layout
   const btn = $('#theme-toggle');
   btn.textContent = THEME_ICONS[t];
   btn.title = `Theme: ${THEME_NAMES[t]}. Choose a theme`;
   btn.setAttribute('aria-label', btn.title);
   $$('#theme-options .theme-opt').forEach((o) => o.setAttribute('aria-checked', String(o.dataset.theme === t)));
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'console' ? '#071231' : t === 'ember' ? '#111215' : t === 'volcano' ? '#0d1a2c' : '#0d1040';
+  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'console' ? '#071231' : t === 'ember' ? '#111215' : t === 'volcano' ? '#0d1a2c' : t === 'nebula' ? '#03060f' : '#0d1040';
 }
 
 // Theme picker: one card per theme with a small preview; choosing applies at once.
@@ -864,7 +865,26 @@ let swRegistration = null;
 function registerServiceWorker() {
   // Service workers need http(s); opening index.html straight from disk still works, just without offline/install.
   if (IN_CLAUDE || !('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
-  navigator.serviceWorker.register('sw.js').then((reg) => { swRegistration = reg; }).catch(() => { /* optional */ });
+  const hadController = !!navigator.serviceWorker.controller; // false on the very first visit
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    swRegistration = reg;
+    // Look for a new version now and then: when the tab comes back into view, and every hour
+    const check = () => reg.update().catch(() => { /* offline */ });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    setInterval(check, 60 * 60 * 1000);
+  }).catch(() => { /* optional */ });
+  // A new version took over: the page still shows the old one until it reloads, so offer that
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) showUpdateBar(); });
+}
+function showUpdateBar() {
+  if ($('#update-bar')) return;
+  const bar = h('div', { id: 'update-bar', class: 'update-bar', role: 'status' },
+    h('span', { class: 'update-dot', 'aria-hidden': 'true' }),
+    h('span', { class: 'update-text' }, 'A new version of Chadwick Core is ready.'),
+    h('button', { type: 'button', class: 'primary update-reload', onclick: () => location.reload() }, 'Reload'),
+    h('button', { type: 'button', class: 'ghost icon-btn update-close', 'aria-label': 'Later', title: 'Later (it loads next time you open the dashboard)', onclick: () => bar.remove() }, '×'));
+  document.body.append(bar);
+  requestAnimationFrame(() => bar.classList.add('show'));
 }
 
 function snooze(t, minutes) {

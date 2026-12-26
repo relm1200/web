@@ -131,6 +131,7 @@ function countUp(el, to, suffix = '') {
   requestAnimationFrame(step);
 }
 function renderWeek() {
+  renderRings();
   const grid = document.getElementById('week-grid');
   if (!grid || typeof state === 'undefined') return;
   const log = logToday();
@@ -192,6 +193,52 @@ function renderWeek() {
   countUp(document.getElementById('wk-n-top3'), totTop3);
   countUp(document.getElementById('week-pct'), possible ? Math.round((earned / possible) * 100) : 0, '%');
   grid.setAttribute('aria-label', `This week: ${totTasks} tasks done, ${totFocus} focus minutes, ${totTop3} Top 3 priorities done.`);
+}
+
+/* ---------------- Today's rings ----------------
+   Three ring gauges in the "Your day" card: tasks done today, focus minutes and Top 3,
+   against the same daily goals as "Your week". Each ring fills as the day goes on. */
+function renderRings() {
+  const box = document.getElementById('day-rings');
+  if (!box || typeof state === 'undefined') return;
+  const today = dateKey();
+  const log = readWeekLog()[today] || {};
+  const tasks = state.tasks.filter((t) => t.done && t.doneAt && dateKey(new Date(t.doneAt)) === today).length;
+  const focus = state.focus.date === today ? state.focus.minutes : 0;
+  const top3Set = state.top3.date === today ? state.top3.items.filter((x) => x.trim()).length : 0;
+  const top3 = state.top3.date === today ? state.top3.done.filter((d, i) => d && state.top3.items[i].trim()).length : (log.top3 || 0);
+  const rings = [
+    { id: 'tasks', label: 'Tasks', v: tasks, goal: WEEK_GOALS.tasks, text: String(tasks), title: `${tasks} of ${WEEK_GOALS.tasks} tasks done today` },
+    { id: 'focus', label: 'Focus', v: focus, goal: WEEK_GOALS.focus, text: focus >= 60 ? `${Math.floor(focus / 60)}h${focus % 60 ? String(focus % 60).padStart(2, '0') : ''}` : `${focus}m`, title: `${focus} of ${WEEK_GOALS.focus} focus minutes today` },
+    { id: 'top3', label: 'Top 3', v: top3, goal: top3Set || 3, text: `${top3}/${top3Set || 3}`, title: top3Set ? `${top3} of ${top3Set} Top 3 priorities done` : 'No Top 3 set for today yet' },
+  ];
+  const NS = 'http://www.w3.org/2000/svg';
+  if (box.childElementCount !== rings.length) {
+    box.replaceChildren(...rings.map((r) => {
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 40 40'); svg.setAttribute('class', 'dring-svg'); svg.setAttribute('aria-hidden', 'true');
+      for (const cls of ['dring-track', 'dring-fill']) {
+        const c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', '20'); c.setAttribute('cy', '20'); c.setAttribute('r', '16');
+        c.setAttribute('pathLength', '100'); c.setAttribute('class', cls);
+        if (cls === 'dring-fill') { c.setAttribute('stroke-dasharray', '100 100'); c.setAttribute('stroke-dashoffset', '100'); c.setAttribute('transform', 'rotate(-90 20 20)'); }
+        svg.append(c);
+      }
+      return h('div', { class: 'dring dring-' + r.id, id: 'dring-' + r.id },
+        h('span', { class: 'dring-dial' }, svg, h('span', { class: 'dring-val' })),
+        h('span', { class: 'dring-label' }, r.label));
+    }));
+    void box.offsetWidth; // start empty, then fill
+  }
+  for (const r of rings) {
+    const el = document.getElementById('dring-' + r.id);
+    const f = Math.min(1, r.goal ? r.v / r.goal : 0);
+    el.querySelector('.dring-fill').style.setProperty('stroke-dashoffset', String(Math.round((1 - f) * 1000) / 10));
+    el.querySelector('.dring-val').textContent = r.text;
+    el.classList.toggle('full', f >= 1);
+    el.title = r.title;
+  }
+  box.setAttribute('aria-label', 'Today: ' + rings.map((r) => r.title).join(', '));
 }
 
 /* ---------------- Page entrance ---------------- */

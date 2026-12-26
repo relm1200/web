@@ -1,15 +1,16 @@
 /* Service worker: makes the dashboard installable and usable offline, and shows reminder
    notifications on devices (tablets, phones) that only allow them from a service worker. */
 'use strict';
-const CACHE = 'secondbrain-v41';
+const CACHE = 'secondbrain-v42';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './tags.js', './music.js', './projects.js', './mindmap.js', './files.js', './motion.js', './itlab.js', './insights.js', './ac6.js', './chat.js', './mobile.js', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
-  './fonts/dm-serif-display-400.woff2', './fonts/sora-latin-wght.woff2', './img/liquid-bg.jpg',
+  './fonts/dm-serif-display-400.woff2', './fonts/sora-latin-wght.woff2', './img/liquid-bg.jpg', './img/nebula.svg',
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's HTTP cache, so a new version never stores old copies of files
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {

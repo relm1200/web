@@ -3603,3 +3603,173 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 @media (max-width: 1000px) { .span-6 { grid-column: span 12; } }
 /* "More" (phone bottom bar) isn't needed on PC and tablet, where every page is in the menu */
 @media (min-width: 761px) { .nav a.nav-more { display: none; } }
+
+/* ---------------- Today's rings (motion.js renderRings) ---------------- */
+.dl-foot { display: flex; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; flex-wrap: wrap; margin-top: .75rem; }
+.dl-foot .dl-next { margin: 0; flex: 1 1 14rem; min-width: 0; }
+.day-rings { display: flex; gap: 1.1rem; flex: none; }
+.dring { display: flex; align-items: center; gap: .45rem; --ring-c: var(--accent); }
+.dring-focus { --ring-c: var(--ring-2, var(--accent-2)); }
+.dring-top3 { --ring-c: var(--ring-3, var(--ok)); }
+.dring-dial { position: relative; width: 46px; height: 46px; flex: none; display: grid; place-items: center; }
+.dring-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dring-track { fill: none; stroke: var(--border-strong); stroke-width: 3.6; opacity: .7; }
+.dring-fill { fill: none; stroke: var(--ring-c); stroke-width: 3.6; stroke-linecap: round; transition: stroke-dashoffset .9s var(--ease); }
+.dring.full .dring-fill { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--ring-c) 70%, transparent)); }
+.dring-val { position: relative; font-size: .74rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.dring-label { font-size: .74rem; color: var(--muted); font-weight: 600; }
+:root[data-skin="ember"] .dring-label { text-transform: uppercase; letter-spacing: .1em; font-size: .64rem; color: #c9ccd2; }
+:root[data-skin="ember"] .dring-val { font-family: var(--mono); font-size: .7rem; }
+:root[data-skin="ember"] .day-rings { --ring-2: #ffb36b; --ring-3: #2fd08a; }
+:root[data-skin="volcano"] .day-rings { --ring-2: #f3c56b; }
+:root[data-skin="liquid"] .day-rings { --ring-2: #a88bff; }
+@media (max-width: 760px) {
+  .day-rings { width: 100%; justify-content: space-between; gap: .5rem; }
+  .dring-dial { width: 42px; height: 42px; }
+}
+
+/* ---------------- "New version ready" bar (service worker update) ---------------- */
+.update-bar {
+  position: fixed; left: 50%; bottom: calc(1.2rem + env(safe-area-inset-bottom)); z-index: 90;
+  display: flex; align-items: center; gap: .7rem; max-width: calc(100vw - 2rem);
+  padding: .55rem .6rem .55rem 1rem; border-radius: 999px;
+  background: var(--glass-strong); border: 1px solid var(--border-strong); box-shadow: var(--shadow);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  transform: translate(-50%, 140%); opacity: 0; transition: transform .45s var(--ease), opacity .3s;
+}
+.update-bar.show { transform: translate(-50%, 0); opacity: 1; }
+.update-dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); flex: none; animation: dlPulse 2s ease-in-out infinite; }
+.update-text { font-size: .88rem; }
+.update-bar .update-reload { padding: .4rem 1rem; border-radius: 999px; }
+.update-bar .update-close { width: 2rem; height: 2rem; padding: 0; font-size: 1.15rem; line-height: 1; }
+@media (max-width: 760px) { .update-bar { bottom: calc(5.6rem + env(safe-area-inset-bottom)); } .update-text { font-size: .8rem; } }
+
+/* =====================================================================
+   Nebula theme: black-navy with a glowing blue swirl, frosted glass
+   cards, electric-blue accents and warm orange highlights.
+   ===================================================================== */
+:root[data-skin="nebula"] {
+  --bg0: #010208;
+  --bg1: #040817;
+  --bg2: #0b1a52;
+  --glow-a: rgba(36, 86, 255, .34);
+  --glow-b: rgba(0, 190, 255, .12);
+  --glow-c: rgba(80, 60, 255, .2);
+  --glass: rgba(14, 24, 56, .36);
+  --glass-2: rgba(120, 160, 255, .08);
+  --glass-strong: rgba(8, 14, 36, .88);
+  --border: rgba(150, 180, 255, .12);
+  --border-strong: rgba(150, 180, 255, .24);
+  --text: #eef3ff;
+  --muted: #8f9cc0;
+  --accent: #3d82ff;
+  --accent-2: #7cb6ff;
+  --accent-soft: rgba(61, 130, 255, .18);
+  --nebula-hot: #ff9a3c;
+  --nebula-grad: linear-gradient(135deg, #5d9dff 0%, #2f6bff 50%, #1d3fd6 100%);
+  --ring-2: #6fd6ff;
+  --ring-3: #ff9a3c;
+  --shadow: 0 20px 50px rgba(0, 0, 0, .5);
+  --focus: 0 0 0 2px #cfe0ff, 0 0 26px 4px rgba(61, 130, 255, .55);
+  --radius: 22px;
+  color-scheme: dark;
+}
+/* The glowing swirl, drifting slowly behind everything */
+:root[data-skin="nebula"] body::before {
+  inset: -8%;
+  background: url("img/nebula.svg") center / cover no-repeat;
+  filter: saturate(115%);
+  opacity: .95;
+  animation: nebulaDrift 48s ease-in-out infinite alternate;
+}
+:root[data-skin="nebula"] body::after { opacity: .1; }
+@keyframes nebulaDrift { from { transform: translate3d(-2%, 1%, 0) scale(1.02); } to { transform: translate3d(2%, -2%, 0) scale(1.08) rotate(2deg); } }
+
+/* Frosted glass panels: the swirl glows faintly through them */
+:root[data-skin="nebula"] .card,
+:root[data-skin="nebula"] .sidebar,
+:root[data-skin="nebula"] .capture,
+:root[data-skin="nebula"] dialog {
+  background: linear-gradient(160deg, rgba(30, 46, 100, .42) 0%, rgba(8, 14, 36, .5) 100%);
+  border-color: rgba(150, 180, 255, .13);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(200, 220, 255, .1);
+  backdrop-filter: blur(26px) saturate(160%); -webkit-backdrop-filter: blur(26px) saturate(160%);
+}
+:root[data-skin="nebula"] dialog { background: rgba(8, 14, 36, .92); }
+:root[data-skin="nebula"] .card::before { background: linear-gradient(180deg, rgba(160, 190, 255, .07), transparent 32%); }
+:root[data-skin="nebula"] .card-head h3,
+:root[data-skin="nebula"] .card > h3 { font-weight: 600; letter-spacing: .01em; color: #e3ebff; }
+:root[data-skin="nebula"] .ic.ttl { --ic-stroke: url(#ig-nebula); --ic-accent: var(--nebula-hot); }
+:root[data-skin="nebula"] h1, :root[data-skin="nebula"] .view-head h2 { font-weight: 500; letter-spacing: -.02em; }
+
+/* Side menu */
+:root[data-skin="nebula"] .sidebar { background: linear-gradient(180deg, rgba(14, 24, 58, .55), rgba(4, 8, 22, .7)); }
+:root[data-skin="nebula"] .nav a { color: #c9d4f2; }
+:root[data-skin="nebula"] .nav a:hover { background: rgba(120, 160, 255, .08); color: #fff; }
+:root[data-skin="nebula"] .nav a.active { background: var(--nebula-grad); color: #fff; box-shadow: 0 8px 24px rgba(47, 107, 255, .45), inset 0 1px 0 rgba(220, 235, 255, .35); }
+:root[data-skin="nebula"] .nav a.active::after { display: none; }
+:root[data-skin="nebula"] .nav a.active .badge { background: #fff; color: #1d3fd6; }
+:root[data-skin="nebula"] .nav a .ico { --ic-stroke: url(#ig-nebula); --ic-accent: var(--nebula-hot); }
+:root[data-skin="nebula"] .nav a.active .ico { --ic-stroke: #fff; --ic-accent: #ffd2a6; }
+:root[data-skin="nebula"] .badge { background: var(--nebula-hot); color: #1a0c02; }
+@media (min-width: 1101px) { :root[data-skin="nebula"] .sidebar-foot { border-top-color: rgba(150, 180, 255, .1); } }
+@media (max-width: 760px) { :root[data-skin="nebula"] .sidebar { background: rgba(5, 9, 26, .94); } }
+
+/* Buttons and switches */
+:root[data-skin="nebula"] .primary,
+:root[data-skin="nebula"] .primary:hover { background: var(--nebula-grad); color: #fff; border-color: transparent; box-shadow: 0 6px 18px rgba(47, 107, 255, .4), inset 0 1px 0 rgba(220, 235, 255, .3); }
+:root[data-skin="nebula"] .seg, :root[data-skin="nebula"] .chips button { background: rgba(10, 18, 44, .55); border-color: rgba(150, 180, 255, .12); }
+:root[data-skin="nebula"] .seg button.active { background: var(--nebula-grad); color: #fff; box-shadow: 0 4px 14px rgba(47, 107, 255, .4); }
+:root[data-skin="nebula"] input, :root[data-skin="nebula"] select, :root[data-skin="nebula"] textarea { background: rgba(4, 8, 24, .55); border-color: rgba(150, 180, 255, .14); }
+
+/* Shortcut tiles: dark glass with a blue glow along the bottom; Calendar lit up */
+:root[data-skin="nebula"] .tile { background: linear-gradient(180deg, rgba(22, 34, 78, .6) 0%, rgba(6, 11, 30, .7) 100%); border: 1px solid rgba(150, 180, 255, .14); box-shadow: 0 12px 28px rgba(0, 0, 0, .45), inset 0 -2px 0 rgba(61, 130, 255, .8), inset 0 -18px 24px -16px rgba(80, 150, 255, .45); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+:root[data-skin="nebula"] .tile::after { display: none; }
+:root[data-skin="nebula"] .tile-ico { --ic-stroke: url(#ig-nebula); --ic-accent: var(--nebula-hot); filter: drop-shadow(0 0 10px rgba(61, 130, 255, .35)); }
+:root[data-skin="nebula"] .tile.t-cal { background: var(--nebula-grad); box-shadow: 0 14px 32px rgba(47, 107, 255, .45), inset 0 1px 0 rgba(220, 235, 255, .4); }
+:root[data-skin="nebula"] .tile.t-cal .tile-ico { --ic-stroke: #fff; --ic-accent: #ffd2a6; }
+:root[data-skin="nebula"] .tile-sub { color: #9fb0d8; opacity: 1; }
+:root[data-skin="nebula"] .tile.t-cal .tile-sub { color: rgba(255, 255, 255, .85); }
+:root[data-skin="nebula"] .tile:hover,
+:root[data-skin="nebula"] .tile:focus-visible { border-color: rgba(124, 182, 255, .45); box-shadow: 0 14px 32px rgba(0, 0, 0, .5), 0 0 24px rgba(61, 130, 255, .35), inset 0 -2px 0 #7cb6ff, inset 0 -24px 28px -16px rgba(100, 170, 255, .55); }
+@media (hover: none) { :root[data-skin="nebula"] .tile:hover { box-shadow: 0 12px 28px rgba(0, 0, 0, .45), inset 0 -2px 0 rgba(61, 130, 255, .8); } }
+
+/* Today: timeline, Top 3, calendar day */
+:root[data-skin="nebula"] .dl-track { background: rgba(3, 6, 18, .5); border-color: rgba(150, 180, 255, .08); }
+:root[data-skin="nebula"] .dl-item { background: linear-gradient(180deg, rgba(61, 130, 255, .3), rgba(61, 130, 255, .12)); border-color: rgba(124, 182, 255, .34); }
+:root[data-skin="nebula"] .dl-item.task { background: rgba(255, 255, 255, .03); border-color: rgba(150, 180, 255, .24); }
+:root[data-skin="nebula"] .dl-item.now { background: var(--nebula-grad); box-shadow: 0 0 0 1px rgba(124, 182, 255, .6), 0 8px 26px rgba(47, 107, 255, .55); }
+:root[data-skin="nebula"] .dl-now { background: var(--nebula-hot); box-shadow: 0 0 12px rgba(255, 154, 60, .8); }
+:root[data-skin="nebula"] .top3 li:not(.done)::before { background: var(--nebula-grad); color: #fff; box-shadow: 0 0 14px rgba(61, 130, 255, .5); }
+:root[data-skin="nebula"] .cal-day.today .num { background: var(--nebula-grad); color: #fff; box-shadow: 0 0 14px rgba(61, 130, 255, .6); }
+:root[data-skin="nebula"] .dring-fill { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ring-c) 65%, transparent)); }
+:root[data-skin="nebula"] .dring-dial { background: radial-gradient(circle, rgba(61, 130, 255, .14), transparent 68%); border-radius: 50%; }
+
+/* Insights: blue lines, the peak hour in warm orange */
+:root[data-skin="nebula"] .ins-stop-a { stop-opacity: .42; }
+:root[data-skin="nebula"] .ins-bar.peak { fill: var(--nebula-hot); filter: drop-shadow(0 0 7px rgba(255, 154, 60, .6)); }
+:root[data-skin="nebula"] .ins-line { stroke-width: 2.6; filter: drop-shadow(0 0 8px rgba(61, 130, 255, .7)); }
+
+/* Odds and ends */
+:root[data-skin="nebula"] .chat-fab { background: var(--nebula-grad); color: #fff; box-shadow: 0 10px 28px rgba(47, 107, 255, .5); }
+:root[data-skin="nebula"] .mm-node.k-root rect { fill: #2f6bff; stroke: #7cb6ff; }
+:root[data-skin="nebula"] .mm-node.k-root text { fill: #fff; }
+:root[data-skin="nebula"] .day-sky { --ridge-back: #0c1a4a; --ridge-front: #040a22; --ridge-line: #7cb6ff; }
+:root[data-skin="nebula"] .np-dock { background: rgba(8, 14, 36, .82); border-color: rgba(150, 180, 255, .16); }
+
+/* Theme picker preview */
+.sw-nebula { background: radial-gradient(70% 90% at 75% 20%, rgba(61, 130, 255, .75), transparent 60%), linear-gradient(160deg, #071033, #010208); }
+.sw-nebula .sw-rail { background: rgba(20, 32, 76, .6); box-shadow: inset 0 0 0 1px rgba(150, 180, 255, .16); }
+.sw-nebula .sw-card { background: rgba(30, 46, 100, .45); box-shadow: inset 0 0 0 1px rgba(150, 180, 255, .2); }
+.sw-nebula .sw-card:nth-child(2) { background: linear-gradient(135deg, #5d9dff, #1d3fd6); }
+.sw-nebula .sw-pill { background: #ff9a3c; }
+
+/* Phones: lighter glass blur, so scrolling stays smooth */
+@media (max-width: 760px) {
+  :root[data-skin="nebula"] .card,
+  :root[data-skin="nebula"] .tile { backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%); }
+  :root[data-skin="nebula"] body::before { inset: -4%; background-position: 70% center; }
+}
+:root[data-skin="nebula"] .chips button.active { background: var(--nebula-grad); color: #fff; border-color: transparent; box-shadow: 0 4px 14px rgba(47, 107, 255, .4); }
+/* Six themes: three per row on wider screens */
+@media (min-width: 640px) { .theme-options { grid-template-columns: repeat(3, 1fr); } }

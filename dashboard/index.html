@@ -26,6 +26,7 @@
   <defs>
     <linearGradient id="ig-ember" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stop-color="#ffa45c"/><stop offset="1" stop-color="#e0531b"/></linearGradient>
     <linearGradient id="ig-volcano" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stop-color="#ffdf8a"/><stop offset="1" stop-color="#e8921c"/></linearGradient>
+    <linearGradient id="ig-nebula" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stop-color="#bfe0ff"/><stop offset=".55" stop-color="#5b9bff"/><stop offset="1" stop-color="#2f5bff"/></linearGradient>
     <linearGradient id="ig-liquid" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stop-color="#ffd1e7"/><stop offset=".55" stop-color="#f58bbf"/><stop offset="1" stop-color="#a88bff"/></linearGradient>
   </defs>
   <symbol id="i-today" viewBox="0 0 24 24"><path d="M3 18h18M5.5 21h4M14.5 21h4"/><path class="a" d="M7 18a5 5 0 0 1 10 0"/><path d="M12 9.5V11.5M6.6 12.6 5.2 11.2M17.4 12.6l1.4-1.4M12 3.5v2.5"/></symbol>
@@ -152,7 +153,10 @@
           <button class="primary" type="submit">Add</button>
           <button class="ghost" type="button" id="dl-cancel">Cancel</button>
         </form>
-        <p id="dl-next" class="dl-next"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span id="dl-next-text"></span></p>
+        <div class="dl-foot">
+          <p id="dl-next" class="dl-next"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span id="dl-next-text"></span></p>
+          <div class="day-rings" id="day-rings" aria-label="Today's goals"></div>
+        </div>
       </article>
       <nav class="hub" aria-label="Shortcuts">
         <a class="tile t-cal" href="#calendar"><span class="tile-ico" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span><span class="tile-name">Calendar</span><span class="tile-sub" id="tile-cal"></span></a>
