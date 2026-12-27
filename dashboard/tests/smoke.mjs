@@ -1593,6 +1593,63 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await page.evaluate(() => { state.projects = state.projects.filter((p) => p.id !== 'hb1'); state.notes = state.notes.filter((n) => n.id !== 'hbn'); commit(); localStorage.removeItem('secondbrain.hubgroup'); });
 }
 
+// ---------------- Journal (journal.js) ----------------
+{
+  await page.setViewportSize({ width: 1440, height: 950 });
+  await page.goto(pageUrl + '#journal');
+  await page.waitForSelector('#view-journal:not([hidden])');
+  assert.ok(await page.isVisible('.nav a[data-view="journal"].active'), 'Journal is in the menu');
+  assert.ok((await page.textContent('#jr-prompt')).length > 5, 'a writing prompt is offered');
+  // Draft survives a reload (this device only)
+  await page.fill('#jr-text', 'First thought of the day. #testing feels #good');
+  await page.click('#jr-mood [aria-label="Good"]');
+  await page.click('#jr-energy [aria-label="Lively"]');
+  await page.waitForTimeout(500);
+  await page.reload();
+  await page.waitForSelector('#view-journal:not([hidden])');
+  assert.equal(await page.inputValue('#jr-text'), 'First thought of the day. #testing feels #good');
+  assert.equal(await page.getAttribute('#jr-mood [aria-label="Good"]', 'aria-checked'), 'true');
+  // Save with Ctrl+Enter
+  await page.focus('#jr-text');
+  await page.keyboard.press('Control+Enter');
+  const e = await page.evaluate(() => state.journal.find((x) => x.text.startsWith('First thought')));
+  assert.equal(e.mood, 4); assert.equal(e.energy, 4);
+  assert.equal(await page.inputValue('#jr-text'), '', 'composer clears');
+  assert.equal(await page.evaluate(() => localStorage.getItem('secondbrain.journalDraft')), null, 'draft cleared after saving');
+  assert.equal(await page.locator('#jr-stream .jr-entry', { hasText: 'First thought' }).locator('.jr-tag').count(), 2, '#tags become buttons');
+  assert.match(await page.textContent('#jr-stream .jr-day-h >> nth=0'), /Today/);
+  // Mood trend and tags
+  assert.equal(await page.locator('#jr-chart .jr-line.mood').count(), 1);
+  assert.match(await page.textContent('#jr-chart'), /Mood 4\.0/);
+  // An older entry, a year ago today, for "On this day", and a tag filter
+  await page.evaluate(() => { const y = new Date(); y.setFullYear(y.getFullYear() - 1); state.journal.push({ id: 'jr-old', at: y.getTime(), text: 'A year back. #good', prompt: '', mood: 5, energy: 2, createdAt: Date.now(), updatedAt: 0 }); commit(); });
+  assert.match(await page.textContent('#jr-otd'), /1 year ago/);
+  await page.click('#jr-tags button:has-text("#good")');
+  assert.equal(await page.locator('#jr-stream .jr-entry').count(), 2);
+  assert.match(await page.textContent('#jr-filter'), /2 entries tagged #good/);
+  await page.fill('#jr-search', 'year back');
+  assert.equal(await page.locator('#jr-stream .jr-entry').count(), 1);
+  await page.click('#jr-filter button:has-text("Show all")');
+  await page.click('#jr-otd .jr-otd-btn');
+  await page.waitForSelector('#jr-stream .jr-entry.focus[data-id="jr-old"]');
+  // Edit, then delete with Undo
+  await page.locator('#jr-stream .jr-entry', { hasText: 'First thought' }).locator('button[aria-label="Edit entry"]').click();
+  await page.fill('#jr-stream .jr-edit', 'First thought, edited.');
+  await page.click('#jr-stream .jr-entry.editing button:has-text("Save")');
+  assert.ok(await page.evaluate(() => state.journal.some((x) => x.text === 'First thought, edited.' && x.mood === 4)));
+  await page.locator('#jr-stream .jr-entry', { hasText: 'First thought, edited.' }).locator('button[aria-label="Delete entry"]').click();
+  assert.equal(await page.textContent('#undo-msg'), 'Journal entry deleted');
+  await page.click('#undo-btn');
+  assert.ok(await page.evaluate(() => state.journal.some((x) => x.text === 'First thought, edited.')));
+  // Search everything finds journal entries
+  await page.keyboard.press('Control+/');
+  await page.fill('#search-input', 'year back');
+  assert.equal(await page.locator('#search-results li[role=option] .sr-kind').first().textContent(), 'Journal');
+  await page.keyboard.press('Escape');
+  if (shots) await page.screenshot({ path: path.join(shots, 'journal.png') });
+  await page.evaluate(() => { state.journal = []; commit(); });
+}
+
 // ---------------- Phones (Samsung Galaxy sizes): phone layout from mobile.js ----------------
 for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 412, 915]]) {
   const pctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });

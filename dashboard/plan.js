@@ -405,7 +405,7 @@ function renderPlanStatus() {
 }
 
 /* ================= Search everything ================= */
-const PAGE_NAMES = { today: 'Today', calendar: 'Calendar', projects: 'Projects', mindmap: 'Mind Map', brain: 'Brain', insights: 'Insights', entertainment: 'Watch & Play', music: 'Music', youtube: 'YouTube', research: 'Research', itlab: 'IT Lab', files: 'Files' };
+const PAGE_NAMES = { today: 'Today', calendar: 'Calendar', projects: 'Projects', mindmap: 'Mind Map', brain: 'Brain', journal: 'Journal', insights: 'Insights', entertainment: 'Watch & Play', music: 'Music', youtube: 'YouTube', research: 'Research', itlab: 'IT Lab', files: 'Files' };
 const SR = { items: [], idx: 0 };
 function searchIndex() {
   const out = [];
@@ -416,6 +416,7 @@ function searchIndex() {
     out.push({ kind: 'Project', text: p.title, sub: p.goal.slice(0, 90), extra: p.people.map((x) => x.name).join(' '), go: () => { location.hash = '#projects'; openProject(p.id); } });
     for (const s of p.steps) out.push({ kind: 'Step', text: s.text, sub: p.title + (s.who ? ' · ' + s.who : ''), go: () => { location.hash = '#projects'; openProject(p.id); } });
   }
+  for (const j of state.journal || []) out.push({ kind: 'Journal', text: j.text.replace(/\s+/g, ' ').slice(0, 70), sub: new Date(j.at).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }), extra: j.text, go: () => { location.hash = '#journal'; if (typeof journalFocus === 'function') journalFocus(j.id); } });
   for (const r of state.resources || []) out.push({ kind: 'Link', text: r.title, sub: r.url, go: () => { location.hash = '#research'; } });
   return out;
 }

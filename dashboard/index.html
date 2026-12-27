@@ -68,6 +68,7 @@
   <symbol id="i-g-spark" viewBox="0 0 24 24"><path class="a" d="M10 3.5l1.6 4.3 4.3 1.6-4.3 1.6L10 15.3 8.4 11 4.1 9.4 8.4 7.8z"/><path d="M17.5 13.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/><path class="dot" d="M5 18.5h.01M19 5h.01"/></symbol>
   <symbol id="i-insights" viewBox="0 0 24 24"><path d="M4 4v15.5a.5.5 0 0 0 .5.5H20"/><path class="a" d="M7.5 15.5 11 11.5l3 2.5 4.5-6"/><path class="dot a" d="M18.5 8h.01"/><path d="M8 20v-1.5M12 20v-2.5M16 20v-3.5"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4l5.1 5.1"/><path class="a" d="M8 10.5h5"/></symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24"><path d="M6 3.5h10.5A2.5 2.5 0 0 1 19 6v12.5a2 2 0 0 1-2 2H6a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M8 3.5v17"/><path class="a" d="M11 8.5h5M11 11.5h3.5"/><path class="a" d="M15.8 14.2l-3.6 3.6-1.2.3.3-1.2 3.6-3.6a.64.64 0 0 1 .9.9z"/></symbol>
   <symbol id="i-core" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.5l4.8 2.75v5.5L12 17.5l-4.8-2.75v-5.5z"/><circle class="af" cx="12" cy="12" r="1.9"/><path d="M12 1.5v1.6M12 20.9v1.6M1.5 12h1.6M20.9 12h1.6"/></symbol>
 </svg>
 <a class="skip" href="#main">Skip to content</a>
@@ -81,6 +82,7 @@
       <a href="#projects" data-view="projects"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-projects"/></svg></span><span class="lbl">Projects</span><span class="badge" id="badge-projects"></span></a>
       <a href="#mindmap" data-view="mindmap"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-mindmap"/></svg></span><span class="lbl">Mind Map</span></a>
       <a href="#brain" data-view="brain"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-brain"/></svg></span><span class="lbl">Brain</span><span class="badge" id="badge-brain"></span></a>
+      <a href="#journal" data-view="journal"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-journal"/></svg></span><span class="lbl">Journal</span></a>
       <a href="#insights" data-view="insights"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-insights"/></svg></span><span class="lbl">Insights</span></a>
       <a href="#entertainment" data-view="entertainment"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span><span class="lbl">Watch &amp; Play</span></a>
       <a href="#music" data-view="music"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-music"/></svg></span><span class="lbl">Music</span></a>
@@ -764,6 +766,56 @@
       </div>
     </section>
 
+    <!-- JOURNAL: private thoughts, mood and energy (journal.js) -->
+    <section class="view" id="view-journal" data-view="journal" aria-labelledby="h-journal" hidden>
+      <div class="view-head">
+        <h2 id="h-journal">Journal</h2>
+        <div class="row">
+          <input id="jr-search" type="search" placeholder="Search your journal…" aria-label="Search your journal" maxlength="80">
+        </div>
+      </div>
+      <div class="jr-layout">
+        <div class="jr-main">
+          <article class="card jr-compose" aria-labelledby="h-jr-compose">
+            <div class="card-head">
+              <h3 id="h-jr-compose"><svg class="ic ttl" aria-hidden="true"><use href="#i-journal"/></svg>What&rsquo;s on your mind?</h3>
+              <span id="jr-when" class="muted small"></span>
+            </div>
+            <div class="jr-prompt-row">
+              <span class="jr-prompt-label">Prompt</span>
+              <p id="jr-prompt" class="jr-prompt"></p>
+              <button id="jr-prompt-next" type="button" class="icon-btn" aria-label="Another prompt" title="Another prompt">↻</button>
+              <button id="jr-prompt-off" type="button" class="link small" aria-pressed="false">Hide prompts</button>
+            </div>
+            <textarea id="jr-text" rows="5" maxlength="20000" placeholder="Write anything. Add #tags to find it later." aria-label="Journal entry"></textarea>
+            <div class="jr-meta">
+              <div class="jr-pick" id="jr-mood" role="radiogroup" aria-label="Mood"></div>
+              <div class="jr-pick" id="jr-energy" role="radiogroup" aria-label="Energy"></div>
+              <span class="grow"></span>
+              <span class="muted small jr-hint">Ctrl+Enter to save · draft kept on this device</span>
+              <button id="jr-save" class="primary" type="button">Save entry</button>
+            </div>
+          </article>
+          <div id="jr-filter" class="jr-filter" hidden></div>
+          <div id="jr-stream" class="jr-stream" aria-live="polite"></div>
+        </div>
+        <aside class="jr-side">
+          <article class="card jr-trend" aria-labelledby="h-jr-trend">
+            <h3 id="h-jr-trend">Mood &amp; energy</h3>
+            <div id="jr-chart"></div>
+          </article>
+          <article class="card" aria-labelledby="h-jr-otd">
+            <h3 id="h-jr-otd">On this day</h3>
+            <div id="jr-otd"></div>
+          </article>
+          <article class="card" aria-labelledby="h-jr-tags">
+            <h3 id="h-jr-tags">Tags</h3>
+            <div id="jr-tags" class="chips jr-tags"></div>
+          </article>
+        </aside>
+      </div>
+    </section>
+
     <!-- FILES (desktop app only) -->
     <section class="view" id="view-files" data-view="files" aria-labelledby="h-files" hidden>
       <div class="view-head"><h2 id="h-files">Files</h2></div>
@@ -1001,6 +1053,7 @@
 <script src="plan.js"></script>
 <script src="mindmap.js"></script>
 <script src="hub.js"></script>
+<script src="journal.js"></script>
 <script src="files.js"></script>
 <script src="motion.js"></script>
 <script src="itlab.js"></script>

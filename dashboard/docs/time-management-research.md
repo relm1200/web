@@ -34,7 +34,7 @@ Legend: ✅ have · 🟡 partly · ❌ missing
 - **Focus:** ✅ focus timer · 🟡 no flexible-break mode · ❌ quiet hours and batched reminders · ❌ Now/Next focus view.
 - **Track:** ✅ Your week grid, sunrise meter · ❌ estimate vs actual · ❌ forgiving habit tracker · 🟡 check the tone of progress displays on low days.
 - **Review:** ❌ guided weekly review · ❌ daily shutdown · 🟡 Projects lack a "next action" prompt.
-- **Well-being:** ❌ energy or mood check-in or energy tags · ✅ "day is over-planned" signal (status line on Today).
+- **Well-being:** ✅ mood and energy check-in (Journal) · ❌ energy tags on tasks · ✅ "day is over-planned" signal (status line on Today).
 - **Platform:** ✅ sync, offline, themes, responsive, AI chat, works without the chat.
 
 Highest-value candidates (evidence × gap): if-then planning on tasks, a weekly review flow,
