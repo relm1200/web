@@ -164,6 +164,14 @@ The Today page moves with your day (`motion.js`):
 - **Your week**: a Monday-to-Sunday grid of tasks done, focus minutes and Top 3, with bars that fill toward each day's goal (5 tasks, 120 focus minutes, all of your Top 3) and totals that count up. Tasks come from your synced data; focus and Top 3 history is kept on each device (`secondbrain.weeklog`, 60 days).
 - **Motion**: ticking something off sets off a small spark burst, cards rise in when a page opens, Today tiles tilt toward the pointer, the focus timer glows while it runs, and gold or ember motes drift behind Volcano and Ember.
 - **Animated components** (chosen in the Motion playground, `docs/motion-playground.html`): numbers **roll** like an odometer when they change (Insights stat cards, Your week, focus count, Today's rings); Insights charts **draw themselves** when the page opens or the range changes; a ring that reaches its goal **pops and throws sparks**; with a mouse, a soft **spotlight** follows the pointer across cards; a **light travels around the focus timer** card while it runs (green on a break); a finished task **slides away** and the list glides up, and new tasks drop in; on the first visit of the day the greeting **types itself out** (per device, `secondbrain.greetTyped`); Research and Chat show a **loading shimmer** until results arrive, then results fade up in turn. All of it stays still when the device asks for reduced motion.
+- **Planning tools** (`plan.js`):
+  - **Time estimates:** tasks and project steps take an optional estimate (15 m to 40 h).
+  - **Timeline** (Projects → Timeline): every project is a row and its dated steps are bars across 2, 4 or 12 weeks, with a today line, the project's due date, and Late / At risk flags. Drag a bar to move it, or drag an end to change its length; the arrow keys do the same (Shift changes the length). When a step ends later, the steps after it that would overlap move along. Hours booked per day are stacked by area underneath.
+  - **Workload** (Projects → Workload): the next 10 working days for you and the people in your projects. Days over a full day (8 h, changeable) turn red. Pick a day to see what fills it, who has room, and hand a step over to them. Steps spread their estimate over their working days; tasks count on their due day.
+  - **Undo:** finishing or deleting a task, deleting a note, step or project, moving a step and handing one over all show an Undo bar for 7 seconds.
+  - **Status line on Today:** one calm line under the date, such as "Logo routes 1 day late · You're over on Thursday". Each part opens the right place. It stays hidden when nothing needs attention.
+  - **Search everything:** Ctrl+/ (or /, or the magnifier) finds tasks, notes, projects, steps, links and pages.
+  - **Accent colors:** Sun, Sky, Mint, Lilac or Rose on top of any theme, in the theme picker (per device, `secondbrain.accent`).
 
 All of it stops if your device is set to reduce motion.
 

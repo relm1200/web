@@ -67,6 +67,7 @@
   <symbol id="i-g-cap" viewBox="0 0 24 24"><path d="M2.5 9.2L12 4.8l9.5 4.4L12 13.6z"/><path d="M6.5 11.2v4.6c1.6 1.5 3.4 2.2 5.5 2.2s3.9-.7 5.5-2.2v-4.6"/><path class="a" d="M21.5 9.2v5.4"/></symbol>
   <symbol id="i-g-spark" viewBox="0 0 24 24"><path class="a" d="M10 3.5l1.6 4.3 4.3 1.6-4.3 1.6L10 15.3 8.4 11 4.1 9.4 8.4 7.8z"/><path d="M17.5 13.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/><path class="dot" d="M5 18.5h.01M19 5h.01"/></symbol>
   <symbol id="i-insights" viewBox="0 0 24 24"><path d="M4 4v15.5a.5.5 0 0 0 .5.5H20"/><path class="a" d="M7.5 15.5 11 11.5l3 2.5 4.5-6"/><path class="dot a" d="M18.5 8h.01"/><path d="M8 20v-1.5M12 20v-2.5M16 20v-3.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4l5.1 5.1"/><path class="a" d="M8 10.5h5"/></symbol>
   <symbol id="i-core" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.5l4.8 2.75v5.5L12 17.5l-4.8-2.75v-5.5z"/><circle class="af" cx="12" cy="12" r="1.9"/><path d="M12 1.5v1.6M12 20.9v1.6M1.5 12h1.6M20.9 12h1.6"/></symbol>
 </svg>
 <a class="skip" href="#main">Skip to content</a>
@@ -91,6 +92,7 @@
     </nav>
     <div class="sidebar-foot">
       <span id="clock" class="clock" aria-label="Current time"></span>
+      <button class="tool search-open" type="button" title="Search everything (Ctrl+/)" aria-label="Search everything"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
       <button id="sync-btn" class="tool sync-btn" type="button" data-state="off" title="Sync between devices" aria-label="Sync between devices">⇅</button>
       <button id="theme-toggle" class="tool" type="button" title="Choose a theme" aria-label="Choose a theme" aria-haspopup="dialog">☀</button>
       <button id="export-btn" class="tool" type="button" title="Export backup" aria-label="Export backup">⤓</button>
@@ -104,6 +106,7 @@
     <div class="m-appbar">
       <span class="brand-mark" aria-hidden="true"><svg class="ic"><use href="#i-core"/></svg></span>
       <span class="m-brand">Chadwick Core</span>
+      <button type="button" class="m-search search-open" aria-label="Search everything"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
       <button type="button" class="m-ask" id="m-ask" aria-label="Ask (chat)"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Ask</span></button>
     </div>
     <header class="topbar">
@@ -111,6 +114,7 @@
         <h1><span id="greeting">Hello</span><span id="greet-name"></span></h1>
         <button type="button" id="name-btn" class="name-btn" aria-label="Add your name to the greeting">+ your name</button>
         <p id="today-date" class="muted"></p>
+        <p id="plan-status" class="plan-status" aria-live="polite" hidden></p>
       </div>
       <form id="capture-form" class="capture" autocomplete="off">
         <select id="capture-kind" aria-label="Capture as">
@@ -233,6 +237,7 @@
               <option value="low">Low</option>
             </select>
             <select id="task-area" aria-label="Area"></select>
+            <select id="task-est" class="est-select" aria-label="Time estimate" title="How long it will take (optional)"></select>
             <button class="primary" type="submit">Add</button>
             </div>
           </form>
@@ -695,6 +700,8 @@
           <div class="seg" id="proj-views" role="group" aria-label="Show as">
             <button type="button" data-pview="board">Board</button>
             <button type="button" data-pview="people">People</button>
+            <button type="button" data-pview="timeline">Timeline</button>
+            <button type="button" data-pview="workload">Workload</button>
           </div>
           <button id="project-new" class="primary" type="button">＋ New project</button>
         </div>
@@ -706,6 +713,8 @@
       </div>
       <div id="proj-board" class="proj-board"></div>
       <div id="proj-people" class="proj-people" hidden></div>
+      <div id="proj-timeline" class="proj-timeline" hidden></div>
+      <div id="proj-workload" class="proj-workload" hidden></div>
     </section>
 
     <!-- MIND MAP: research, tasks & schedule, projects (mindmap.js) -->
@@ -867,7 +876,10 @@
       </label>
       <label class="grow">Reminder <select id="te-remind" class="remind-select"></select></label>
     </div>
-    <label>Area <select id="te-area"></select></label>
+    <div class="row">
+      <label class="grow">Area <select id="te-area"></select></label>
+      <label class="grow">Estimate <select id="te-est"></select></label>
+    </div>
     <div class="row">
       <label class="grow">Repeat <select id="te-repeat" class="repeat-select"></select></label>
       <button id="te-skip" class="ghost skip-btn" type="button" hidden title="Move this task to its next date without completing it">Skip this one ↷</button>
@@ -943,11 +955,22 @@
     <h3 id="theme-dialog-title">Theme</h3>
     <p class="small muted theme-note">Pick a look. It changes right away and is saved on this device only, so your PC and tablet can each have their own.</p>
     <div id="theme-options" class="theme-options" role="radiogroup" aria-labelledby="theme-dialog-title"></div>
+    <h4 id="accent-title" class="accent-title">Accent color</h4>
+    <div id="accent-options" class="accent-options" role="radiogroup" aria-labelledby="accent-title"></div>
     <div class="dialog-actions">
       <span class="grow"></span>
       <button class="primary" value="done">Done</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="search-dialog" class="search-dialog" aria-label="Search everything">
+  <div class="search-box">
+    <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="search-input" type="search" placeholder="Search tasks, notes, projects, pages…" aria-label="Search everything" role="combobox" aria-expanded="true" aria-controls="search-results" autocomplete="off" maxlength="100">
+    <kbd>Esc</kbd>
+  </div>
+  <ul id="search-results" class="search-results" role="listbox" aria-label="Results"></ul>
 </dialog>
 
 <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-msg">
@@ -963,10 +986,17 @@
 
 <div id="alerts" class="alerts" aria-live="assertive"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="undo-bar" class="undo-bar" role="status" aria-live="polite" hidden>
+  <span class="undo-check" aria-hidden="true">✓</span><span id="undo-msg"></span>
+  <button id="undo-extra" type="button" class="undo-extra" hidden></button>
+  <button id="undo-btn" type="button" class="undo-btn">Undo</button>
+  <button id="undo-close" type="button" class="icon-btn" aria-label="Dismiss">✕</button>
+</div>
 <script src="app.js"></script>
 <script src="tags.js"></script>
 <script src="music.js"></script>
 <script src="projects.js"></script>
+<script src="plan.js"></script>
 <script src="mindmap.js"></script>
 <script src="files.js"></script>
 <script src="motion.js"></script>

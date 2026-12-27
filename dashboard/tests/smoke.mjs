@@ -480,7 +480,7 @@ await shot('mobile');
 
   // Completing it creates the next one (and only one), with a series-derived id
   await row.locator('input[type=checkbox]').click();
-  assert.match(await qp.textContent('#toast'), /Next: Mon, Dec 28/);
+  assert.match(await qp.textContent('#undo-msg'), /Next: Mon, Dec 28/);
   let series = await qp.evaluate((id) => state.tasks.filter((t) => t.id === id || t.seriesId === id), orig.id);
   assert.equal(series.length, 2);
   const next = series.find((t) => t.id !== orig.id);
@@ -1441,6 +1441,108 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await page.click('#ins-metric [data-m="tasks"]');
   await page.click('#ins-range [data-r="28"]');
   await page.evaluate(() => { state.tasks = state.tasks.filter((t) => !/^ins [a-e]$/.test(t.text)); commit(); });
+}
+
+// ---------------- Planning tools (plan.js): estimates, Undo, Timeline, Workload, status, search, accents ----------------
+{
+  await page.setViewportSize({ width: 1440, height: 950 });
+  await page.goto(pageUrl + '#today');
+  await page.waitForSelector('#view-today:not([hidden])');
+  await page.evaluate(() => {
+    const k = (n) => dateKey(addDays(new Date(), n));
+    const st = (id, text, who, s, e, est) => ({ id, text, who, start: k(s), due: k(e), est, done: false, doneAt: 0 });
+    state.projects.push({ id: 'pl1', title: 'Plan test', area: 'work', status: 'doing', priority: 'normal', due: k(30), goal: '', people: [{ id: 'pp1', name: 'Ana', role: '' }], notes: [], createdAt: Date.now(), updatedAt: 0, doneAt: 0,
+      steps: [st('s1', 'Draft plan', 'Me', 0, 2, 2400), st('s2', 'Review plan', 'Ana', 3, 4, 120), st('s3', 'Old step', 'Me', -5, -2, 60)] });
+    commit();
+  });
+  // Estimates: picker on the add form, chip on the task
+  assert.equal(await page.locator('#task-est option').count(), 15);
+  await page.fill('#task-text', 'Estimate me');
+  await page.selectOption('#task-est', '90');
+  await page.click('#task-form button[type=submit]');
+  await page.click('#task-filters [data-filter="all"]');
+  assert.equal(await page.locator('#task-list li', { hasText: 'Estimate me' }).locator('.est-chip').textContent(), '1.5 h');
+  // Delete with Undo
+  await page.locator('#task-list li', { hasText: 'Estimate me' }).locator('button[aria-label="Delete task"]').click();
+  await page.waitForSelector('#undo-bar.show');
+  assert.equal(await page.textContent('#undo-msg'), 'Task deleted');
+  await page.click('#undo-btn');
+  assert.equal(await page.evaluate(() => state.tasks.filter((t) => t.text === 'Estimate me' && t.est === 90).length), 1, 'Undo brings the task back');
+  // Calm status line: the late step, and being over on a day
+  assert.match(await page.textContent('#plan-status'), /Old step \d+ days? late/);
+  assert.match(await page.textContent('#plan-status'), /You.re over/);
+
+  // Timeline: bars for dated steps; arrow keys move, later steps follow, Undo restores
+  await page.goto(pageUrl + '#projects');
+  await page.click('#proj-views [data-pview="timeline"]');
+  await page.waitForSelector('#proj-timeline:not([hidden]) .tl-bar');
+  assert.equal(await page.locator('#proj-timeline .tl-row', { hasText: 'Plan test' }).locator('.tl-bar').count(), 3);
+  assert.ok(await page.locator('#proj-timeline .tl-row', { hasText: 'Plan test' }).locator('.tl-flag.risk').count() === 1, 'a late step marks the project at risk');
+  await page.locator('.tl-bar', { hasText: 'Draft plan' }).focus();
+  await page.keyboard.press('Shift+ArrowRight');
+  await page.keyboard.press('Shift+ArrowRight');
+  let steps = await page.evaluate(() => getProject('pl1').steps.map((s) => [s.start, s.due]));
+  const k = (n) => page.evaluate((n) => dateKey(addDays(new Date(), n)), n);
+  assert.deepEqual(steps[0], [await k(0), await k(4)], 'Shift+arrow makes it longer');
+  assert.deepEqual(steps[1], [await k(5), await k(6)], 'the next step moved along');
+  assert.match(await page.textContent('#undo-msg'), /Draft plan now runs .* 1 later step moved too/);
+  await page.click('#undo-btn');
+  steps = await page.evaluate(() => getProject('pl1').steps.map((s) => [s.start, s.due]));
+  assert.deepEqual(steps[1], [await k(4), await k(5)], 'Undo reverses the last change: the follower goes back one day');
+  assert.equal(steps[0][1], await k(3));
+  await page.evaluate(() => { const p = getProject('pl1'); const k = (n) => dateKey(addDays(new Date(), n)); p.steps[0].due = k(2); p.steps[1].start = k(3); p.steps[1].due = k(4); commit(); });
+  // Dragging a bar with the mouse moves it
+  const bar = page.locator('.tl-bar', { hasText: 'Review plan' });
+  const bb = await bar.boundingBox();
+  const dayW = (await page.locator('#proj-timeline .tl-track').first().boundingBox()).width / 28;
+  await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bb.x + bb.width / 2 + dayW * 2, bb.y + bb.height / 2, { steps: 6 });
+  await page.mouse.up();
+  assert.equal(await page.evaluate(() => getProject('pl1').steps[1].start), await k(5), 'dragged two days later');
+  assert.equal(await page.locator('#project-dialog[open]').count(), 0, 'a drag does not open the project');
+
+  // Workload: over-capacity days in red; hand a step to someone with room
+  await page.click('#proj-views [data-pview="workload"]');
+  await page.waitForSelector('#proj-workload:not([hidden]) .wl-grid');
+  assert.ok(await page.locator('.wl-cell.over').count() >= 1, '40 h over 3 days is over 8 h a day');
+  const me = page.locator('.wl-cell.over[aria-label^="Me,"]').first();
+  await me.click();
+  assert.match(await page.textContent('.wl-detail .wl-big'), /h over/);
+  await page.locator('.wl-detail li', { hasText: 'Draft plan' }).locator('select.wl-hand').selectOption('Ana');
+  assert.equal(await page.evaluate(() => getProject('pl1').steps[0].who), 'Ana');
+  assert.match(await page.textContent('#undo-msg'), /Draft plan handed to Ana/);
+  await page.click('#undo-btn');
+  assert.equal(await page.evaluate(() => getProject('pl1').steps[0].who), 'Me');
+  await page.fill('.wl-cap', '12');
+  await page.dispatchEvent('.wl-cap', 'change');
+  assert.equal(await page.evaluate(() => state.settings.dayHours), 12);
+  await page.evaluate(() => { state.settings.dayHours = 8; commit(); });
+
+  // Search everything: Ctrl+/ opens, Enter opens the result
+  await page.keyboard.press('Control+/');
+  await page.waitForSelector('#search-dialog[open]');
+  await page.fill('#search-input', 'review pl');
+  assert.equal(await page.locator('#search-results li[role=option]').first().locator('strong').textContent(), 'Review plan');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#project-dialog[open]');
+  assert.equal(await page.inputValue('#pd-title'), 'Plan test');
+  await page.click('#pd-body .pd-head button[aria-label="Close"]');
+  await page.click('.search-open >> nth=0');
+  await page.fill('#search-input', 'insig');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#view-insights:not([hidden])');
+
+  // Accent colors: per device, on top of the theme
+  await page.click('#theme-toggle');
+  await page.click('#accent-options [data-accent="mint"]');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.accent), 'mint');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#34d399');
+  await page.click('#accent-options [data-accent=""]');
+  assert.equal(await page.evaluate(() => 'accent' in document.documentElement.dataset), false);
+  await page.click('#theme-dialog button[value="done"]');
+  if (shots) await page.screenshot({ path: path.join(shots, 'plan.png') });
+  await page.evaluate(() => { state.projects = state.projects.filter((p) => p.id !== 'pl1'); state.tasks = state.tasks.filter((t) => t.text !== 'Estimate me'); commit(); });
 }
 
 // ---------------- Phones (Samsung Galaxy sizes): phone layout from mobile.js ----------------

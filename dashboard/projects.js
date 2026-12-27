@@ -10,7 +10,8 @@
 const STATUS_ORDER = ['todo', 'doing', 'waiting', 'blocked', 'done'];
 const STATUS_ICON = { todo: '○', doing: '▶', waiting: '⏳', blocked: '⛔', done: '✓' };
 const PV = { view: 'board', area: '', person: '', q: '', openId: null };
-try { PV.view = localStorage.getItem('secondbrain.pview') === 'people' ? 'people' : 'board'; } catch { /* default */ }
+const PVIEWS = ['board', 'people', 'timeline', 'workload'];
+try { const v = localStorage.getItem('secondbrain.pview'); PV.view = PVIEWS.includes(v) ? v : 'board'; } catch { /* default */ }
 
 const getProject = (id) => state.projects.find((p) => p.id === id) || null;
 const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -178,9 +179,12 @@ function renderProjects() {
   sel.replaceChildren(h('option', { value: '' }, 'Everyone'), ...names.map((n) => h('option', { value: n }, n)));
   sel.value = PV.person;
   const list = visibleProjects();
-  $('#proj-board').hidden = PV.view !== 'board';
-  $('#proj-people').hidden = PV.view !== 'people';
-  if (PV.view === 'board') renderBoard(list); else renderPeople(list);
+  for (const v of PVIEWS) $('#proj-' + v).hidden = PV.view !== v;
+  if (PV.view === 'board') renderBoard(list);
+  else if (PV.view === 'people') renderPeople(list);
+  else if (typeof renderTimeline !== 'function') { /* plan.js still loading */ }
+  else if (PV.view === 'timeline') renderTimeline(list);
+  else renderWorkload();
   renderProjectsToday();
   if (PV.openId && $('#project-dialog').open && !$('#project-dialog').contains(document.activeElement)) renderDialog();
 }
@@ -250,22 +254,25 @@ function renderDialog() {
     h('input', { class: 'pd-step-text grow', value: s.text, maxlength: '200', 'aria-label': 'Step',
       onchange: (e) => { const v = e.target.value.trim(); if (v) edit((q) => { const x = q.steps.find((y) => y.id === s.id); if (x) x.text = v; }, false); } }),
     select(whoOptions(s.who), s.who, (v) => edit((q) => { const x = q.steps.find((y) => y.id === s.id); if (x) x.who = v; }), 'Who'),
-    h('input', { type: 'date', value: s.due, 'aria-label': 'Step due date', onchange: (e) => edit((q) => { const x = q.steps.find((y) => y.id === s.id); if (x) x.due = e.target.value; }, false) }),
+    h('input', { type: 'date', value: s.start, 'aria-label': 'Step starts', title: 'Starts', onchange: (e) => edit((q) => { const x = q.steps.find((y) => y.id === s.id); if (x) { x.start = e.target.value; if (x.due && x.start > x.due) x.due = x.start; } }) }),
+    h('input', { type: 'date', value: s.due, 'aria-label': 'Step due date', title: 'Due', onchange: (e) => edit((q) => { const x = q.steps.find((y) => y.id === s.id); if (x) { x.due = e.target.value; if (x.start && x.due && x.start > x.due) x.start = x.due; } }) }),
+    select(estOptions(), String(s.est || 0), (v) => edit((q) => { const x = q.steps.find((y) => y.id === s.id); if (x) x.est = Math.max(0, Math.min(2400, Number(v) || 0)); }, false), 'Time estimate'),
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Move step up', title: 'Move up', disabled: i === 0,
       onclick: () => edit((q) => { const j = q.steps.findIndex((y) => y.id === s.id); if (j > 0) q.steps.splice(j - 1, 0, ...q.steps.splice(j, 1)); }) }, '↑'),
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete step', onclick: () => edit((q) => { q.steps = q.steps.filter((y) => y.id !== s.id); }) }, '✕'))));
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete step', onclick: () => withUndo('Step deleted', ['projects'], () => { const q = getProject(p.id); if (q) q.steps = q.steps.filter((y) => y.id !== s.id); }) }, '✕'))));
   if (!p.steps.length) steps.append(h('li', { class: 'empty' }, 'Break it into small steps: what needs to happen, who does it, and by when.'));
   const stepText = h('input', { placeholder: 'Add a step…', maxlength: '200', 'aria-label': 'New step', class: 'grow' });
   const stepWho = select(whoOptions(''), '', () => {}, 'Who');
   const stepDue = h('input', { type: 'date', 'aria-label': 'Due date' });
+  const stepEst = select(estOptions(), '0', () => {}, 'Time estimate');
   const stepForm = h('form', { class: 'inline-form pd-add', autocomplete: 'off', onsubmit: (e) => {
     e.preventDefault();
     const text = stepText.value.trim();
     if (!text) return;
     if (p.steps.length >= 100) { toast('A project can have up to 100 steps'); return; }
-    edit((q) => q.steps.push({ id: uid(), text: text.slice(0, 200), who: stepWho.value, due: stepDue.value, done: false, doneAt: 0 }));
+    edit((q) => q.steps.push({ id: uid(), text: text.slice(0, 200), who: stepWho.value, due: stepDue.value, done: false, doneAt: 0, start: '', est: Number(stepEst.value) || 0 }));
     $('#pd-body .pd-add input').focus();
-  } }, stepText, stepWho, stepDue, h('button', { class: 'primary', type: 'submit' }, 'Add step'));
+  } }, stepText, stepWho, stepDue, stepEst, h('button', { class: 'primary', type: 'submit' }, 'Add step'));
 
   // People
   const people = h('ul', { class: 'pd-people' }, ...p.people.map((x) => h('li', {}, avatar(x.name),
@@ -321,11 +328,9 @@ function renderDialog() {
     h('div', { class: 'dialog-actions' },
       h('button', { class: 'danger ghost', type: 'button', onclick: async () => {
         if (!(await askConfirm(`Delete the project "${p.title}" with its steps and notes?`, 'Delete'))) return;
-        state.projects = state.projects.filter((x) => x.id !== p.id);
         PV.openId = null;
         $('#project-dialog').close();
-        commit();
-        toast('Project deleted');
+        withUndo('Project deleted', ['projects'], () => { state.projects = state.projects.filter((x) => x.id !== p.id); });
       } }, 'Delete project'),
       h('span', { class: 'muted small grow' }, `Created ${new Date(p.createdAt).toLocaleDateString()}`),
       h('button', { class: 'primary', type: 'button', onclick: () => $('#project-dialog').close() }, 'Done')),
@@ -339,6 +344,7 @@ function renderDialog() {
 function initProjects() {
   $('#project-new').addEventListener('click', newProject);
   $$('#proj-views button').forEach((b) => b.addEventListener('click', () => {
+    if (!PVIEWS.includes(b.dataset.pview)) return;
     PV.view = b.dataset.pview;
     try { localStorage.setItem('secondbrain.pview', PV.view); } catch { /* fine */ }
     renderProjects();

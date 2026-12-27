@@ -156,7 +156,7 @@ function defaults() {
     tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [], mapnodes: [], yttopics: [],
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
-    settings: { theme: 'volcano', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq() },
+    settings: { theme: 'volcano', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq(), dayHours: 8 },
     deleted: {},
     stamps: { top3: 0, focus: 0, settings: 0 },
   };
@@ -183,6 +183,7 @@ function normalize(raw) {
     repeatDay: Number.isInteger(x.repeatDay) && x.repeatDay >= 1 && x.repeatDay <= 31 ? x.repeatDay : (isDate(x.due) ? Number(x.due.slice(8)) : 0),
     seriesId: str(x.seriesId, 64), spawnedFrom: str(x.spawnedFrom, 64),
     area: AREA_KEYS.includes(x.area) ? x.area : '',
+    est: clampInt(x.est, 0, 2400, 0), // optional time estimate, in minutes
   });
   d.schedule = arr(raw.schedule, (x) => isDate(x.date) && /^\d{2}:\d{2}$/.test(x.time) && {
     id: id(x), date: x.date, time: x.time, label: str(x.label, 120), updatedAt: num(x.updatedAt, 0),
@@ -223,6 +224,7 @@ function normalize(raw) {
     steps: arr(x.steps, (st) => str(st.text).trim() && {
       id: id(st), text: str(st.text, 200).trim(), who: person(st.who), due: isDate(st.due) ? st.due : '',
       done: !!st.done, doneAt: num(st.doneAt, 0),
+      start: isDate(st.start) ? st.start : '', est: clampInt(st.est, 0, 2400, 0),
     }).slice(0, 100),
     notes: arr(x.notes, (n) => str(n.text).trim() && { id: id(n), at: num(n.at, Date.now()), text: str(n.text, 1000) }).slice(0, 150),
     createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0), doneAt: num(x.doneAt, 0),
@@ -257,6 +259,7 @@ function normalize(raw) {
     d.settings.remindTime = TIME_RE.test(s.remindTime) ? s.remindTime : '09:00';
     d.settings.remindSound = s.remindSound !== false;
     d.settings.eq = normEq(s.eq);
+    d.settings.dayHours = clampInt(s.dayHours, 1, 16, 8);
   }
   if (raw.deleted && typeof raw.deleted === 'object') {
     for (const [k, v] of Object.entries(raw.deleted)) if (typeof k === 'string' && k.length <= 64 && Number.isFinite(v)) d.deleted[k] = v;
@@ -392,6 +395,49 @@ function toast(msg) {
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------------- Undo ----------------
+   A change that's easy to regret (finish, delete, move on the timeline, hand over) keeps a copy of
+   the lists it touched. The bar at the bottom offers Undo for 7 seconds; it puts the copy back,
+   and clears the "deleted" marks so sync brings the restored items back on other devices too. */
+let undoTimer = null, undoCurrent = null;
+function undoSnapshot(keys) { return keys.map((k) => [k, JSON.parse(JSON.stringify(state[k]))]); }
+function showUndo(msg, snap, extra) {
+  const bar = $('#undo-bar');
+  undoCurrent = snap;
+  $('#undo-msg').textContent = msg;
+  const more = $('#undo-extra');
+  more.hidden = !extra;
+  if (extra) { more.textContent = extra.label; more.onclick = () => { extra.run(); hideUndo(); }; }
+  $('#toast').classList.remove('show');
+  bar.hidden = false;
+  requestAnimationFrame(() => bar.classList.add('show'));
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(hideUndo, 7000);
+}
+function hideUndo() {
+  const bar = $('#undo-bar');
+  bar.classList.remove('show');
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => { bar.hidden = true; }, 350);
+  undoCurrent = null;
+}
+function runUndo() {
+  if (!undoCurrent) return;
+  for (const [k, copy] of undoCurrent) {
+    for (const x of copy) if (x && x.id) delete state.deleted[x.id];
+    state[k] = copy;
+  }
+  hideUndo();
+  commit();
+  toast('Undone');
+}
+function withUndo(msg, keys, fn, extra) {
+  const snap = undoSnapshot(keys);
+  fn();
+  commit();
+  showUndo(msg, snap, extra);
 }
 
 /* ---------------- Views / navigation ---------------- */
@@ -576,9 +622,10 @@ function renderTasks() {
       taskTitle(t),
       areaTag(t.area),
       due && h('span', { class: 'meta ' + due.cls }, due.text),
+      t.est ? h('span', { class: 'est-chip', title: 'Estimate' }, fmtEst(t.est)) : null,
       repeatBadge(t),
       bell(t),
-      h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete task', onclick: () => { state.tasks = state.tasks.filter((x) => x !== t); commit(); } }, '✕'),
+      h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete task', onclick: () => withUndo('Task deleted', ['tasks'], () => { state.tasks = state.tasks.filter((x) => x !== t); }) }, '✕'),
     );
   }));
   if (!items.length) {
@@ -605,8 +652,18 @@ function areaOptions(blankLabel) {
 }
 
 
+/* ---------------- Time estimates (optional, in minutes) ---------------- */
+const EST_VALUES = [0, 15, 30, 45, 60, 90, 120, 180, 240, 360, 480, 720, 960, 1440, 2400];
+function fmtEst(m) {
+  if (!m) return '';
+  if (m < 60) return m + ' m';
+  const hrs = m / 60;
+  return (Number.isInteger(hrs) ? hrs : hrs.toFixed(1)) + ' h';
+}
+function estOptions() { return EST_VALUES.map((v) => h('option', { value: String(v) }, v ? fmtEst(v) : 'No estimate')); }
+
 /* ---------------- Tasks: create / edit ---------------- */
-function newTask({ text, due = '', time = '', priority = 'normal', remind, repeat = '', area = '' }, settings = state.settings) {
+function newTask({ text, due = '', time = '', priority = 'normal', remind, repeat = '', area = '', est = 0 }, settings = state.settings) {
   if ((time || repeat) && !due) due = dateKey(); // a time or a repeat with no date means today
   const t = {
     id: uid(), text: String(text).trim().slice(0, 200), due, time: due && TIME_RE.test(time) ? time : '',
@@ -614,7 +671,7 @@ function newTask({ text, due = '', time = '', priority = 'normal', remind, repea
     remind: REMIND_VALUES.includes(remind) ? remind : (due ? 0 : -1),
     done: false, doneAt: 0, createdAt: Date.now(), snooze: 0, reminded: '', alert: false,
     repeat: due && REPEAT_VALUES.includes(repeat) ? repeat : '', repeatDay: due ? Number(due.slice(8)) : 0, seriesId: '', spawnedFrom: '',
-    area: AREA_KEYS.includes(area) ? area : '',
+    area: AREA_KEYS.includes(area) ? area : '', est: clampInt(est, 0, 2400, 0),
   };
   armReminder(t, settings);
   return t;
@@ -699,11 +756,15 @@ function setTaskDone(t, done) {
   return null;
 }
 function completeTask(t, done = true) {
+  const undoSnap = done && typeof undoSnapshot === 'function' ? undoSnapshot(['tasks']) : null;
   const el = taskEls.get(t.id); // remember the row so it can slide away after the list redraws
   if (done && el && el.isConnected) taskLeave = { id: t.id, el, index: [...el.parentNode.children].indexOf(el) };
   const next = setTaskDone(t, done);
   commit();
-  if (done) toast(next ? `Done ✓  Next: ${parseDateKey(next).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}` : 'Nice! Task done ✓');
+  if (done) {
+    const msg = next ? `Done ✓  Next: ${parseDateKey(next).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}` : 'Nice! Task done ✓';
+    if (undoSnap) showUndo(msg, undoSnap); else toast(msg);
+  }
 }
 /* Move a repeating task to its next date without completing it. */
 function skipOccurrence(t) {
@@ -752,6 +813,7 @@ function openTask(id) {
   $('#te-area').value = t.area || '';
   $('#te-remind').value = String(t.remind);
   $('#te-repeat').value = t.repeat || '';
+  $('#te-est').value = String(t.est || 0);
   $('#te-skip').hidden = !(t.repeat && t.due && !t.done);
   updateTaskHint();
   $('#task-dialog').showModal();
@@ -791,6 +853,7 @@ function saveTaskFromDialog() {
   t.time = due && TIME_RE.test(time) ? time : '';
   t.priority = PRIORITIES.includes($('#te-priority').value) ? $('#te-priority').value : 'normal';
   t.area = AREA_KEYS.includes($('#te-area').value) ? $('#te-area').value : '';
+  t.est = clampInt(Number($('#te-est').value), 0, 2400, 0);
   const remind = Number($('#te-remind').value);
   t.remind = REMIND_VALUES.includes(remind) ? remind : -1;
   t.alert = false;
@@ -1381,7 +1444,7 @@ function renderCalendarDay() {
     repeatBadge(t),
     bell(t),
     extra,
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete task', onclick: () => { state.tasks = state.tasks.filter((x) => x !== t); commit(); } }, '✕'),
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete task', onclick: () => withUndo('Task deleted', ['tasks'], () => { state.tasks = state.tasks.filter((x) => x !== t); }) }, '✕'),
   );
 
   const tasks = tasksOn(day);
@@ -2372,6 +2435,7 @@ function renderAll() {
   if (typeof renderWeek === 'function') renderWeek(); // motion.js: Your week
   if (typeof renderItLab === 'function') renderItLab(); // itlab.js
   if (typeof renderInsights === 'function') renderInsights(); // insights.js
+  if (typeof renderPlanStatus === 'function') renderPlanStatus(); // plan.js: late / over-planned line
 }
 
 /* ---------------- Confirm (in-page; browser pop-ups are blocked inside Claude) ---------------- */
@@ -2549,15 +2613,18 @@ function init() {
     state.tasks.push(newTask({
       text, due: $('#task-due').value, time: $('#task-time').value,
       priority: $('#task-priority').value, remind: Number($('#task-remind').value), repeat: $('#task-repeat').value,
-      area: $('#task-area').value || taskArea,
+      area: $('#task-area').value || taskArea, est: Number($('#task-est').value) || 0,
     }));
     e.target.reset();
     $('#task-remind').value = '0';
     $('#task-repeat').value = '';
+    $('#task-est').value = '0';
     commit();
   });
   $$('#task-filters button').forEach((b) => b.addEventListener('click', () => { taskFilter = b.dataset.filter; renderTasks(); }));
   $('#task-area').replaceChildren(...areaOptions('No area'));
+  $('#task-est').replaceChildren(...estOptions());
+  $('#te-est').replaceChildren(...estOptions());
   $('#te-area').replaceChildren(...areaOptions('No area'));
   $('#task-area-filter').replaceChildren(...areaOptions('All areas'));
   $('#task-area-filter').addEventListener('change', (e) => { taskArea = AREA_KEYS.includes(e.target.value) ? e.target.value : ''; renderTasks(); });
@@ -2601,10 +2668,9 @@ function init() {
   $('#note-cancel').addEventListener('click', () => $('#note-dialog').close());
   $('#note-delete').addEventListener('click', async () => {
     if (!editingNoteId || !(await askConfirm('Delete this note?', 'Delete'))) return;
-    state.notes = state.notes.filter((n) => n.id !== editingNoteId);
+    const id = editingNoteId;
     $('#note-dialog').close();
-    commit();
-    toast('Note deleted');
+    withUndo('Note deleted', ['notes'], () => { state.notes = state.notes.filter((n) => n.id !== id); });
   });
 
   // Entertainment
@@ -2721,9 +2787,9 @@ function init() {
   $('#te-cancel').addEventListener('click', () => $('#task-dialog').close());
   $('#te-delete').addEventListener('click', async () => {
     if (!(await askConfirm('Delete this task?', 'Delete'))) return;
-    state.tasks = state.tasks.filter((t) => t.id !== editingTaskId);
+    const id = editingTaskId;
     $('#task-dialog').close();
-    commit();
+    withUndo('Task deleted', ['tasks'], () => { state.tasks = state.tasks.filter((t) => t.id !== id); });
   });
   setInterval(checkReminders, 15000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });

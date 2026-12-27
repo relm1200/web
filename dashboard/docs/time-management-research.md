@@ -30,11 +30,11 @@ Legend: ✅ have · 🟡 partly · ❌ missing
 
 - **Capture / clarify:** ✅ quick capture and chat capture · 🟡 no "turn inbox note into a planned task" step.
 - **Prioritize:** ✅ Top 3 · 🟡 a single priority scale; no importance vs urgency or Eisenhower view.
-- **Plan when/where:** ✅ time blocks, calendar, recurring tasks, reminders · ❌ if-then cues · ❌ time estimates with a planned-vs-free-hours total and buffer · ❌ external calendar import (Google/Outlook).
+- **Plan when/where:** ✅ time blocks, calendar, recurring tasks, reminders · ❌ if-then cues · ✅ time estimates with a planned-vs-free-hours total (Workload) · ❌ buffer · ❌ external calendar import (Google/Outlook).
 - **Focus:** ✅ focus timer · 🟡 no flexible-break mode · ❌ quiet hours and batched reminders · ❌ Now/Next focus view.
 - **Track:** ✅ Your week grid, sunrise meter · ❌ estimate vs actual · ❌ forgiving habit tracker · 🟡 check the tone of progress displays on low days.
 - **Review:** ❌ guided weekly review · ❌ daily shutdown · 🟡 Projects lack a "next action" prompt.
-- **Well-being:** ❌ energy or mood check-in or energy tags · ❌ "day is over-planned" signal.
+- **Well-being:** ❌ energy or mood check-in or energy tags · ✅ "day is over-planned" signal (status line on Today).
 - **Platform:** ✅ sync, offline, themes, responsive, AI chat, works without the chat.
 
 Highest-value candidates (evidence × gap): if-then planning on tasks, a weekly review flow,
@@ -48,5 +48,6 @@ importance/urgency split, time estimates with a free-time total, and forgiving h
 4. Which habits, if any, to track?
 5. Are reminders currently too many, too few or about right?
 6. Willing to enter time estimates on tasks?
+   *Settled (Dec 2026):* yes, as an optional field on tasks and project steps; items without one are left out of the totals. A full day is 8 hours (changeable). Built: the Workload grid, an over-planned warning in the Today status line, and the project Timeline.
 7. Should new tools replace Today cards, live behind a Plan/Review mode, or both?
    *Settled (Dec 2026):* new planning tools go at the top of Today, and the existing cards stay below. The first ones are the "Your day" timeline and the add bar's Auto mode, with slim shortcut tiles between them and the cards.
