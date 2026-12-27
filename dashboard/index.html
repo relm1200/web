@@ -726,6 +726,7 @@
             <button type="button" data-mmode="orbit" title="Circular view around a glowing core">Orbit</button>
             <button type="button" data-mmode="map" title="Classic left-and-right branches">Tree</button>
             <button type="button" data-mmode="outline" title="Indented list, easiest on a phone">Outline</button>
+            <button type="button" data-mmode="hub" title="Everything on your plate around a glowing hub, with risks and who's on what">Hub</button>
           </div>
           <button id="mm-new" class="primary" type="button">＋ Bubble</button>
         </div>
@@ -740,7 +741,8 @@
         <input id="mm-search" type="search" placeholder="Find in this map…" aria-label="Find in this map" maxlength="80">
         <span id="mm-count" class="muted small mm-count" aria-live="polite"></span>
       </div>
-      <div class="grid">
+      <div id="mm-hub" class="mm-hub" hidden></div>
+      <div class="grid" id="mm-grid">
         <article class="card span-8 mm-card">
           <div id="mm-canvas" class="mm-canvas">
             <div id="mm-readout" class="mm-readout" aria-hidden="true" hidden></div>
@@ -998,6 +1000,7 @@
 <script src="projects.js"></script>
 <script src="plan.js"></script>
 <script src="mindmap.js"></script>
+<script src="hub.js"></script>
 <script src="files.js"></script>
 <script src="motion.js"></script>
 <script src="itlab.js"></script>

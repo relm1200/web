@@ -1379,6 +1379,8 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   assert.equal(await page.evaluate(() => localStorage.getItem('secondbrain.greetTyped')), await page.evaluate(() => dateKey()));
   assert.ok((await page.textContent('#greeting')).startsWith('Good'));
   // Spotlight: the card under the mouse lights up
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector('.today-focus').scrollIntoView({ block: 'center' }); });
+  await page.waitForTimeout(300);
   const box = await page.locator('.today-focus').boundingBox();
   await page.mouse.move(box.x + 60, box.y + 60);
   await page.waitForSelector('.today-focus.lit');
@@ -1543,6 +1545,52 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await page.click('#theme-dialog button[value="done"]');
   if (shots) await page.screenshot({ path: path.join(shots, 'plan.png') });
   await page.evaluate(() => { state.projects = state.projects.filter((p) => p.id !== 'pl1'); state.tasks = state.tasks.filter((t) => t.text !== 'Estimate me'); commit(); });
+}
+
+// ---------------- Mind Map → Hub (hub.js): network, focus panel, people × projects ----------------
+{
+  await page.setViewportSize({ width: 1440, height: 950 });
+  await page.goto(pageUrl + '#today');
+  await page.evaluate(() => {
+    const k = (n) => dateKey(addDays(new Date(), n));
+    state.projects.push({ id: 'hb1', title: 'Hub test', area: 'home', status: 'doing', priority: 'normal', due: k(20), goal: '', people: [{ id: 'hp1', name: 'Rui', role: '' }, { id: 'hp2', name: 'Sam', role: '' }], notes: [], createdAt: Date.now(), updatedAt: 0, doneAt: 0,
+      steps: [{ id: 'h1', text: 'Late hub step', who: 'Rui', start: k(-4), due: k(-2), est: 60, done: false, doneAt: 0 }, { id: 'h2', text: 'Unowned hub step', who: '', start: '', due: k(9), est: 0, done: false, doneAt: 0 }] });
+    state.notes.push({ id: 'hbn', title: 'Hub test notes', body: 'About the Late hub step', tags: [], type: 'project', pinned: false, createdAt: Date.now(), updatedAt: Date.now() });
+    commit();
+  });
+  await page.click('.nav a[data-view="mindmap"]');
+  await page.click('#mm-modes [data-mmode="hub"]');
+  await page.waitForSelector('#mm-hub:not([hidden]) .hb-svg');
+  assert.ok(await page.locator('#mm-grid').isHidden(), 'the Orbit/Tree canvas steps aside');
+  assert.ok(await page.locator('.hb-cluster').count() >= 2, 'clusters around the core');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('secondbrain.mmap')).mode), 'hub', 'Hub is remembered');
+  // By project: the project's cluster, then focus on it
+  await page.click('.hb-group button:has-text("By project")');
+  await page.locator('.hb-cluster', { hasText: 'Hub test' }).locator('.hb-hubdot').click();
+  assert.match(await page.textContent('.hb-f-head h3'), /Hub test/);
+  assert.equal(await page.locator('.hb-findings li', { hasText: 'Late hub step' }).locator('.hb-badge.late').count(), 1, 'the late step is a finding');
+  assert.equal(await page.locator('.hb-findings li', { hasText: 'Unowned hub step' }).count(), 1, 'a step with nobody on it is flagged');
+  assert.ok(await page.locator('.hb-diag .hb-dnode', { hasText: 'Rui' }).count() === 1, 'the diagram shows who is involved');
+  // A dot: its own connections, including a note that mentions it
+  await page.locator('.hb-cluster', { hasText: 'Hub test' }).locator('.hb-dot.late').click({ force: true });
+  assert.match(await page.textContent('.hb-f-head h3'), /Late hub step\s*Late/);
+  assert.ok(await page.locator('.hb-diag .hb-dnode', { hasText: 'Hub test notes' }).count() === 1);
+  await page.locator('.hb-diag .hb-dnode', { hasText: 'Hub test' }).first().click();
+  await page.waitForSelector('#project-dialog[open]');
+  await page.click('#pd-body .pd-head button[aria-label="Close"]');
+  // People × projects
+  const row = page.locator('.hb-matrix tbody tr', { hasText: 'Rui' });
+  assert.match(await row.locator('.hb-chip.late').textContent(), /1 · 1 late/);
+  assert.equal(await page.locator('.hb-matrix tbody tr', { hasText: 'Sam' }).locator('.hb-chip.member').count(), 1, 'on the team with nothing open');
+  await row.locator('.hb-chip.late').click();
+  await page.waitForSelector('#project-dialog[open]');
+  await page.click('#pd-body .pd-head button[aria-label="Close"]');
+  if (shots) await page.screenshot({ path: path.join(shots, 'hub.png'), fullPage: true });
+  // Back to Orbit
+  await page.click('#mm-modes [data-mmode="orbit"]');
+  assert.ok(await page.locator('#mm-hub').isHidden());
+  assert.ok(await page.locator('#mm-grid').isVisible());
+  await page.evaluate(() => { state.projects = state.projects.filter((p) => p.id !== 'hb1'); state.notes = state.notes.filter((n) => n.id !== 'hbn'); commit(); localStorage.removeItem('secondbrain.hubgroup'); });
 }
 
 // ---------------- Phones (Samsung Galaxy sizes): phone layout from mobile.js ----------------

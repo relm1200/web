@@ -28,7 +28,7 @@ const mmStore = {
 {
   const p = mmStore.get('secondbrain.mmap', {});
   if (MAP_KINDS.includes(p.map)) MM.map = p.map;
-  if (['orbit', 'map', 'outline'].includes(p.mode)) MM.mode = p.mode;
+  if (['orbit', 'map', 'outline', 'hub'].includes(p.mode)) MM.mode = p.mode;
 }
 const mmPos = mmStore.get('secondbrain.mmpos', {});   // { map: { key: [dx, dy] } }  how far you moved a bubble
 const mmFold = mmStore.get('secondbrain.mmfold', {}); // { map: { key: true|false } } folded or unfolded by you
@@ -697,6 +697,13 @@ function renderMindMap() {
   MM.dirty = false;
   $$('#mm-maps button').forEach((b) => { const on = b.dataset.mmap === MM.map; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
   $$('#mm-modes button').forEach((b) => { const on = b.dataset.mmode === MM.mode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+  // Hub: a second, data-driven view (hub.js) with its own layout
+  const hub = MM.mode === 'hub';
+  $('#mm-hub').hidden = !hub;
+  $('#view-mindmap .mm-bar').hidden = hub;
+  $('#mm-grid').hidden = hub;
+  $('#mm-new').hidden = hub;
+  if (hub) { if (typeof renderHub === 'function') renderHub(); return; }
   const { root, index } = mmBuild(MM.map);
   MM.tree = root; MM.index = index;
   if (MM.sel && !index.has(MM.sel)) MM.sel = null;
