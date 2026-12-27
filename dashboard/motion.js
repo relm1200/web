@@ -118,18 +118,30 @@ function logToday() {
   try { localStorage.setItem(WEEKLOG_KEY, JSON.stringify(log)); } catch { /* storage unavailable */ }
   return log;
 }
-function countUp(el, to, suffix = '') {
-  const from = +(el.dataset.v || 0);
-  el.dataset.v = to;
-  if (REDUCED.matches || from === to) { el.textContent = to + suffix; return; }
-  const t0 = performance.now(), dur = 700;
-  const step = (t) => {
-    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-    el.textContent = Math.round(from + (to - from) * e) + suffix;
-    if (k < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+/* Rolling numbers: digits roll like an odometer to their new value. The real text stays in
+   the element (each digit is kept, transparent, under a rolling strip of 0-9 drawn by CSS),
+   so screen readers, copying and tests read the plain number. */
+function rollNumber(el, text) {
+  if (!el) return;
+  text = String(text);
+  const prev = el.dataset.roll;
+  el.dataset.roll = text;
+  if (prev === text && el.textContent === text) return;
+  if (REDUCED.matches || !/\d/.test(text)) { el.textContent = text; return; }
+  const digits = text.replace(/\D/g, ''), was = (prev || '').replace(/\D/g, '');
+  const spans = []; let j = 0;
+  el.replaceChildren(...[...text].map((c) => {
+    if (!/\d/.test(c)) return document.createTextNode(c);
+    const s = document.createElement('span');
+    s.className = 'odo-d'; s.textContent = c;
+    s.style.setProperty('--d', was[was.length - digits.length + j++] || '0');
+    spans.push([s, c]);
+    return s;
+  }));
+  void el.offsetWidth; // start from the old digits, then roll
+  for (const [s, c] of spans) s.style.setProperty('--d', c);
 }
+function countUp(el, to, suffix = '') { rollNumber(el, to + suffix); }
 function renderWeek() {
   renderRings();
   const grid = document.getElementById('week-grid');
@@ -198,6 +210,22 @@ function renderWeek() {
 /* ---------------- Today's rings ----------------
    Three ring gauges in the "Your day" card: tasks done today, focus minutes and Top 3,
    against the same daily goals as "Your week". Each ring fills as the day goes on. */
+const RING_WAS = {}; // which rings were full at the last render, so a ring celebrates only when it fills
+function celebrateRing(el) {
+  if (REDUCED.matches) return;
+  const dial = el.querySelector('.dring-dial');
+  dial.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)', offset: .4 }, { transform: 'scale(1)' }], { duration: 650, easing: 'cubic-bezier(.2,1.6,.4,1)' });
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement('span');
+    s.className = 'dring-spark';
+    const a = (i / 14) * Math.PI * 2 + Math.random() * .3, d = 26 + Math.random() * 18;
+    s.style.setProperty('--dx', (Math.cos(a) * d).toFixed(1) + 'px');
+    s.style.setProperty('--dy', (Math.sin(a) * d).toFixed(1) + 'px');
+    if (i % 3 === 0) s.classList.add('alt');
+    dial.append(s);
+    s.addEventListener('animationend', () => s.remove());
+  }
+}
 function renderRings() {
   const box = document.getElementById('day-rings');
   if (!box || typeof state === 'undefined') return;
@@ -234,7 +262,9 @@ function renderRings() {
     const el = document.getElementById('dring-' + r.id);
     const f = Math.min(1, r.goal ? r.v / r.goal : 0);
     el.querySelector('.dring-fill').style.setProperty('stroke-dashoffset', String(Math.round((1 - f) * 1000) / 10));
-    el.querySelector('.dring-val').textContent = r.text;
+    rollNumber(el.querySelector('.dring-val'), r.text);
+    if (f >= 1 && RING_WAS[r.id] === false) celebrateRing(el);
+    RING_WAS[r.id] = f >= 1;
     el.classList.toggle('full', f >= 1);
     el.title = r.title;
   }
@@ -323,3 +353,49 @@ if (typeof renderSchedule === 'function') renderSchedule(); else renderSky([]);
 if (typeof renderTop3 === 'function') renderTop3();
 renderWeek();
 if (typeof showView === 'function') animateView((location.hash.slice(1) || 'today'));
+
+
+/* ---------------- Spotlight cards ----------------
+   With a mouse, a soft glow follows the pointer across whichever card it is over. */
+(() => {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  let lit = null, ev = null, queued = false;
+  const paint = () => {
+    queued = false;
+    const c = REDUCED.matches || !ev.target.closest ? null : ev.target.closest('.card');
+    if (lit && lit !== c) lit.classList.remove('lit');
+    lit = c;
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (ev.clientX - r.left).toFixed(0) + 'px');
+    c.style.setProperty('--my', (ev.clientY - r.top).toFixed(0) + 'px');
+    c.classList.add('lit');
+  };
+  document.addEventListener('pointermove', (e) => { ev = e; if (!queued) { queued = true; requestAnimationFrame(paint); } }, { passive: true });
+  document.addEventListener('pointerleave', () => { if (lit) lit.classList.remove('lit'); lit = null; });
+})();
+
+/* ---------------- Typewriter greeting ----------------
+   On the first visit of the day (per device), "Good morning" types itself out on Today. */
+let greetTyping = false;
+function typeGreeting() {
+  const el = document.getElementById('greeting');
+  if (!el || REDUCED.matches || (location.hash && location.hash !== '#today')) return;
+  const KEY = 'secondbrain.greetTyped', today = dateKey();
+  try { if (localStorage.getItem(KEY) === today) return; localStorage.setItem(KEY, today); } catch { return; }
+  const text = el.textContent, name = document.getElementById('greet-name');
+  if (!text) return;
+  greetTyping = true;
+  el.textContent = '';
+  el.classList.add('typing');
+  if (name) name.classList.add('tw-wait');
+  let i = 0;
+  const step = () => {
+    el.textContent = text.slice(0, ++i);
+    if (i < text.length) { setTimeout(step, 45 + Math.random() * 65); return; }
+    greetTyping = false;
+    setTimeout(() => { el.classList.remove('typing'); if (name) name.classList.remove('tw-wait'); }, 900);
+  };
+  setTimeout(step, 450);
+}
+window.addEventListener('load', () => setTimeout(typeGreeting, 150));

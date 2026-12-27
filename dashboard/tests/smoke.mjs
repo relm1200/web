@@ -38,7 +38,7 @@ const shot = async (name) => { if (shots) await page.screenshot({ path: path.joi
 
 // First run shows the welcome note and starter tasks
 assert.match(await page.textContent('#inbox-list'), /Welcome/);
-assert.equal(await page.locator('#task-list li:not(.empty)').count(), 2);
+assert.equal(await page.locator('#task-list li:not(.empty):not(.leaving)').count(), 2);
 
 // Quick capture (note), including HTML that must render as text
 const xss = '<img src=x onerror="window.__pwned=1">idea';
@@ -54,9 +54,9 @@ await page.press('#capture-input', 'Enter');
 await page.fill('#task-text', 'Ship dashboard');
 await page.selectOption('#task-priority', 'high');
 await page.click('#task-form button');
-assert.equal(await page.locator('#task-list li:not(.empty)').count(), 4);
+assert.equal(await page.locator('#task-list li:not(.empty):not(.leaving)').count(), 4);
 await page.locator('#task-list li', { hasText: 'Ship dashboard' }).locator('input[type=checkbox]').click();
-assert.equal(await page.locator('#task-list li:not(.empty)').count(), 3);
+assert.equal(await page.locator('#task-list li:not(.empty):not(.leaving)').count(), 3);
 
 // Add bar in Auto mode reads dates and times (app.js parseQuick)
 {
@@ -423,7 +423,7 @@ await shot('mobile');
   await rp.waitForSelector('.alert-card');
   await rp.click('.alert-card button:has-text("Done")');
   assert.equal(await rp.locator('.alert-card').count(), 0);
-  assert.equal(await rp.locator('#task-list li', { hasText: 'Submit timesheet' }).count(), 0);
+  assert.equal(await rp.locator('#task-list li:not(.leaving)', { hasText: 'Submit timesheet' }).count(), 0);
 
   // Edit dialog: add a time + reminder to an existing task
   await rp.locator('#task-list .task-open', { hasText: 'Pick my Top 3' }).click();
@@ -1367,6 +1367,33 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   assert.equal(await page.locator('#dring-focus .dring-fill').evaluate((c) => c.style.strokeDashoffset), '50', 'focus ring half full (60 of 120 min)');
   assert.match(await page.getAttribute('#day-rings', 'aria-label'), /60 of 120 focus minutes/);
   await page.evaluate(() => { state.tasks = state.tasks.filter((t) => t.text !== 'ring task'); commit(); });
+  // Rolling numbers keep the real number as the text
+  await page.evaluate(() => { state.focus.minutes = 45; commit(); });
+  assert.equal(await page.textContent('#focus-minutes'), '45');
+  assert.ok(await page.locator('#focus-minutes .odo-d').count() === 2, 'focus minutes roll digit by digit');
+  // Ring celebration: sparks when a ring fills
+  await page.evaluate(() => { state.focus.minutes = 130; commit(); });
+  assert.ok(await page.locator('#dring-focus .dring-spark').count() > 0, 'a ring that reaches its goal throws sparks');
+  await page.evaluate(() => { state.focus = { date: dateKey(), sessions: 0, minutes: 0 }; commit(); });
+  // Typewriter greeting ran once today on this device
+  assert.equal(await page.evaluate(() => localStorage.getItem('secondbrain.greetTyped')), await page.evaluate(() => dateKey()));
+  assert.ok((await page.textContent('#greeting')).startsWith('Good'));
+  // Spotlight: the card under the mouse lights up
+  const box = await page.locator('.today-focus').boundingBox();
+  await page.mouse.move(box.x + 60, box.y + 60);
+  await page.waitForSelector('.today-focus.lit');
+  // Animated border while the focus timer runs
+  await page.click('#timer-start');
+  assert.ok(await page.locator('.today-focus.running').count() === 1, 'focus card gets the travelling border');
+  await page.click('#timer-start');
+  assert.equal(await page.locator('.today-focus.running').count(), 0);
+  await page.click('#timer-reset');
+  // Task list motion: a finished task slides away, then is gone
+  await page.evaluate(() => { taskFilter = 'all'; state.tasks.push(newTask({ text: 'Slide away' })); commit(); });
+  await page.locator('#task-list li', { hasText: 'Slide away' }).locator('input[type=checkbox]').click();
+  assert.equal(await page.locator('#task-list li.leaving', { hasText: 'Slide away' }).count(), 1, 'the finished task slides out');
+  await page.waitForSelector('#task-list li.leaving', { state: 'detached', timeout: 3000 });
+  await page.evaluate(() => { state.tasks = state.tasks.filter((t) => t.text !== 'Slide away'); taskFilter = 'today'; commit(); });
   // The bar that offers to reload when a new version has been installed
   await page.evaluate(() => showUpdateBar());
   await page.waitForSelector('#update-bar.show');
@@ -1385,6 +1412,8 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   assert.ok(await page.isVisible('.nav a[data-view="insights"].active'), 'Insights is in the menu and marked current');
   assert.ok(await page.isHidden('#nav-more'), 'the phone-only More button stays hidden on PC');
   assert.equal(await page.locator('#ins-stats .ins-stat').count(), 5);
+  assert.ok(await page.locator('#ins-root.ins-anim').count() === 1, 'charts draw themselves when Insights opens');
+  assert.equal(await page.getAttribute('#ins-trend .ins-line', 'pathLength'), '1');
   // Known history: 3 tasks done today, 2 done 10 days ago (inside 4 weeks, outside 7 days), focus log for today
   const base = await page.evaluate(() => {
     const before = state.tasks.filter((t) => t.done && t.doneAt && t.doneAt > Date.now() - 28 * 864e5).length;

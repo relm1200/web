@@ -408,7 +408,7 @@ function showView() {
 function renderHeader() {
   const now = new Date();
   const hr = now.getHours();
-  $('#greeting').textContent = hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  if (typeof greetTyping === 'undefined' || !greetTyping) $('#greeting').textContent = hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
   const name = String(state.settings.name || '').trim();
   $('#greet-name').textContent = name ? ', ' + name : '';
   const nb = $('#name-btn');
@@ -531,6 +531,31 @@ function taskMatches(t, filter, today) {
   return true;
 }
 
+// Task list motion: finished tasks slide away and the rest glide up; new tasks drop in
+let taskEls = new Map(), taskLeave = null, taskListKey = '';
+function animateTaskList(list, items) {
+  const key = taskFilter + '|' + taskArea;
+  const fresh = new Map(items.map((t, i) => [t.id, list.children[i]]));
+  const motion = typeof REDUCED === 'undefined' || !REDUCED.matches;
+  if (motion && key === taskListKey && taskEls.size) {
+    for (const [id, el] of fresh) if (!taskEls.has(id)) el.animate([{ opacity: 0, transform: 'translateY(-12px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+  const g = taskLeave && taskLeave.el;
+  if (motion && g && !fresh.has(taskLeave.id)) {
+    g.classList.add('done', 'leaving');
+    g.setAttribute('aria-hidden', 'true');
+    g.inert = true;
+    const box = g.querySelector('input[type=checkbox]'); if (box) box.checked = true;
+    list.insertBefore(g, list.children[taskLeave.index] || null);
+    const hgt = g.offsetHeight + 'px';
+    g.animate([
+      { height: hgt, opacity: 1, transform: 'none' },
+      { height: hgt, opacity: 1, transform: 'none', offset: .3 },
+      { height: '0px', opacity: 0, transform: 'translateX(56px)', paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', marginBottom: '0px', borderTopWidth: '0px', borderBottomWidth: '0px' },
+    ], { duration: 720, easing: 'cubic-bezier(.3,.7,.2,1)' }).onfinish = () => g.remove();
+  }
+  taskLeave = null; taskEls = fresh; taskListKey = key;
+}
 function renderTasks() {
   const today = dateKey();
   const rank = { high: 0, normal: 1, low: 2 };
@@ -560,6 +585,7 @@ function renderTasks() {
     const msg = { today: 'Nothing due today. Add a task or enjoy the space.', upcoming: 'No upcoming tasks with a due date.', all: 'No open tasks. 🎉', done: 'No completed tasks yet.' }[taskFilter];
     list.append(h('li', { class: 'empty' }, msg));
   }
+  animateTaskList(list, items);
 
   $$('#task-filters button').forEach((b) => {
     const f = b.dataset.filter;
@@ -673,6 +699,8 @@ function setTaskDone(t, done) {
   return null;
 }
 function completeTask(t, done = true) {
+  const el = taskEls.get(t.id); // remember the row so it can slide away after the list redraws
+  if (done && el && el.isConnected) taskLeave = { id: t.id, el, index: [...el.parentNode.children].indexOf(el) };
   const next = setTaskDone(t, done);
   commit();
   if (done) toast(next ? `Done ✓  Next: ${parseDateKey(next).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}` : 'Nice! Task done ✓');
@@ -1224,15 +1252,17 @@ function renderTimer() {
   const ring = $('#timer-ring');
   ring.classList.toggle('break', timer.mode === 'break');
   ring.classList.toggle('running', timer.running);
+  const fc = ring.closest('.today-focus'); // animated border while the timer runs
+  if (fc) { fc.classList.toggle('running', timer.running); fc.classList.toggle('break', timer.mode === 'break'); }
   ring.style.setProperty('--p', timer.total ? (1 - timer.remaining / timer.total).toFixed(4) : 0);
   $('#timer-start').textContent = timer.running ? 'Pause' : timer.remaining < timer.total ? 'Resume' : 'Start';
   $$('.seg [data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === timer.mode));
   document.title = timer.running ? `${text} · ${timer.mode === 'work' ? 'Focus' : 'Break'}` : idleTitle();
 }
 function renderFocusStats() {
-  $('#focus-sessions').textContent = state.focus.sessions;
   if (typeof renderWeek === 'function') renderWeek(); // motion.js: Your week
-  $('#focus-minutes').textContent = state.focus.minutes;
+  if (typeof rollNumber === 'function') { rollNumber($('#focus-sessions'), state.focus.sessions); rollNumber($('#focus-minutes'), state.focus.minutes); }
+  else { $('#focus-sessions').textContent = state.focus.sessions; $('#focus-minutes').textContent = state.focus.minutes; }
 }
 function chime() {
   try {
@@ -1751,7 +1781,9 @@ async function wikiLookup(query) {
       h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, `Open "${query}" on Wikipedia ↗`)));
     return;
   }
-  box.replaceChildren(h('p', { class: 'empty' }, 'Searching Wikipedia…'));
+  box.classList.remove('res-in');
+  box.replaceChildren(h('div', { class: 'skel-list', role: 'status', 'aria-label': 'Searching Wikipedia…' },
+    ...[0, 1, 2].map(() => h('div', { class: 'skel-row', 'aria-hidden': 'true' }, h('span', { class: 'skel skel-l1' }), h('span', { class: 'skel skel-l2' }), h('span', { class: 'skel skel-l3' })))));
   try {
     const searchUrl = 'https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=6&srsearch=' + encodeURIComponent(query);
     const res = await fetch(searchUrl);
@@ -1785,6 +1817,7 @@ async function wikiShow(title, others, reqId = ++wikiRequest) {
       toast('Saved to Brain → Resources');
     },
   }, '🧠 Save to Brain');
+  box.classList.add('res-in'); // results fade up in turn after the loading shimmer
   box.replaceChildren(
     h('div', { class: 'wiki-main' }, img,
       h('div', {},

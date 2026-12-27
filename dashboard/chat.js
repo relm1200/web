@@ -193,7 +193,10 @@ function chatNote(text) {
 
 function renderChatLog() {
   const log = $('#chat-log'); if (!log) return;
-  const items = chat.history.map((m) => h('div', { class: 'chat-msg ' + (m.role === 'note' ? 'chat-act' : m.role) + (m.pending ? ' pending' : '') }, m.role === 'note' ? '✓ ' + m.text : m.text));
+  const items = chat.history.map((m) => (m.pending && m.text === '…'
+    ? h('div', { class: 'chat-msg assistant pending', role: 'status', 'aria-label': 'Thinking…' }, // loading shimmer until the first words arrive
+      h('span', { class: 'skel skel-l1', 'aria-hidden': 'true' }), h('span', { class: 'skel skel-l2', 'aria-hidden': 'true' }))
+    : h('div', { class: 'chat-msg ' + (m.role === 'note' ? 'chat-act' : m.role) + (m.pending ? ' pending' : '') }, m.role === 'note' ? '✓ ' + m.text : m.text)));
   if (!chat.history.length) {
     items.push(h('div', { class: 'chat-empty' },
       h('p', {}, chat.engine === 'claude' ? 'Ask Claude about your day, or have it add things for you.' : 'Ask Gemini about your day, or have it add things for you.'),
@@ -227,7 +230,7 @@ async function sendChat(text) {
   const onText = (whole) => {
     reply.text = whole || '…';
     const el = document.querySelector('#chat-log .chat-msg.pending');
-    if (el) { el.textContent = reply.text; $('#chat-log').scrollTop = 1e9; }
+    if (el) { el.textContent = reply.text; el.removeAttribute('role'); el.removeAttribute('aria-label'); $('#chat-log').scrollTop = 1e9; }
   };
   try {
     const out = chat.engine === 'claude' ? await askClaude(text, prior, onText) : await askGemini(text, prior, onText);

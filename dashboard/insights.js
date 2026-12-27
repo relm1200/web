@@ -81,14 +81,32 @@ function renderInsights() {
   $('#ins-stats').replaceChildren(...stats.map((st) => h('article', { class: 'card ins-stat', id: 'ins-stat-' + st.id },
     h('p', { class: 'ins-stat-label' }, st.label),
     h('div', { class: 'ins-stat-row' },
-      h('span', { class: 'ins-stat-val', title: st.fmt ? st.fmt(st.v) : null }, st.big ? st.big(st.v) : st.v.toLocaleString()),
+      insRoll(h('span', { class: 'ins-stat-val', title: st.fmt ? st.fmt(st.v) : null }), st.id, st.big ? st.big(st.v) : st.v.toLocaleString()),
       insDelta(st.v, st.p, st.known !== false)),
     h('p', { class: 'ins-stat-sub' }, `${st.sub ? st.sub + ' · ' : ''}from ${st.fmt ? st.fmt(st.p) : st.p.toLocaleString()} the ${n} days before`))));
 
+  insToRoll.splice(0).forEach(([el, text]) => { if (typeof rollNumber === 'function') rollNumber(el, text); }); // now in the page, so they can roll
   renderInsTrend(s, curK, prevK);
   renderInsHours(s);
   renderInsAreas(s);
   renderInsWeekdays(s, curK);
+  // Charts draw themselves when the page opens or the range or chart changes (not on every save)
+  if (insAnimate && !$('#view-insights').hidden && !(typeof REDUCED !== 'undefined' && REDUCED.matches)) {
+    insAnimate = false;
+    root.classList.remove('ins-anim'); void root.offsetWidth; root.classList.add('ins-anim');
+    clearTimeout(insAnimTimer);
+    insAnimTimer = setTimeout(() => root.classList.remove('ins-anim'), 2200);
+  }
+}
+let insAnimate = true, insAnimTimer = 0;
+const insRolled = {}, insToRoll = []; // last value shown in each stat card, so a change rolls from the old number
+function insRoll(el, id, text) {
+  if (typeof rollNumber !== 'function') { el.textContent = text; return el; }
+  if (insRolled[id] !== undefined) el.dataset.roll = insRolled[id];
+  insRolled[id] = text;
+  el.textContent = text;
+  insToRoll.push([el, text]);
+  return el;
 }
 
 /* Daily trend: this period as a filled line, the period before as a dashed line */
@@ -126,7 +144,7 @@ function renderInsTrend(s, curK, prevK) {
     grid, labels,
     svg('path', { d: line(prev), class: 'ins-line-prev' }),
     svg('path', { d: `${line(cur)} L${x(cur.length - 1)} ${y(0)} L${x(0)} ${y(0)} Z`, class: 'ins-area' }),
-    svg('path', { d: line(cur), class: 'ins-line' }),
+    svg('path', { d: line(cur), class: 'ins-line', pathLength: 1 }),
     vline, dot);
   const tip = h('div', { class: 'ins-tip', hidden: true });
   chart.addEventListener('pointermove', (e) => {
@@ -149,17 +167,19 @@ function renderInsTrend(s, curK, prevK) {
 }
 
 /* When you get things done: tasks completed by hour of day */
+const insIdx = (i, el) => { el.style.setProperty('--i', i); return el; };
 function renderInsHours(s) {
   const W = 360, H = 200, B = 22, T = 10;
   const max = Math.max(1, ...s.hours);
   const peak = s.hours.indexOf(Math.max(...s.hours));
   const bw = W / 24;
   const fmtH = (hr) => new Date(2000, 0, 1, hr).toLocaleTimeString(undefined, { hour: 'numeric' });
-  const bars = s.hours.map((v, i) => svg('rect', {
+  const bars = s.hours.map((v, i) => insIdx(i, svg('rect', {
     x: (i * bw + bw * .18).toFixed(1), width: (bw * .64).toFixed(1), rx: 2.5,
     y: (T + (1 - v / max) * (H - T - B)).toFixed(1), height: Math.max(v ? 3 : 1.5, (v / max) * (H - T - B)).toFixed(1),
     class: 'ins-bar' + (v && i === peak ? ' peak' : '') + (v ? '' : ' zero'),
-  }, svg('title', {}, `${fmtH(i)}: ${v} done`)));
+  }, svg('title', {}, `${fmtH(i)}: ${v} done`))));
+
   const ticks = [0, 6, 12, 18].map((hr) => svg('text', { x: hr * bw + bw / 2, y: H - 5, class: 'ins-axis', 'text-anchor': hr ? 'middle' : 'start' }, fmtH(hr)));
   const total = s.hours.reduce((a, b) => a + b, 0);
   $('#ins-hours').replaceChildren(svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ins-hours-svg', role: 'img', 'aria-label': total ? `Most tasks done around ${fmtH(peak)}` : 'No tasks done yet in this period' }, bars, ticks));
@@ -211,12 +231,12 @@ function renderInsWeekdays(s, curK) {
   const root = document.getElementById('ins-root');
   if (!root) return;
   $$('#ins-range button').forEach((b) => b.addEventListener('click', () => {
-    insRange = +b.dataset.r;
+    insRange = +b.dataset.r; insAnimate = true;
     try { localStorage.setItem(INS_RANGE_KEY, String(insRange)); } catch { /* storage unavailable */ }
     renderInsights();
   }));
-  $$('#ins-metric button').forEach((b) => b.addEventListener('click', () => { insMetric = b.dataset.m; renderInsights(); }));
-  window.addEventListener('hashchange', () => { if (location.hash === '#insights') renderInsights(); });
+  $$('#ins-metric button').forEach((b) => b.addEventListener('click', () => { insMetric = b.dataset.m; insAnimate = true; renderInsights(); }));
+  window.addEventListener('hashchange', () => { if (location.hash === '#insights') { insAnimate = true; renderInsights(); } });
   let trendW = 0; // redraw the trend when its box changes width (window resize, phone rotation)
   new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && Math.abs(w - trendW) > 30) { trendW = w; renderInsights(); } }).observe($('#ins-trend'));
   renderInsights();

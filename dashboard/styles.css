@@ -3803,3 +3803,80 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 :root[data-skin="nebula"] .tile:hover,
 :root[data-skin="nebula"] .tile:focus-visible { border-color: rgba(255, 255, 255, .4); box-shadow: 0 16px 38px rgba(var(--tc), .45), 0 0 28px rgba(var(--tc), .5), 0 0 0 1px rgba(var(--tc), .6), inset 0 1px 0 rgba(255, 255, 255, .45); }
 @media (hover: none) { :root[data-skin="nebula"] .tile:hover { box-shadow: 0 12px 30px rgba(var(--tc), .28), 0 0 0 1px rgba(var(--tc), .25), inset 0 1px 0 rgba(255, 255, 255, .35); } }
+
+/* =====================================================================
+   Motion components (motion.js, app.js, insights.js, chat.js)
+   Every one stays still when the device asks for reduced motion.
+   ===================================================================== */
+/* Rolling numbers: a strip of 0-9 slides over each digit, which stays in the text (transparent) */
+.odo-d { position: relative; display: inline-block; line-height: 1.15; clip-path: inset(0); -webkit-text-fill-color: transparent; font-variant-numeric: tabular-nums; }
+.odo-d::before {
+  content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; white-space: pre; position: absolute; left: 0; right: 0; top: 0; text-align: center;
+  -webkit-text-fill-color: currentColor; transform: translateY(calc(var(--d, 0) * -1.15em)); transition: transform .95s cubic-bezier(.2, .9, .2, 1);
+}
+
+/* Charts that draw themselves (Insights): the line traces in, bars grow from zero */
+.ins-bar { transform-box: fill-box; transform-origin: 50% 100%; }
+.ins-anim .ins-line { stroke-dasharray: 1; animation: insDraw 1.5s cubic-bezier(.45, .05, .2, 1) both; }
+.ins-anim .ins-area { animation: insFade .8s .9s both; }
+.ins-anim .ins-line-prev { animation: insFade .7s .2s both; }
+.ins-anim .ins-bar { animation: insGrow .75s cubic-bezier(.2, .9, .25, 1.15) both; animation-delay: calc(var(--i, 0) * 22ms); }
+.ins-anim .ins-area-bar::before { animation: insWide .9s cubic-bezier(.2, .8, .2, 1) both; }
+.ins-anim .ins-area-row:nth-child(2) .ins-area-bar::before { animation-delay: .08s; }
+.ins-anim .ins-area-row:nth-child(3) .ins-area-bar::before { animation-delay: .16s; }
+.ins-anim .ins-area-row:nth-child(n+4) .ins-area-bar::before { animation-delay: .24s; }
+@keyframes insDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes insFade { from { opacity: 0; } }
+@keyframes insGrow { from { transform: scaleY(0); } }
+@keyframes insWide { from { width: 0; } }
+
+/* Ring celebration: sparks when a ring reaches its goal */
+.dring-dial { position: relative; }
+.dring-spark { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--ring-c); pointer-events: none; animation: dringFly .8s cubic-bezier(.15, .7, .3, 1) forwards; }
+.dring-spark.alt { background: var(--accent-2); }
+@keyframes dringFly { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+
+/* Spotlight cards: a soft glow follows the mouse; the edge warms up */
+
+.card.lit { border-color: color-mix(in srgb, var(--accent) 42%, var(--border)); }
+:root:not([data-skin="liquid"]) .card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 11%, transparent), transparent 62%);
+  opacity: 0; transition: opacity .35s;
+}
+:root:not([data-skin="liquid"]) .card.lit::after { opacity: 1; }
+:root[data-skin="light"] .card::after { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 7%, transparent), transparent 62%); }
+
+/* Animated border: a light travels around the focus timer card while it runs */
+@property --run-ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.run-border {
+  position: absolute; inset: -1px; border-radius: inherit; padding: 3px; pointer-events: none; z-index: 1;
+  background: conic-gradient(from var(--run-ang), transparent 0 50%, var(--accent-2) 66%, #fff 78%, var(--accent) 84%, transparent 95%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity .5s;
+}
+.today-focus.running .run-border { opacity: 1; animation: runSpin 3.4s linear infinite; }
+.today-focus.running.break .run-border { background: conic-gradient(from var(--run-ang), transparent 0 50%, #8ff0c4 66%, #fff 78%, var(--ok) 84%, transparent 95%); }
+:root[data-skin="nebula"] .today-focus.running .run-border { background: conic-gradient(from var(--run-ang), transparent 0 48%, #7cb6ff 64%, #fff 76%, #ff9a3c 86%, transparent 96%); }
+@keyframes runSpin { to { --run-ang: 360deg; } }
+
+/* Task list motion: the row that slides away */
+#task-list li.leaving { overflow: hidden; pointer-events: none; }
+
+/* Typewriter greeting: blinking caret while it types */
+#greeting.typing::after { content: ""; display: inline-block; width: .07em; height: .82em; margin-left: .06em; vertical-align: -.04em; background: var(--accent); animation: twBlink 1s steps(1) infinite; }
+#greet-name.tw-wait { opacity: 0; }
+#greet-name { transition: opacity .5s; }
+@keyframes twBlink { 50% { opacity: 0; } }
+
+/* Loading shimmer (Research, Chat) and results fading up in turn */
+.skel { display: block; height: .8rem; border-radius: 6px; background: linear-gradient(100deg, var(--glass-2) 30%, color-mix(in srgb, var(--accent) 20%, transparent) 50%, var(--glass-2) 70%) 0 0 / 300% 100%; animation: skel 1.3s linear infinite; }
+.skel-list { display: grid; gap: 1.1rem; padding: .4rem 0; }
+.skel-row { display: grid; gap: .5rem; }
+.skel-l1 { width: 55%; height: 1rem; } .skel-l2 { width: 92%; } .skel-l3 { width: 74%; }
+.chat-msg.pending { display: grid; gap: .45rem; min-width: 9rem; }
+.chat-msg.pending .skel-l1 { width: 80%; height: .7rem; } .chat-msg.pending .skel-l2 { width: 55%; height: .7rem; }
+@keyframes skel { to { background-position: -150% 0; } }
+.res-in > * { animation: resIn .45s cubic-bezier(.2, .8, .2, 1) backwards; }
+.res-in > *:nth-child(2) { animation-delay: .08s; } .res-in > *:nth-child(3) { animation-delay: .16s; } .res-in > *:nth-child(n+4) { animation-delay: .24s; }
+@keyframes resIn { from { opacity: 0; transform: translateY(8px); } }
