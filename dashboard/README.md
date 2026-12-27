@@ -30,6 +30,16 @@ Installing needs the page to be served from `http://localhost` or an `https://` 
 from a tablet, host the `dashboard/` folder on any static host (GitHub Pages, Netlify, Cloudflare
 Pages), or serve it on your home network.
 
+### Tablet + PC with sync (GitHub Pages)
+
+The repo is ready to serve on GitHub Pages (root `index.html` redirects to `dashboard/`, and `.nojekyll` is in place). Only the app's code goes on the site; your data stays in each browser and syncs encrypted.
+
+1. On github.com open **relm1200/web → Settings → Pages**. Under *Build and deployment* choose **Deploy from a branch**, pick the branch that has the latest dashboard and **/ (root)**, then **Save**. After a minute or two the site is at **https://relm1200.github.io/web/**.
+2. On the tablet open that address in Chrome, then ⋮ → **Add to Home screen / Install app**.
+3. Press **⇅ Sync** on the PC (Docker, `localhost:8080`) and on the tablet, with the same token (or a second one) and the **same passphrase**.
+
+Every push to that branch updates the site; the tablet shows the **Reload** bar like Docker does.
+
 ## Run it in Docker (optional)
 
 The dashboard folder includes `Dockerfile` and `compose.yaml`, which run Chadwick Core in a small web-server container at the same address every time. `.dockerignore` leaves the tests, build tools and notes out of the container.
