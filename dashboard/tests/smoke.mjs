@@ -1868,7 +1868,7 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#d4193c', 'Cherry red accent');
   await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'amber', 'arrow key: Amber');
-  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#2a1200', 'Amber sets the browser bar color');
+  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#150800', 'Amber sets the browser bar color');
   assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#ff8c00', 'Amber orange accent');
   await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'arrow key: Liquid');

@@ -3921,8 +3921,8 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
    #FF8C00 #CC5500 #8B3A00.
    ===================================================================== */
 :root[data-skin="amber"] {
-  --bg0: #140800; --bg1: #2a1200; --bg2: #8b3a00;
-  --glass: rgba(90, 36, 0, .38); --glass-2: rgba(255, 177, 102, .07); --glass-strong: rgba(30, 13, 2, .92);
+  --bg0: #080300; --bg1: #150800; --bg2: #5a2400;
+  --glass: rgba(60, 24, 0, .38); --glass-2: rgba(255, 177, 102, .07); --glass-strong: rgba(14, 6, 1, .92);
   --border: rgba(255, 190, 130, .12); --border-strong: rgba(255, 190, 130, .26);
   --text: #fff4e6; --muted: #d0a782;
   --accent: #ff8c00; --accent-2: #ffb166; --accent-soft: rgba(255, 140, 0, .2);
@@ -3942,11 +3942,11 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 :root[data-skin="amber"] body::before {
   inset: -6%;
   background:
-    radial-gradient(60% 55% at 50% 38%, rgba(204, 85, 0, .5), transparent 75%),
+    radial-gradient(60% 55% at 50% 38%, rgba(204, 85, 0, .42), transparent 75%),
     radial-gradient(35% 30% at 0% 100%, rgba(255, 140, 0, .38), transparent 70%),
     radial-gradient(35% 30% at 100% 100%, rgba(255, 177, 102, .3), transparent 70%),
     radial-gradient(40% 35% at 100% 0%, rgba(139, 58, 0, .4), transparent 72%),
-    linear-gradient(180deg, #3a1800 0%, #231000 55%, #140800 100%);
+    linear-gradient(180deg, #1e0b00 0%, #110600 55%, #070300 100%);
   opacity: 1;
   animation: amberGlow 14s ease-in-out infinite alternate;
 }
@@ -3958,12 +3958,12 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 :root[data-skin="amber"] .sidebar,
 :root[data-skin="amber"] .capture,
 :root[data-skin="amber"] dialog {
-  background: linear-gradient(165deg, rgba(139, 58, 0, .42) 0%, rgba(30, 13, 2, .6) 100%);
+  background: linear-gradient(165deg, rgba(110, 44, 0, .34) 0%, rgba(14, 6, 1, .6) 100%);
   border-color: rgba(255, 190, 130, .13);
   box-shadow: 0 20px 50px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 230, 205, .12);
   backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
 }
-:root[data-skin="amber"] dialog { background: rgba(32, 14, 2, .95); }
+:root[data-skin="amber"] dialog { background: rgba(14, 6, 1, .95); }
 :root[data-skin="amber"] .card::before { background: linear-gradient(180deg, rgba(255, 230, 205, .07), transparent 30%); }
 :root[data-skin="amber"] .card-head h3,
 :root[data-skin="amber"] .card > h3 { font-weight: 600; letter-spacing: .12em; color: #ffd5b3; }
@@ -3972,10 +3972,10 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 :root[data-skin="amber"] .topbar p { color: var(--accent-2); letter-spacing: .14em; }
 
 /* Side menu: the active page is a glossy orange pill */
-:root[data-skin="amber"] .sidebar { background: linear-gradient(180deg, rgba(90, 36, 0, .55), rgba(20, 9, 1, .75)); }
+:root[data-skin="amber"] .sidebar { background: linear-gradient(180deg, rgba(60, 24, 0, .55), rgba(10, 4, 0, .75)); }
 :root[data-skin="amber"] .nav a { color: #f3d6bb; }
 :root[data-skin="amber"] .nav a:hover { background: rgba(255, 177, 102, .09); color: #fff; }
-:root[data-skin="amber"] .nav a.active { background: var(--amber-grad); color: #fff; box-shadow: 0 8px 24px rgba(255, 140, 0, .45), inset 0 1px 0 rgba(255, 235, 210, .45), inset 0 -2px 6px rgba(42, 18, 2, .35); }
+:root[data-skin="amber"] .nav a.active { background: var(--amber-grad); color: #fff; box-shadow: 0 8px 24px rgba(255, 140, 0, .45), inset 0 1px 0 rgba(255, 235, 210, .45), inset 0 -2px 6px rgba(20, 8, 1, .35); }
 :root[data-skin="amber"] .nav a.active::after { display: none; }
 :root[data-skin="amber"] .nav a .ico { --ic-stroke: url(#ig-amber); --ic-accent: var(--amber-hot); }
 :root[data-skin="amber"] .nav a.active .ico { --ic-stroke: #fff; --ic-accent: #fff4e6; }
@@ -3983,16 +3983,16 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 :root[data-skin="amber"] .nav a.active .badge { background: #2a1200; color: #fff4e6; }
 :root[data-skin="amber"] .brand-mark { background: var(--amber-grad); box-shadow: 0 0 18px rgba(255, 140, 0, .55); }
 @media (min-width: 1101px) { :root[data-skin="amber"] .sidebar-foot { border-top-color: rgba(255, 190, 130, .1); } }
-@media (max-width: 760px) { :root[data-skin="amber"] .sidebar { background: rgba(26, 11, 2, .95); } }
+@media (max-width: 760px) { :root[data-skin="amber"] .sidebar { background: rgba(12, 5, 1, .95); } }
 
 /* Buttons: glossy pills like candy */
 :root[data-skin="amber"] .primary,
-:root[data-skin="amber"] .primary:hover { background: var(--amber-grad); color: #fff; border-color: transparent; box-shadow: 0 6px 18px rgba(255, 140, 0, .45), inset 0 1px 0 rgba(255, 235, 210, .5), inset 0 -3px 8px rgba(42, 18, 2, .3); }
+:root[data-skin="amber"] .primary:hover { background: var(--amber-grad); color: #fff; border-color: transparent; box-shadow: 0 6px 18px rgba(255, 140, 0, .45), inset 0 1px 0 rgba(255, 235, 210, .5), inset 0 -3px 8px rgba(20, 8, 1, .3); }
 :root[data-skin="amber"] .primary:hover { filter: brightness(1.08); }
-:root[data-skin="amber"] .seg, :root[data-skin="amber"] .chips button { background: rgba(42, 18, 2, .6); border-color: rgba(255, 190, 130, .13); }
+:root[data-skin="amber"] .seg, :root[data-skin="amber"] .chips button { background: rgba(20, 8, 1, .6); border-color: rgba(255, 190, 130, .13); }
 :root[data-skin="amber"] .seg button.active,
 :root[data-skin="amber"] .chips button.active { background: var(--amber-grad); color: #fff; border-color: transparent; box-shadow: 0 4px 14px rgba(255, 140, 0, .45), inset 0 1px 0 rgba(255, 235, 210, .4); }
-:root[data-skin="amber"] input, :root[data-skin="amber"] select, :root[data-skin="amber"] textarea { background: rgba(20, 9, 1, .6); border-color: rgba(255, 190, 130, .15); color: var(--text); }
+:root[data-skin="amber"] input, :root[data-skin="amber"] select, :root[data-skin="amber"] textarea { background: rgba(10, 4, 0, .6); border-color: rgba(255, 190, 130, .15); color: var(--text); }
 
 /* Amber tiles (same as Nebula's): each shortcut keeps its own color (glassy gradients that glow in that color),
    with a slow sheen of light sweeping across them one after another */
@@ -4024,7 +4024,7 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 @media (hover: none) { :root[data-skin="amber"] .tile:hover { box-shadow: 0 12px 30px rgba(var(--tc), .28), 0 0 0 1px rgba(var(--tc), .25), inset 0 1px 0 rgba(255, 255, 255, .35); } }
 
 /* Today: timeline, Top 3, calendar day, rings */
-:root[data-skin="amber"] .dl-track { background: rgba(20, 9, 1, .5); border-color: rgba(255, 190, 130, .09); }
+:root[data-skin="amber"] .dl-track { background: rgba(10, 4, 0, .5); border-color: rgba(255, 190, 130, .09); }
 :root[data-skin="amber"] .dl-item { background: linear-gradient(180deg, rgba(255, 140, 0, .34), rgba(255, 140, 0, .14)); border-color: rgba(255, 177, 102, .38); }
 :root[data-skin="amber"] .dl-item.task { background: rgba(255, 255, 255, .03); border-color: rgba(255, 190, 130, .25); }
 :root[data-skin="amber"] .dl-item.now { background: var(--amber-grad); box-shadow: 0 0 0 1px rgba(255, 177, 102, .6), 0 8px 26px rgba(255, 140, 0, .55); }
@@ -4041,12 +4041,12 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 :root[data-skin="amber"] .mm-node.k-root rect { fill: #ff8c00; stroke: #ffb166; }
 :root[data-skin="amber"] .mm-node.k-root text { fill: #fff; }
 :root[data-skin="amber"] .day-sky { --ridge-back: #8b3a00; --ridge-front: #2a1200; --ridge-line: #ffb166; }
-:root[data-skin="amber"] .np-dock { background: rgba(32, 14, 2, .86); border-color: rgba(255, 190, 130, .16); }
+:root[data-skin="amber"] .np-dock { background: rgba(14, 6, 1, .86); border-color: rgba(255, 190, 130, .16); }
 :root[data-skin="amber"] .today-focus.running .run-border { background: conic-gradient(from var(--run-ang), transparent 0 48%, #cc5500 62%, #ffb166 74%, #fff4e6 84%, transparent 96%); }
 
 /* Theme picker preview */
 .sw-amber { background: radial-gradient(70% 70% at 50% 40%, rgba(255, 140, 0, .7), transparent 75%), linear-gradient(180deg, #5a2400, #140800); }
-.sw-amber .sw-rail { background: rgba(90, 36, 0, .7); box-shadow: inset 0 0 0 1px rgba(255, 190, 130, .2); }
+.sw-amber .sw-rail { background: rgba(60, 24, 0, .7); box-shadow: inset 0 0 0 1px rgba(255, 190, 130, .2); }
 .sw-amber .sw-card { background: rgba(139, 58, 0, .55); box-shadow: inset 0 0 0 1px rgba(255, 190, 130, .22); }
 .sw-amber .sw-card:nth-child(2) { background: linear-gradient(180deg, #ffb166, #ff8c00 50%, #cc5500); }
 .sw-amber .sw-pill { background: #fff4e6; }
