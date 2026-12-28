@@ -232,6 +232,7 @@ The first time, the app asks to *allow folder access*. Claude's prompt says the 
 
 The theme button in the menu (✦ / ☾ / ☀; **Theme** on phones) cycles through three looks:
 
+- **Cherry**: rich dark reds (#2B010B, #540012, #8F001A, #D4193C, #FF6B7A, #FFE7EA) with glossy pill buttons, red light glowing in from the edges, multi-color shortcut tiles like Nebula (Calendar in cherry red), and serif titles.
 - **Liquid** (default): pastel liquid-marble background, deep navy glass cards, serif headings, a pink accent and a left-hand menu rail on desktop and landscape tablets.
 - **Console**: the original midnight-blue look with a top menu bar.
 - **Light**: a bright version for daytime.
