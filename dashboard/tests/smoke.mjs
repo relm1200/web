@@ -1844,7 +1844,7 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await tab.pg.getAttribute('html', 'data-skin'), 'volcano', 'theme stays per device (tablet keeps the default, Volcano)');
   await pc.pg.click('#theme-toggle');
   assert.ok(await pc.pg.isVisible('#theme-dialog'), 'theme picker opens');
-  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 7);
+  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 8);
   assert.equal(await pc.pg.getAttribute('#theme-options [data-theme="console"]', 'aria-checked'), 'true', 'current theme is marked');
   await pc.pg.click('#theme-options [data-theme="light"]');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'picking Light applies it at once');
@@ -1866,6 +1866,10 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await pc.pg.getAttribute('html', 'data-rail'), '', 'Cherry uses the side rail');
   assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#2b010b', 'Cherry sets the browser bar color');
   assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#d4193c', 'Cherry red accent');
+  await pc.pg.keyboard.press('ArrowRight');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'rose', 'arrow key: Rose');
+  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#1a1410', 'Rose sets the browser bar color');
+  assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.querySelector('.tile.t-music')).getPropertyValue('--sh').trim()), '#2e5d2f', 'Rose gives each tile a palette shade');
   await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'arrow key: Liquid');
   await pc.pg.click('#theme-dialog button[value="done"]');
