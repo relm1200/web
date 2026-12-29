@@ -1692,6 +1692,54 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await page.evaluate(() => { state.projects = state.projects.filter((p) => p.id !== 'gt1'); PV.view = 'board'; TL.crit = false; commit(); });
 }
 
+// ---------------- Class calendar import: CSV, .ics and PDF ----------------
+{
+  await page.goto(pageUrl + '#calendar');
+  const csv = 'Date,Start,End,Course,Description,Location,Type\n2027-01-12,10:00,11:15,HIST 210,Week 1: Rome,Room 204,Lecture\n1/26/2027,10:00 AM,11:15 AM,HIST 210,"Essay 1, draft",Room 204,Assignment\n02/23/2027,,,HIST 210,Final exam,Hall B,Exam\n';
+  await page.setInputFiles('#school-file', { name: 'hist.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await page.waitForSelector('#school-dialog[open]');
+  assert.match(await page.textContent('#school-summary'), /3 dated items .* 1 class, 1 due date, 1 exam/);
+  assert.equal(await page.locator('#school-rows .sc-row').count(), 3);
+  // untick the first row: it is left out
+  await page.locator('#school-rows .sc-row').first().locator('input[type="checkbox"]').uncheck();
+  assert.equal(await page.textContent('#school-add'), 'Add 2 items');
+  await page.click('#school-add');
+  const r1 = await page.evaluate(() => ({ school: state.school.length, tasks: state.tasks.filter((t) => /^HIST 210/.test(t.text)).map((t) => [t.text, t.due, t.time, t.remind]) }));
+  assert.equal(r1.school, 0, 'exam and due date became tasks');
+  assert.deepEqual(r1.tasks.sort(), [['HIST 210 · Essay 1, draft', '2027-01-26', '10:00', 1440], ['HIST 210 · Final exam', '2027-02-23', '', 1440]]);
+  // .ics with a weekly repeat, a skipped date and an all-day range
+  const ics = 'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART:20270111T140000\r\nDTEND:20270111T145000\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE;COUNT=6\r\nEXDATE:20270118T140000\r\nSUMMARY:MATH 150 Calculus\r\nLOCATION:Hall 3\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:20270301\r\nDTEND;VALUE=DATE:20270303\r\nSUMMARY:Reading days\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
+  await page.setInputFiles('#school-file', { name: 'math.ics', mimeType: 'text/calendar', buffer: Buffer.from(ics) });
+  await page.waitForSelector('#school-dialog[open]');
+  assert.match(await page.textContent('#school-summary'), /5 classes, 2 days with no class/);
+  await page.click('#school-add');
+  const r2 = await page.evaluate(() => state.school.map((x) => x.date + ' ' + x.time + ' ' + x.kind));
+  assert.ok(!r2.some((x) => x.startsWith('2027-01-18')), 'the skipped date stays out');
+  assert.ok(r2.includes('2027-01-27 14:00 class') && r2.includes('2027-03-02  break'));
+  // shows on the calendar and in the day panel
+  await page.evaluate(() => { calMonth = new Date(2027, 0, 1); calSelected = '2027-01-13'; renderCalendar(); });
+  assert.equal(await page.locator('#cal-grid .cal-item.school').count() >= 5, true);
+  assert.match(await page.textContent('#cal-school-list'), /MATH 150 Calculus.*until 2:50 PM.*Hall 3/);
+  // and on the Your day strip on that date
+  assert.ok(await page.evaluate(() => daylineItems('2027-01-13').some((i) => i.kind === 'class' && /MATH 150/.test(i.label) && i.end - i.start === 50)));
+  // a PDF calendar (made here by the browser)
+  const pp = await ctx.newPage();
+  await pp.setContent('<h1>BIO 101 Calendar, Spring 2027</h1><table><tr><td>Mon, Jan 11, 2027</td><td>Lecture 1: Cells</td><td>9:00-9:50 AM</td></tr><tr><td>Wed, Feb 17</td><td>Midterm exam</td><td>9:00-10:15 AM</td></tr><tr><td>Mar 8-12</td><td>Spring break</td><td></td></tr></table>');
+  const pdf = await pp.pdf({ format: 'Letter' }); await pp.close();
+  await page.setInputFiles('#school-file', { name: 'bio.pdf', mimeType: 'application/pdf', buffer: pdf });
+  await page.waitForSelector('#school-dialog[open]', { timeout: 20000 });
+  const rows = await page.evaluate(() => SC.rows.map((r) => [r.date, r.time, r.end, r.kind].join(' ')));
+  assert.deepEqual(rows.slice(0, 2), ['2027-01-11 09:00 09:50 class', '2027-02-17 09:00 10:15 exam']);
+  assert.equal(rows.filter((r) => r.endsWith('break')).length, 5, 'a date range becomes one row per day');
+  await page.click('#school-cancel');
+  // remove a whole import, with undo
+  await page.locator('#school-imports button', { hasText: 'Remove all' }).first().click();
+  assert.equal(await page.evaluate(() => state.school.length), 0);
+  await page.click('#undo-btn');
+  assert.equal(await page.evaluate(() => state.school.length), 7);
+  await page.evaluate(() => { state.school = []; state.tasks = state.tasks.filter((t) => !/^HIST 210/.test(t.text)); calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1); calSelected = dateKey(); commit(); });
+}
+
 // ---------------- Work / Personal / All switch ----------------
 {
   await page.goto(pageUrl + '#today');

@@ -111,6 +111,18 @@ An appointment is a task with a few extra details. Type "dentist Tue 3:30pm" in 
 
 Medical details stay in your browser and in your encrypted sync, like everything else.
 
+## Class calendar import
+
+On **Calendar**, press **Import class calendar** and pick your school's calendar as a **CSV**, an **.ics** file (the "export" or "subscribe" file most school systems offer), or a **PDF**.
+
+- It finds each dated item and guesses what it is: 🎓 class, 📝 exam, 📌 due date, 🌴 no class (holidays, breaks), or 🏫 school event. A range like "Mar 8–12 Spring break" becomes one item per day.
+- A review list opens first. Fix a date, time, name or kind, or untick a row, before anything is added.
+- By default, exams and due dates become tasks with a reminder a day before. Classes and breaks go on the calendar and, with a time, on the "Your day" strip.
+- Each import is listed under **Classes & school** with **Remove all** (and Undo).
+- The file is read in your browser and never uploaded. A scanned PDF (a photo of a page) has no text to read. For those, use the CSV or .ics export instead.
+
+PDFs are read with Mozilla's pdf.js (Apache 2.0, in `vendor/pdfjs`), which loads only when you pick a PDF.
+
 ## Project timeline (Gantt chart)
 
 On **Projects → Timeline**:

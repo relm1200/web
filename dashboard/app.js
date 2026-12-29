@@ -140,13 +140,15 @@ function normAppt(a) {
 }
 const REPEAT_VALUES = REPEAT_OPTIONS.map((o) => o[0]);
 // Synced data: lists merge item by item; these single objects merge as a whole.
-const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources', 'projects', 'mapnodes', 'yttopics', 'journal'];
+const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources', 'projects', 'mapnodes', 'yttopics', 'journal', 'school'];
 // Mind maps (mindmap.js): which maps exist, and the colors your own bubbles can have
 const MAP_KINDS = ['all', 'research', 'tasks', 'projects'];
 const MAP_COLORS = ['pink', 'blue', 'green', 'amber', 'violet', 'teal'];
 // Parts of life a task or project belongs to
 const AREAS = { work: ['💼', 'Work'], home: ['🏠', 'Home'], personal: ['🙂', 'Personal'], family: ['👪', 'Family'] };
 const AREA_KEYS = Object.keys(AREAS);
+// Imported class calendar items (school.js)
+const SCHOOL_KINDS = { class: ['🎓', 'Class'], exam: ['📝', 'Exam'], due: ['📌', 'Due date'], break: ['🌴', 'No class'], event: ['🏫', 'School event'] };
 /* Work / Personal / All switch. Saved on this device only (like the theme), so a work PC can stay on
    Work while the tablet stays on Personal. Work = the Work area; Personal = Home, Personal and Family.
    Anything with no area (a loose task or time block) shows on both sides, so nothing gets lost. */
@@ -183,7 +185,7 @@ function defaults() {
   const today = dateKey();
   return {
     version: SCHEMA_VERSION,
-    tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [], mapnodes: [], yttopics: [], journal: [],
+    tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [], mapnodes: [], yttopics: [], journal: [], school: [],
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
     settings: { theme: 'noir', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq(), dayHours: 8 },
@@ -277,6 +279,11 @@ function normalize(raw) {
     mood: clampInt(x.mood, 0, 5, 0), energy: clampInt(x.energy, 0, 5, 0),
     createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0),
   });
+  d.school = arr(raw.school, (x) => isDate(x.date) && str(x.title).trim() && {
+    id: id(x), imp: str(x.imp, 64), src: str(x.src, 80), date: x.date, time: TIME_RE.test(x.time) ? x.time : '', end: TIME_RE.test(x.end) ? x.end : '',
+    title: str(x.title, 140).trim(), kind: SCHOOL_KINDS[x.kind] ? x.kind : 'event', place: str(x.place, 120), area: AREA_KEYS.includes(x.area) ? x.area : '',
+    updatedAt: num(x.updatedAt, 0),
+  }).slice(0, 3000);
   d.yttopics = arr(raw.yttopics, (x) => str(x.name).trim() && {
     id: id(x), name: str(x.name, 40).trim(),
     terms: (Array.isArray(x.terms) ? x.terms : []).map((t) => str(t, 60).trim()).filter(Boolean).slice(0, 12),
@@ -1255,6 +1262,10 @@ function daylineItems(day = dateKey()) {
     if (a.travel) items.push({ kind: 'travel', label: 'Travel', time: minToTime(start - a.travel), start: start - a.travel, end: start });
     items.push({ kind: 'appt', label: APPT_TYPES[a.type][0] + ' ' + t.text, time: t.time, start, end: start + a.dur, leave: a.travel ? start - a.travel : null, name: t.text });
   });
+  scoped(state.school).filter((x) => x.date === day && x.time && x.kind !== 'break').forEach((x) => {
+    const start = toMin(x.time), end = x.end ? Math.max(start + 15, toMin(x.end)) : start + 50;
+    items.push({ kind: 'class', label: SCHOOL_KINDS[x.kind][0] + ' ' + x.title, time: x.time, start, end });
+  });
   items.sort((a, b) => a.start - b.start || (a.kind === 'block' ? -1 : 1));
   return items;
 }
@@ -1559,6 +1570,8 @@ function renderCalendar() {
         ondragstart: (e) => { e.dataTransfer.setData('text/plain', t.id); e.dataTransfer.effectAllowed = 'move'; },
       }, t.text)),
       ...blocks.map((b) => h('span', { class: 'cal-item block', title: `${formatTime(b.time)} ${b.label}` }, `${formatTime(b.time)} ${b.label}`)),
+      ...scoped(state.school).filter((x) => x.date === key).map((x) => h('span', { class: 'cal-item school ' + x.kind, title: (x.time ? formatTime(x.time) + ' ' : '') + x.title },
+        SCHOOL_KINDS[x.kind][0] + ' ' + x.title)),
       ...(ghosts.get(key) || []).map((t) => h('span', {
         class: `cal-item ghost ${t.priority}`, title: `${t.text} (${repeatLabel(t).toLowerCase()})`,
         onclick: (e) => { e.stopPropagation(); openTask(t.id); },
@@ -1639,6 +1652,7 @@ function renderCalendarDay() {
     onclick: () => rescheduleTask(t.id, day),
   }, '📅'))));
   if (!unscheduled.length) ul.append(h('li', { class: 'empty' }, 'Every open task has a date. 👌'));
+  if (typeof renderSchool === 'function') renderSchool();
 }
 
 /* ---------------- Inbox (on Today) ---------------- */

@@ -337,6 +337,8 @@
           <span id="cal-month" class="cal-month" aria-live="polite"></span>
           <button id="cal-next" class="tool" type="button" aria-label="Next month">›</button>
           <button id="cal-today" type="button">Today</button>
+          <button id="school-import" type="button" title="Read a class calendar from a CSV, .ics or PDF file">Import class calendar</button>
+          <input type="file" id="school-file" accept=".csv,.tsv,.txt,.ics,.pdf,text/csv,text/calendar,application/pdf" hidden>
         </div>
       </div>
       <div class="grid">
@@ -368,6 +370,9 @@
             <button class="primary" type="submit">Add</button>
           </form>
           <ul id="cal-block-list" class="timeline"></ul>
+          <h4 class="sub">Classes &amp; school</h4>
+          <ul id="cal-school-list" class="timeline sc-list"></ul>
+          <ul id="school-imports" class="sc-imports"></ul>
           <h4 class="sub">Unscheduled tasks</h4>
           <ul id="cal-unscheduled" class="list"></ul>
         </article>
@@ -1055,6 +1060,24 @@
   <ul id="search-results" class="search-results" role="listbox" aria-label="Results"></ul>
 </dialog>
 
+<dialog id="school-dialog" class="school-dialog" aria-labelledby="school-title">
+  <div class="dialog-form">
+    <h3 id="school-title">Check your class calendar</h3>
+    <p id="school-summary" class="muted small"></p>
+    <div class="row sc-opts">
+      <label>Area <select id="school-area"></select></label>
+      <label class="check"><input type="checkbox" id="school-tasks" checked> Exams and due dates become tasks, reminded a day before</label>
+    </div>
+    <ul id="school-rows" class="sc-rows"></ul>
+    <div class="dialog-actions">
+      <button id="school-all" class="ghost" type="button">Tick / untick all</button>
+      <span class="grow"></span>
+      <button id="school-cancel" class="ghost" type="button">Cancel</button>
+      <button id="school-add" class="primary" type="button">Add</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-msg">
   <form method="dialog" class="dialog-form">
     <p id="confirm-msg"></p>
@@ -1088,6 +1111,7 @@
 <script src="insights.js"></script>
 <script src="ac6.js"></script>
 <script src="chat.js"></script>
+<script src="school.js"></script>
 <script src="mobile.js"></script>
 </body>
 </html>

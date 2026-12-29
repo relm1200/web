@@ -123,3 +123,8 @@ answers first.
 12. Gantt depth: just dependencies and milestones, or also the critical path and baselines (plan vs actual)?
    *Settled:* all of it ("all together"). Built: links with push-along, milestones, critical path, saved plan with drift, order-clash flags and weekend shading.
 13. Should the work side stay hidden outside work hours (a segmenter), or is everything always visible (an integrator)?
+
+### Decisions after Round 2 (Dec 29, 2026)
+
+- **Class schedule** (new request): Keith's school calendars are *dated* (sessions, exams, holidays, due dates) rather than a weekly timetable. Built: import from CSV, .ics or PDF with a review step, exams and due dates as tasks reminded a day before, and Remove all per import. Files are read in the browser only.
+- **Entertainment tab** (new request, next): merge YouTube, Music and Watch & Play into one tab with the music player, a built-in video player for downloaded clips kept on the device, and YouTube via **Google sign-in** (Keith's choice). Open point: Google's API lists YouTube playlists and channels but not YouTube Music likes or uploads, and sign-in needs a Google Cloud client ID that Keith creates.
