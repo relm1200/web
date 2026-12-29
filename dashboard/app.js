@@ -127,6 +127,16 @@ const MAP_COLORS = ['pink', 'blue', 'green', 'amber', 'violet', 'teal'];
 // Parts of life a task or project belongs to
 const AREAS = { work: ['💼', 'Work'], home: ['🏠', 'Home'], personal: ['🙂', 'Personal'], family: ['👪', 'Family'] };
 const AREA_KEYS = Object.keys(AREAS);
+/* Work / Personal / All switch. Saved on this device only (like the theme), so a work PC can stay on
+   Work while the tablet stays on Personal. Work = the Work area; Personal = Home, Personal and Family.
+   Anything with no area (a loose task or time block) shows on both sides, so nothing gets lost. */
+const SCOPE_KEY = 'secondbrain.scope';
+const SCOPES = { all: 'All', work: 'Work', personal: 'Personal' };
+let scope = (() => { try { const v = localStorage.getItem(SCOPE_KEY); return v in SCOPES ? v : 'all'; } catch { return 'all'; } })();
+const inScope = (x) => scope === 'all' || !x || !x.area || (scope === 'work' ? x.area === 'work' : x.area !== 'work');
+const scoped = (list) => (scope === 'all' ? list : list.filter(inScope));
+const scopeAreas = () => AREA_KEYS.filter((k) => inScope({ area: k }));
+const scopeArea = () => (scope === 'all' ? '' : scope); // area for new items added while a side is chosen
 const PROJECT_STATUS = { todo: 'Not started', doing: 'In progress', waiting: 'Waiting on someone', blocked: 'Blocked', done: 'Done' };
 const SINGLETONS = ['top3', 'focus', 'settings'];
 const THEMES = ['volcano', 'ember', 'nebula', 'cherry', 'blaze', 'noir', 'liquid', 'console', 'light'];
@@ -187,6 +197,7 @@ function normalize(raw) {
   });
   d.schedule = arr(raw.schedule, (x) => isDate(x.date) && /^\d{2}:\d{2}$/.test(x.time) && {
     id: id(x), date: x.date, time: x.time, label: str(x.label, 120), updatedAt: num(x.updatedAt, 0),
+    ...(AREA_KEYS.includes(x.area) ? { area: x.area } : {}),
   });
   d.notes = arr(raw.notes, (x) => ({
     id: id(x), title: str(x.title, 140) || 'Untitled', body: str(x.body, 50000),
@@ -615,7 +626,7 @@ function renderTasks() {
   const today = dateKey();
   const rank = { high: 0, normal: 1, low: 2 };
   const inArea = (t) => !taskArea || t.area === taskArea;
-  const items = state.tasks.filter((t) => inArea(t) && taskMatches(t, taskFilter, today));
+  const items = scoped(state.tasks).filter((t) => inArea(t) && taskMatches(t, taskFilter, today));
   if (taskFilter === 'done') items.sort((a, b) => b.doneAt - a.doneAt);
   else items.sort((a, b) => rank[a.priority] - rank[b.priority] || (a.due || '9999').localeCompare(b.due || '9999') || a.createdAt - b.createdAt);
 
@@ -645,7 +656,7 @@ function renderTasks() {
 
   $$('#task-filters button').forEach((b) => {
     const f = b.dataset.filter;
-    const n = state.tasks.filter((t) => inArea(t) && taskMatches(t, f, today)).length;
+    const n = scoped(state.tasks).filter((t) => inArea(t) && taskMatches(t, f, today)).length;
     b.classList.toggle('active', f === taskFilter);
     b.replaceChildren(b.dataset.label, ' ', h('span', { class: 'count' }, n));
   });
@@ -680,7 +691,7 @@ function newTask({ text, due = '', time = '', priority = 'normal', remind, repea
     remind: REMIND_VALUES.includes(remind) ? remind : (due ? 0 : -1),
     done: false, doneAt: 0, createdAt: Date.now(), snooze: 0, reminded: '', alert: false,
     repeat: due && REPEAT_VALUES.includes(repeat) ? repeat : '', repeatDay: due ? Number(due.slice(8)) : 0, seriesId: '', spawnedFrom: '',
-    area: AREA_KEYS.includes(area) ? area : '', est: clampInt(est, 0, 2400, 0),
+    area: AREA_KEYS.includes(area) ? area : scopeArea(), est: clampInt(est, 0, 2400, 0),
   };
   armReminder(t, settings);
   return t;
@@ -1034,7 +1045,7 @@ function renderAlerts() {
 function renderReminders() {
   const now = Date.now();
   const horizon = now + 7 * STALE_MS;
-  const upcoming = state.tasks
+  const upcoming = scoped(state.tasks)
     .map((t) => ({ t, at: reminderAt(t) }))
     .filter(({ t, at }) => at != null && at > now && at <= horizon && t.reminded !== String(at))
     .sort((a, b) => a.at - b.at)
@@ -1064,7 +1075,7 @@ function renderReminders() {
 function renderSchedule() {
   const today = dateKey();
   const now = `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
-  const blocks = state.schedule.filter((b) => b.date === today).sort((a, b) => a.time.localeCompare(b.time));
+  const blocks = scoped(state.schedule).filter((b) => b.date === today).sort((a, b) => a.time.localeCompare(b.time));
   let current = -1;
   blocks.forEach((b, i) => { if (b.time <= now) current = i; });
   const list = $('#block-list');
@@ -1097,7 +1108,7 @@ function daylineItems(day = dateKey()) {
     const dur = Math.max(20, Math.min(60, next ? toMin(next.time) - start : 60));
     return { kind: 'block', label: b.label, time: b.time, start, end: start + dur };
   });
-  state.tasks.filter((t) => !t.done && t.due === day && t.time)
+  scoped(state.tasks).filter((t) => !t.done && t.due === day && t.time)
     .forEach((t) => items.push({ kind: 'task', label: t.text, time: t.time, start: toMin(t.time), end: toMin(t.time) + 30 }));
   items.sort((a, b) => a.start - b.start || (a.kind === 'block' ? -1 : 1));
   return items;
@@ -1364,11 +1375,11 @@ let calSelected = dateKey();
 const PRIO_RANK = { high: 0, normal: 1, low: 2 };
 
 function tasksOn(day) {
-  return state.tasks.filter((t) => t.due === day)
+  return scoped(state.tasks).filter((t) => t.due === day)
     .sort((a, b) => (a.done - b.done) || PRIO_RANK[a.priority] - PRIO_RANK[b.priority] || a.createdAt - b.createdAt);
 }
 function blocksOn(day) {
-  return state.schedule.filter((b) => b.date === day).sort((a, b) => a.time.localeCompare(b.time));
+  return scoped(state.schedule).filter((b) => b.date === day).sort((a, b) => a.time.localeCompare(b.time));
 }
 function rescheduleTask(id, day) {
   const t = state.tasks.find((x) => x.id === id);
@@ -1471,7 +1482,7 @@ function renderCalendarDay() {
   )));
   if (!blocks.length) bl.append(h('li', { class: 'empty' }, 'Nothing scheduled.'));
 
-  const unscheduled = state.tasks.filter((t) => !t.done && !t.due)
+  const unscheduled = scoped(state.tasks).filter((t) => !t.done && !t.due)
     .sort((a, b) => PRIO_RANK[a.priority] - PRIO_RANK[b.priority] || a.createdAt - b.createdAt);
   const ul = $('#cal-unscheduled');
   ul.replaceChildren(...unscheduled.map((t) => taskRow(t, h('button', {
@@ -2406,7 +2417,7 @@ function closePlayer() {
 /* ---------------- Badges ---------------- */
 function renderBadges() {
   const today = dateKey();
-  const due = state.tasks.filter((t) => !t.done && t.due && t.due <= today).length;
+  const due = scoped(state.tasks).filter((t) => !t.done && t.due && t.due <= today).length;
   $('#badge-today').textContent = due || '';
   const inbox = state.notes.filter((n) => n.type === 'inbox').length;
   $('#badge-brain').textContent = inbox || '';
@@ -2416,13 +2427,14 @@ function renderBadges() {
   $('#tile-ent').textContent = playing ? `${playing} in progress` : plural(state.watch.filter((w) => w.status === 'want').length, 'on the list', 'on the list');
   $('#tile-music').textContent = plural(state.music.length, 'saved', 'saved');
   $('#tile-yt').textContent = plural(state.channels.length, 'channel');
-  const upcoming = state.tasks.filter((t) => !t.done && t.due && t.due >= today && t.due <= dateKey(addDays(new Date(), 7))).length;
+  const upcoming = scoped(state.tasks).filter((t) => !t.done && t.due && t.due >= today && t.due <= dateKey(addDays(new Date(), 7))).length;
   $('#tile-cal').textContent = `${upcoming} due this week`;
   $('#tile-research').textContent = plural(state.resources.length, 'resource');
 }
 
 function renderAll() {
   renderHeader();
+  renderScope();
   renderTop3();
   renderTasks();
   renderSchedule();
@@ -2447,6 +2459,26 @@ function renderAll() {
   if (typeof renderInsights === 'function') renderInsights(); // insights.js
   if (typeof renderPlanStatus === 'function') renderPlanStatus(); // plan.js: late / over-planned line
   if (typeof renderJournal === 'function') renderJournal(); // journal.js
+}
+
+/* ---------------- Work / Personal / All switch ---------------- */
+function renderScope() {
+  document.documentElement.dataset.scope = scope;
+  const box = $('#scope-seg');
+  if (!box) return;
+  $$('button', box).forEach((b) => {
+    const on = b.dataset.scope === scope;
+    b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
+  });
+}
+function setScope(v) {
+  if (!(v in SCOPES) || v === scope) return;
+  scope = v;
+  try { localStorage.setItem(SCOPE_KEY, v); } catch { /* storage blocked: kept for this visit */ }
+  if (typeof PV !== 'undefined' && PV.area && !inScope({ area: PV.area })) PV.area = '';
+  if (taskArea && !inScope({ area: taskArea })) taskArea = '';
+  renderAll();
+  toast(v === 'all' ? 'Showing work and personal' : `Showing ${SCOPES[v].toLowerCase()} only`);
 }
 
 /* ---------------- Confirm (in-page; browser pop-ups are blocked inside Claude) ---------------- */
@@ -2538,7 +2570,7 @@ function init() {
     const kind = $('#capture-kind').value;
     const p = kind === 'auto' ? parseQuick(text) : null;
     if (p && p.kind === 'event') {
-      state.schedule.push({ id: uid(), date: p.date, time: p.time, label: p.label });
+      state.schedule.push({ id: uid(), date: p.date, time: p.time, label: p.label, ...(scopeArea() ? { area: scopeArea() } : {}) });
       toast(`Added to ${quickDayLabel(p.date)} at ${formatTime(p.time)}`);
     } else if (p && p.kind === 'task') {
       state.tasks.push(newTask({ text: p.label, due: p.due, time: p.time }));
@@ -2596,7 +2628,7 @@ function init() {
     e.preventDefault();
     const time = $('#dl-time').value, label = $('#dl-label').value.trim();
     if (!TIME_RE.test(time) || !label) return;
-    state.schedule.push({ id: uid(), date: dateKey(), time, label: label.slice(0, 120) });
+    state.schedule.push({ id: uid(), date: dateKey(), time, label: label.slice(0, 120), ...(scopeArea() ? { area: scopeArea() } : {}) });
     e.target.reset(); e.target.hidden = true;
     toast(`Added at ${formatTime(time)}`);
     commit();
@@ -2638,6 +2670,15 @@ function init() {
   $('#te-est').replaceChildren(...estOptions());
   $('#te-area').replaceChildren(...areaOptions('No area'));
   $('#task-area-filter').replaceChildren(...areaOptions('All areas'));
+  const scopeSeg = $('#scope-seg');
+  scopeSeg.addEventListener('click', (e) => { const b = e.target.closest('button[data-scope]'); if (b) setScope(b.dataset.scope); });
+  scopeSeg.addEventListener('keydown', (e) => {
+    const keys = Object.keys(SCOPES), step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    setScope(keys[(keys.indexOf(scope) + step + keys.length) % keys.length]);
+    scopeSeg.querySelector(`[data-scope="${scope}"]`).focus();
+  });
   $('#task-area-filter').addEventListener('change', (e) => { taskArea = AREA_KEYS.includes(e.target.value) ? e.target.value : ''; renderTasks(); });
   $('#clear-done').addEventListener('click', () => {
     const n = state.tasks.filter((t) => t.done).length;
@@ -2650,7 +2691,7 @@ function init() {
     const time = $('#block-time').value;
     const label = $('#block-label').value.trim();
     if (!/^\d{2}:\d{2}$/.test(time) || !label) return;
-    state.schedule.push({ id: uid(), date: dateKey(), time, label: label.slice(0, 120) });
+    state.schedule.push({ id: uid(), date: dateKey(), time, label: label.slice(0, 120), ...(scopeArea() ? { area: scopeArea() } : {}) });
     e.target.reset();
     commit();
   });
@@ -2754,7 +2795,7 @@ function init() {
     const time = $('#cal-block-time').value;
     const label = $('#cal-block-label').value.trim();
     if (!/^\d{2}:\d{2}$/.test(time) || !label) return;
-    state.schedule.push({ id: uid(), date: calSelected, time, label: label.slice(0, 120) });
+    state.schedule.push({ id: uid(), date: calSelected, time, label: label.slice(0, 120), ...(scopeArea() ? { area: scopeArea() } : {}) });
     e.target.reset();
     commit();
   });

@@ -261,7 +261,7 @@ function computeLoad(days) {
     cell.items.push({ ...item, mins });
     m.set(day, cell);
   };
-  for (const p of state.projects) {
+  for (const p of scoped(state.projects)) {
     if (p.status === 'done') continue;
     for (const s of p.steps) {
       if (s.done || !s.est || !s.who) continue;
@@ -302,8 +302,8 @@ function renderWorkload() {
   }
   const booked = [...load.values()].reduce((n, m) => n + [...m.values()].reduce((a, c) => a + c.mins, 0), 0);
   const overPeople = people.filter((who) => days.some((d) => cell(who, d).mins > capHours() * 60));
-  const noEst = state.projects.filter((p) => p.status !== 'done').reduce((n, p) => n + p.steps.filter((s) => !s.done && s.who && stepSpan(s) && !s.est).length, 0)
-    + state.tasks.filter((t) => !t.done && t.due && !t.est).length;
+  const noEst = scoped(state.projects).filter((p) => p.status !== 'done').reduce((n, p) => n + p.steps.filter((s) => !s.done && s.who && stepSpan(s) && !s.est).length, 0)
+    + scoped(state.tasks).filter((t) => !t.done && t.due && !t.est).length;
 
   const grid = h('div', { class: 'wl-grid', role: 'grid', 'aria-label': 'Hours booked per person per day' },
     h('div', { class: 'wl-corner', role: 'columnheader' }),
@@ -383,7 +383,7 @@ function renderPlanStatus() {
   const today = dateKey();
   const bits = [];
   const late = [];
-  for (const p of state.projects) if (p.status !== 'done') for (const s of p.steps) if (!s.done && s.due && s.due < today) late.push({ p, s, n: daysBetween(s.due, today) });
+  for (const p of scoped(state.projects)) if (p.status !== 'done') for (const s of p.steps) if (!s.done && s.due && s.due < today) late.push({ p, s, n: daysBetween(s.due, today) });
   late.sort((a, b) => b.n - a.n);
   if (late.length) {
     const f = late[0];

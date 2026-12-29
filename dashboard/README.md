@@ -97,6 +97,18 @@ How it works:
 
 Without sync, use **Export** (⤓) on one device and **Import** (⤒) on the other.
 
+## Work / Personal switch
+
+Under the date at the top of every page is a three-way switch: **All · Work · Personal**.
+
+- **Work** shows only items in the Work area. **Personal** shows Home, Personal and Family. **All** shows everything.
+- It filters Today (tasks, the "Your day" timeline, schedule, reminders list and badges), the Calendar, Projects (board, people, timeline, workload), the Mind Map and its Hub.
+- Anything with no area, such as a loose task or a time block, shows on both sides, so nothing is ever lost.
+- Things you add while on Work or Personal are filed under that side automatically.
+- The choice is saved on each device, like the theme, so your work PC can stay on Work while your tablet stays on Personal.
+- Reminders still pop up for everything, whichever side you're on. Search, Brain, Journal, Insights and media always show everything.
+- Keyboard: Tab to the switch, then use the arrow keys.
+
 ## Projects: work, home, personal and family
 
 **Projects** is for things bigger than a quick to-do. Each project has:

@@ -21,11 +21,11 @@ function hbItems() {
   const today = dateKey(), soon = dateKey(addDays(new Date(), 3)), weekAgo = Date.now() - 7 * 864e5;
   const status = (due, done, doneAt) => (done ? (doneAt > weekAgo ? 'done' : null) : !due ? 'nodate' : due < today ? 'late' : due <= soon ? 'soon' : 'open');
   const out = [];
-  for (const t of state.tasks) {
+  for (const t of scoped(state.tasks)) {
     const st = status(t.due, t.done, t.doneAt);
     if (st) out.push({ key: 't:' + t.id, kind: 'task', label: t.text, due: t.due, status: st, who: 'Me', area: t.area || '', est: t.est || 0, tid: t.id });
   }
-  for (const p of state.projects) {
+  for (const p of scoped(state.projects)) {
     if (p.status === 'done') continue;
     for (const s of p.steps) {
       const st = status(s.due, s.done, s.doneAt);
@@ -41,7 +41,7 @@ function hbClusters(items) {
   const today = dateKey(), week = dateKey(addDays(new Date(), 7));
   let defs;
   if (HB.group === 'project') {
-    const active = state.projects.filter((p) => p.status !== 'done').sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')).slice(0, 9);
+    const active = scoped(state.projects).filter((p) => p.status !== 'done').sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')).slice(0, 9);
     defs = active.map((p) => ({ id: 'p:' + p.id, name: p.title, area: p.area, pid: p.id, test: (it) => it.pid === p.id }));
     defs.push({ id: 'loose', name: 'Tasks', area: 'personal', test: (it) => it.kind === 'task' });
   } else if (HB.group === 'when') {
@@ -54,7 +54,7 @@ function hbClusters(items) {
       { id: 'w:done', name: 'Done this week', tone: 'done', test: (it) => it.status === 'done' },
     ];
   } else {
-    defs = AREA_KEYS.map((k) => ({ id: 'a:' + k, name: AREAS[k][1], area: k, test: (it) => it.area === k }));
+    defs = scopeAreas().map((k) => ({ id: 'a:' + k, name: AREAS[k][1], area: k, test: (it) => it.area === k }));
     defs.push({ id: 'a:none', name: 'No area', area: '', test: (it) => !it.area });
   }
   const used = new Set();
@@ -248,7 +248,7 @@ function hbPanel(clusters, items) {
 
 /* ---------- 3. People × projects ---------- */
 function hbMatrix() {
-  const projects = state.projects.filter((p) => p.status !== 'done').sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')).slice(0, 8);
+  const projects = scoped(state.projects).filter((p) => p.status !== 'done').sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')).slice(0, 8);
   const people = ['Me', ...allPeople().filter((n) => n !== 'Me')].slice(0, 14);
   if (!projects.length) return h('p', { class: 'muted small' }, 'Projects you add show up here, with who is working on what.');
   const today = dateKey();
@@ -287,7 +287,7 @@ function renderHub() {
     stat('Open', hbOpenCount(items), `${items.filter((x) => x.kind === 'step' && x.status !== 'done').length} project steps`),
     stat('Late', hbCount(items, 'late'), hbCount(items, 'late') ? 'needs a look' : 'all on time', hbCount(items, 'late') ? 'late' : ''),
     stat('Due soon', hbCount(items, 'soon'), 'in the next 3 days', hbCount(items, 'soon') ? 'soon' : ''),
-    stat('Projects', state.projects.filter((p) => p.status !== 'done').length, 'in play'),
+    stat('Projects', scoped(state.projects).filter((p) => p.status !== 'done').length, 'in play'),
     stat('People', people.size, 'holding open work'));
   const seg = h('div', { class: 'seg hb-group', role: 'group', 'aria-label': 'Group by' }, ...[['area', 'By area'], ['project', 'By project'], ['when', 'By due date']].map(([k, label]) =>
     h('button', { type: 'button', class: HB.group === k ? 'active' : '', 'aria-pressed': String(HB.group === k),

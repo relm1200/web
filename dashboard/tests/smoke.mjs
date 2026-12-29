@@ -1594,6 +1594,46 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await page.evaluate(() => { state.projects = state.projects.filter((p) => p.id !== 'hb1'); state.notes = state.notes.filter((n) => n.id !== 'hbn'); commit(); localStorage.removeItem('secondbrain.hubgroup'); });
 }
 
+// ---------------- Work / Personal / All switch ----------------
+{
+  await page.goto(pageUrl + '#today');
+  await page.evaluate(() => {
+    state.tasks.push(newTask({ text: 'ScopeWorkTask', due: dateKey(), time: '10:00', area: 'work' }));
+    state.tasks.push(newTask({ text: 'ScopeHomeTask', due: dateKey(), time: '11:00', area: 'home' }));
+    state.tasks.push(newTask({ text: 'ScopeLooseTask', due: dateKey(), time: '12:00' }));
+    state.schedule.push({ id: 'scb1', date: dateKey(), time: '15:00', label: 'ScopeWorkBlock', area: 'work' });
+    commit();
+  });
+  const seg = page.locator('#scope-seg');
+  assert.equal(await seg.getAttribute('role'), 'radiogroup');
+  assert.equal(await seg.locator('[aria-checked="true"]').getAttribute('data-scope'), 'all', 'starts on All');
+  const day = () => page.textContent('#dl-track');
+  let t = await day();
+  assert.ok(t.includes('ScopeWork') && t.includes('ScopeHome'), 'All shows both sides');
+  await seg.locator('[data-scope="work"]').click();
+  t = await day();
+  assert.ok(t.includes('ScopeWorkTask') && t.includes('ScopeWorkBlock'), 'Work shows work items');
+  assert.ok(!t.includes('ScopeHomeTask'), 'Work hides home items');
+  assert.ok(t.includes('ScopeLooseTask'), 'items with no area show on both sides');
+  assert.equal(await page.getAttribute('html', 'data-scope'), 'work');
+  assert.equal(await page.evaluate(() => localStorage.getItem('secondbrain.scope')), 'work', 'saved on this device');
+  // a task added while on Work becomes a work task
+  assert.equal(await page.evaluate(() => newTask({ text: 'x' }).area), 'work');
+  // arrow keys move between sides
+  await seg.locator('[data-scope="work"]').focus();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.evaluate(() => scope), 'personal', 'arrow key: Personal');
+  t = await day();
+  assert.ok(t.includes('ScopeHomeTask') && !t.includes('ScopeWorkTask'), 'Personal hides work items');
+  // projects follow the switch too
+  assert.equal(await page.evaluate(() => visibleProjects().some((p) => p.area === 'work')), false, 'no work projects on Personal');
+  // the setting survives a reload, then back to All
+  await page.reload(); await page.waitForSelector('#scope-seg');
+  assert.equal(await page.evaluate(() => scope), 'personal', 'kept after reload');
+  await page.locator('#scope-seg [data-scope="all"]').click();
+  await page.evaluate(() => { state.tasks = state.tasks.filter((x) => !/^Scope/.test(x.text)); state.schedule = state.schedule.filter((b) => b.id !== 'scb1'); commit(); });
+}
+
 // ---------------- Today timeline at night: no stray "null" ----------------
 {
   await page.goto(pageUrl + '#today');

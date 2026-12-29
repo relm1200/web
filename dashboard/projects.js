@@ -34,7 +34,7 @@ function involves(p, name) {
 }
 function visibleProjects() {
   const q = PV.q.trim().toLowerCase();
-  return state.projects.filter((p) => (!PV.area || p.area === PV.area)
+  return scoped(state.projects).filter((p) => (!PV.area || p.area === PV.area)
     && (!PV.person || involves(p, PV.person))
     && (!q || [p.title, p.goal, ...p.people.map((x) => x.name + ' ' + x.role), ...p.steps.map((s) => s.text + ' ' + s.who), ...p.notes.map((n) => n.text)]
       .join(' ').toLowerCase().includes(q)));
@@ -138,7 +138,7 @@ function stepRow(p, s, showProject) {
 /* ---------------- Today ---------------- */
 function renderProjectsToday() {
   const today = dateKey();
-  const open = state.projects.filter((p) => p.status !== 'done');
+  const open = scoped(state.projects).filter((p) => p.status !== 'done');
   const due = [];
   for (const p of open) for (const s of p.steps) if (!s.done && s.due && s.due <= today) due.push({ p, s });
   due.sort((a, b) => a.s.due.localeCompare(b.s.due));
@@ -169,7 +169,7 @@ function renderProjectsToday() {
 /* ---------------- Main render ---------------- */
 function renderProjects() {
   $$('#proj-views button').forEach((b) => b.classList.toggle('active', b.dataset.pview === PV.view));
-  $('#proj-areas').replaceChildren(...[['', 'All']].concat(AREA_KEYS.map((k) => [k, AREAS[k][0] + ' ' + AREAS[k][1]])).map(([k, label]) => {
+  $('#proj-areas').replaceChildren(...[['', 'All']].concat(scopeAreas().map((k) => [k, AREAS[k][0] + ' ' + AREAS[k][1]])).map(([k, label]) => {
     const n = state.projects.filter((p) => (!k || p.area === k) && p.status !== 'done').length;
     return h('button', { type: 'button', class: PV.area === k ? 'active' : '', onclick: () => { PV.area = k; renderProjects(); } }, label, ' ', h('span', { class: 'count' }, String(n)));
   }));

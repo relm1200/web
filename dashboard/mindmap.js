@@ -68,8 +68,8 @@ function mmTasks() {
   const top = mmNode('tasks:top3', '⭐ Top 3 today', 'group', { go: 'today' });
   state.top3.items.forEach((t, i) => { if (t.trim()) top.children.push(mmNode('top3:' + i, `${i + 1}. ${t.trim()}`, 'top3', { done: state.top3.done[i] })); });
   root.children.push(top);
-  const open = state.tasks.filter((t) => !t.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999') || (a.time || '99').localeCompare(b.time || '99'));
-  for (const a of [...AREA_KEYS, '']) {
+  const open = scoped(state.tasks).filter((t) => !t.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999') || (a.time || '99').localeCompare(b.time || '99'));
+  for (const a of [...scopeAreas(), '']) {
     const list = open.filter((t) => t.area === a);
     if (!a && !list.length) continue;
     const g = mmNode('tasks:area:' + (a || 'none'), a ? `${AREAS[a][0]} ${AREAS[a][1]}` : '📥 No area', 'group', { go: 'today' });
@@ -81,7 +81,7 @@ function mmTasks() {
   }
   const sched = mmNode('sched', '🕘 Schedule · next 7 days', 'group', { go: 'calendar' });
   const last = dateKey(addDays(new Date(), 6));
-  const blocks = state.schedule.filter((b) => b.date >= today && b.date <= last).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time));
+  const blocks = scoped(state.schedule).filter((b) => b.date >= today && b.date <= last).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time));
   for (const d of [...new Set(blocks.map((b) => b.date))]) {
     const day = mmNode('day:' + d, mmDay(d), 'day', { go: 'calendar' });
     blocks.filter((b) => b.date === d).forEach((b) => day.children.push(mmNode('block:' + b.id, `${b.time} ${b.label}`, 'block', { ref: b, go: 'calendar' })));
@@ -94,7 +94,7 @@ function mmTasks() {
 function mmProjects() {
   const root = mmNode('root:projects', '📋 Projects', 'branch', { go: 'projects' });
   const order = ['doing', 'waiting', 'blocked', 'todo', 'done'];
-  for (const a of AREA_KEYS) {
+  for (const a of scopeAreas()) {
     const g = mmNode('proj:area:' + a, `${AREAS[a][0]} ${AREAS[a][1]}`, 'group', { go: 'projects' });
     const list = state.projects.filter((p) => p.area === a).sort((x, y) => order.indexOf(x.status) - order.indexOf(y.status));
     for (const p of list.slice(0, MM_LIMIT.items)) {
