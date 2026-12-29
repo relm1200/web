@@ -13,4 +13,4 @@ Improvement.
   `dashboard/docs/time-management-research.md` (evidence, gap check, open questions).
   Review that file before proposing dashboard changes, and settle its open questions with Keith first.
 - Aesthetics and look are as important as practicality and functionality: every change must fit the
-  existing themes (Volcano default, Ember, Liquid, Console, Light), the custom icons and the motion style.
+  existing themes (Noir default, Volcano, Ember, Nebula, Cherry, Blaze, Liquid, Console, Light), the custom icons and the motion style.

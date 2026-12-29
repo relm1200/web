@@ -1895,14 +1895,18 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
     assert.ok(notes.includes('Tablet idea'), `${name} has tablet note`);
   }
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'console');
-  assert.equal(await tab.pg.getAttribute('html', 'data-skin'), 'volcano', 'theme stays per device (tablet keeps the default, Volcano)');
+  assert.equal(await tab.pg.getAttribute('html', 'data-skin'), 'noir', 'theme stays per device (tablet keeps the default, Noir)');
   await pc.pg.click('#theme-toggle');
   assert.ok(await pc.pg.isVisible('#theme-dialog'), 'theme picker opens');
   assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 9);
   assert.equal(await pc.pg.getAttribute('#theme-options [data-theme="console"]', 'aria-checked'), 'true', 'current theme is marked');
   await pc.pg.click('#theme-options [data-theme="light"]');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'picking Light applies it at once');
-  await pc.pg.keyboard.press('ArrowRight'); // arrows move through the themes (Light wraps to Volcano)
+  await pc.pg.keyboard.press('ArrowRight'); // arrows move through the themes (Light wraps to Noir, the first)
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'noir', 'arrow key: Noir');
+  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#0e0e10', 'Noir sets the browser bar color');
+  assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.querySelector('.card')).backdropFilter), 'none', 'Noir cards are flat, not glass');
+  await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'volcano', 'arrow key: Volcano');
   assert.equal(await pc.pg.getAttribute('html', 'data-rail'), '', 'Volcano uses the side rail');
   assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#0d1a2c', 'Volcano sets the browser bar color');
@@ -1925,20 +1929,16 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#0a0e2a', 'Blaze sets the browser bar color');
   assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#ff7a1a', 'Blaze orange accent');
   await pc.pg.keyboard.press('ArrowRight');
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'noir', 'arrow key: Noir');
-  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#0e0e10', 'Noir sets the browser bar color');
-  assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.querySelector('.card')).backdropFilter), 'none', 'Noir cards are flat, not glass');
-  await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'arrow key: Liquid');
   await pc.pg.click('#theme-dialog button[value="done"]');
   assert.ok(!(await pc.pg.isVisible('#theme-dialog')), 'Done closes the picker');
   await pc.pg.reload();
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'a chosen theme is kept (no switch back to the default)');
 
-  // A device still on an old default (Liquid with no skin version, or Ember) moves to Volcano once
+  // A device still on an old default (Liquid with no skin version, Ember or Volcano) moves to Noir once
   await pc.pg.evaluate(() => localStorage.removeItem('secondbrain.skinv'));
   await pc.pg.reload();
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'volcano', 'old default Liquid moves to Volcano');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'noir', 'old default Liquid moves to Noir');
   await pc.pg.click('#theme-toggle');
   await pc.pg.click('#theme-options [data-theme="ember"]');
   await pc.pg.click('#theme-dialog button[value="done"]');
@@ -1946,7 +1946,10 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'ember', 'picking Ember after the switch is kept');
   await pc.pg.evaluate(() => localStorage.setItem('secondbrain.skinv', '2'));
   await pc.pg.reload();
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'volcano', 'a device on the Ember default (version 2) moves to Volcano once');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'noir', 'a device on the Ember default (version 2) moves to Noir once');
+  await pc.pg.evaluate(() => { state.settings.theme = 'volcano'; save(); localStorage.setItem('secondbrain.skinv', '3'); });
+  await pc.pg.reload();
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'noir', 'a device on the Volcano default (version 3) moves to Noir once');
   await pc.pg.click('#theme-toggle');
   await pc.pg.click('#theme-options [data-theme="liquid"]');
   await pc.pg.click('#theme-dialog button[value="done"]');

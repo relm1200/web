@@ -139,7 +139,7 @@ const scopeAreas = () => AREA_KEYS.filter((k) => inScope({ area: k }));
 const scopeArea = () => (scope === 'all' ? '' : scope); // area for new items added while a side is chosen
 const PROJECT_STATUS = { todo: 'Not started', doing: 'In progress', waiting: 'Waiting on someone', blocked: 'Blocked', done: 'Done' };
 const SINGLETONS = ['top3', 'focus', 'settings'];
-const THEMES = ['volcano', 'ember', 'nebula', 'cherry', 'blaze', 'noir', 'liquid', 'console', 'light'];
+const THEMES = ['noir', 'volcano', 'ember', 'nebula', 'cherry', 'blaze', 'liquid', 'console', 'light'];
 // Ember became the default in v2 of the theme list. A device still on the old default (Liquid)
 // moves to Ember once; after that, whatever the person picks is kept.
 const SKIN_VERSION_KEY = 'secondbrain.skinv';
@@ -166,7 +166,7 @@ function defaults() {
     tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [], mapnodes: [], yttopics: [], journal: [],
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
-    settings: { theme: 'volcano', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq(), dayHours: 8 },
+    settings: { theme: 'noir', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq(), dayHours: 8 },
     deleted: {},
     stamps: { top3: 0, focus: 0, settings: 0 },
   };
@@ -270,7 +270,7 @@ function normalize(raw) {
   }
   if (raw.settings) {
     const s = raw.settings;
-    d.settings.theme = THEMES.includes(s.theme) ? s.theme : 'volcano'; // unknown or old 'dark' → the default
+    d.settings.theme = THEMES.includes(s.theme) ? s.theme : 'noir'; // unknown or old 'dark' → the default
     d.settings.work = clampInt(s.work, 1, 180, 25);
     d.settings.brk = clampInt(s.brk, 1, 60, 5);
     d.settings.remindTime = TIME_RE.test(s.remindTime) ? s.remindTime : '09:00';
@@ -486,29 +486,29 @@ function renderHeader() {
 const THEME_NAMES = { liquid: 'Liquid', ember: 'Ember', volcano: 'Volcano', nebula: 'Nebula', cherry: 'Cherry', blaze: 'Blaze', noir: 'Noir', console: 'Console', light: 'Light' };
 const THEME_ICONS = { liquid: '✦', ember: '◆', volcano: '▲', nebula: '◉', cherry: '●', blaze: '✺', noir: '■', console: '☾', light: '☀' };
 const THEME_INFO = {
-  volcano: 'Midnight navy with gold outlines, cream and lava orange, and a serif title. The default.',
+  volcano: 'Midnight navy with gold outlines, cream and lava orange, and a serif title.',
   ember: 'Charcoal and orange, colors from an orange-and-black mech.',
   nebula: 'Black-navy with a glowing blue swirl, frosted glass cards and electric-blue accents.',
   cherry: 'Rich dark reds with glossy pill buttons, red glows at the edges and a blush-pink highlight.',
   blaze: 'Deep navy and bright orange: orange light from the corners, glossy orange pills and orange titles.',
-  noir: 'Flat black and coral: solid cards with soft shadows, red sweeps and a glowing coral ring.',
+  noir: 'Flat black and coral: solid cards with soft shadows, red sweeps and a glowing coral ring. The default.',
   liquid: 'Navy and pink glass with the sci-fi HUD frame.',
   console: 'Midnight-blue glass, like a game console menu.',
   light: 'Bright and clean, for daytime.',
 };
 function migrateDefaultSkin() {
   try {
-    // Version 3: Volcano is the default. A device still on an earlier default (Ember, or
+    // Version 4: Noir is the default. A device still on an earlier default (Volcano, Ember, or
     // Liquid from before version 2) moves to it once; any theme picked after that is kept.
     const v = localStorage.getItem(SKIN_VERSION_KEY);
-    if (v === '3') return;
+    if (v === '4') return;
     const t = state.settings.theme;
-    if (t === 'ember' || (!v && t === 'liquid')) { state.settings.theme = 'volcano'; save(); }
-    localStorage.setItem(SKIN_VERSION_KEY, '3');
+    if (t === 'volcano' || t === 'ember' || (!v && t === 'liquid')) { state.settings.theme = 'noir'; save(); }
+    localStorage.setItem(SKIN_VERSION_KEY, '4');
   } catch { /* storage unavailable: keep the current theme */ }
 }
 function applyTheme() {
-  const t = THEMES.includes(state.settings.theme) ? state.settings.theme : 'volcano';
+  const t = THEMES.includes(state.settings.theme) ? state.settings.theme : 'noir';
   document.documentElement.dataset.skin = t;
   document.documentElement.toggleAttribute('data-rail', t === 'liquid' || t === 'ember' || t === 'volcano' || t === 'nebula' || t === 'cherry' || t === 'blaze' || t === 'noir'); // side rail layout
   const btn = $('#theme-toggle');
