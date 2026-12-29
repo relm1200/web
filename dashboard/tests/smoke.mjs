@@ -1887,7 +1887,7 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'noir', 'arrow key: Noir');
   assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#0e0e10', 'Noir sets the browser bar color');
-  assert.match(await pc.pg.evaluate(() => getComputedStyle(document.querySelector('.card')).backgroundImage), /150, 40, 37/, 'Noir cards fade into red');
+  assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.querySelector('.card')).backdropFilter), 'none', 'Noir cards are flat, not glass');
   await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'arrow key: Liquid');
   await pc.pg.click('#theme-dialog button[value="done"]');

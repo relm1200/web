@@ -480,7 +480,7 @@ const THEME_INFO = {
   nebula: 'Black-navy with a glowing blue swirl, frosted glass cards and electric-blue accents.',
   cherry: 'Rich dark reds with glossy pill buttons, red glows at the edges and a blush-pink highlight.',
   blaze: 'Deep navy and bright orange: orange light from the corners, glossy orange pills and orange titles.',
-  noir: 'Black and charcoal cards that fade into coral red, glossy red pills and white titles.',
+  noir: 'Flat black and coral: solid cards with soft shadows, red sweeps and a glowing coral ring.',
   liquid: 'Navy and pink glass with the sci-fi HUD frame.',
   console: 'Midnight-blue glass, like a game console menu.',
   light: 'Bright and clean, for daytime.',

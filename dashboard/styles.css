@@ -4194,6 +4194,80 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
   :root[data-skin="noir"] .sidebar,
   :root[data-skin="noir"] .capture { backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%); }
 }
+/* Noir, flat: solid surfaces and soft drop shadows instead of glass. Black and coral stay
+   separate, as alternating solid cards and flat red sweeps, with a glowing coral ring in the corner. */
+:root[data-skin="noir"] { --noir-red: #ee4b3f; --noir-card: #1c1c1f; --noir-card-2: #232327; --accent: #ee4b3f; --accent-2: #ff7a5c; }
+:root[data-skin="noir"] body::before {
+  inset: 0; animation: none; filter: none;
+  background:
+    radial-gradient(circle at calc(100% + 40px) -40px, transparent 0 130px, var(--noir-red) 131px 175px, transparent 176px),
+    radial-gradient(circle at calc(100% + 40px) -40px, rgba(255, 96, 64, .55) 0, rgba(255, 96, 64, .22) 210px, transparent 420px),
+    radial-gradient(circle at -60px calc(100% + 60px), rgba(255, 96, 64, .3) 0, transparent 360px),
+    #0e0e10;
+}
+@media (max-width: 760px) { :root[data-skin="noir"] body::before { background: radial-gradient(circle at calc(100% + 30px) -30px, transparent 0 80px, var(--noir-red) 81px 108px, transparent 109px), radial-gradient(circle at calc(100% + 30px) -30px, rgba(255, 96, 64, .5) 0, transparent 260px), #0e0e10; } }
+:root[data-skin="noir"] .card,
+:root[data-skin="noir"] .sidebar,
+:root[data-skin="noir"] .capture,
+:root[data-skin="noir"] dialog {
+  background: var(--noir-card); border-color: rgba(255, 255, 255, .05);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, .6), 0 2px 0 rgba(255, 255, 255, .03) inset;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+:root[data-skin="noir"] .card::before { display: none; }
+:root[data-skin="noir"] .sidebar { background: #161618; }
+:root[data-skin="noir"] dialog { background: var(--noir-card); }
+/* Flat red sweeps in the corner of the top and bottom Today cards, like the image */
+:root[data-skin="noir"] .card.today-top3 { background: radial-gradient(ellipse 30% 46% at 104% 108%, var(--noir-red) 0 60%, transparent 60.5%), var(--noir-card); }
+:root[data-skin="noir"] .card.week-card { background: radial-gradient(ellipse 30% 140% at 104% -24%, var(--noir-red) 0 60%, transparent 60.5%), var(--noir-card); }
+/* Solid coral cards between the black ones */
+:root[data-skin="noir"] .card.today-focus,
+:root[data-skin="noir"] .card.cal-side,
+:root[data-skin="noir"] .card.ins-hours-card {
+  background: var(--noir-red); border-color: transparent; color: #fff;
+  --muted: rgba(255, 255, 255, .82); --border: rgba(0, 0, 0, .18); --accent: #141416; --accent-2: #fff; --accent-soft: rgba(0, 0, 0, .16);
+  box-shadow: 0 24px 46px rgba(0, 0, 0, .55), 0 10px 30px rgba(238, 75, 63, .25);
+}
+:root[data-skin="noir"] .card.today-focus .card-head h3, :root[data-skin="noir"] .card.cal-side h3, :root[data-skin="noir"] .card.ins-hours-card h3 { color: #fff; }
+:root[data-skin="noir"] .card.today-focus .ic.ttl, :root[data-skin="noir"] .card.cal-side .ic.ttl, :root[data-skin="noir"] .card.ins-hours-card .ic.ttl { --ic-stroke: #fff; --ic-accent: #141416; }
+:root[data-skin="noir"] .card.today-focus input, :root[data-skin="noir"] .card.cal-side input, :root[data-skin="noir"] .card.cal-side select, :root[data-skin="noir"] .card.cal-side textarea { background: rgba(0, 0, 0, .22); border-color: rgba(0, 0, 0, .15); color: #fff; }
+:root[data-skin="noir"] .card.today-focus .seg, :root[data-skin="noir"] .card.cal-side .chips button { background: rgba(0, 0, 0, .2); border-color: transparent; }
+:root[data-skin="noir"] .card.today-focus .primary, :root[data-skin="noir"] .card.cal-side .primary,
+:root[data-skin="noir"] .card.today-focus .seg button.active { background: #141416; color: #fff; box-shadow: 0 6px 14px rgba(0, 0, 0, .35); }
+:root[data-skin="noir"] .card.today-focus .run-border { display: none; }
+:root[data-skin="noir"] .card.today-focus button:not(.primary):not(.active), :root[data-skin="noir"] .card.cal-side button:not(.primary):not(.active),
+:root[data-skin="noir"] .card.today-focus .ghost, :root[data-skin="noir"] .card.cal-side .ghost { color: #fff !important; }
+/* Flat buttons, menu and pills */
+:root[data-skin="noir"] .primary,
+:root[data-skin="noir"] .primary:hover,
+:root[data-skin="noir"] .nav a.active,
+:root[data-skin="noir"] .seg button.active,
+:root[data-skin="noir"] .chips button.active,
+:root[data-skin="noir"] .chat-fab,
+:root[data-skin="noir"] .top3 li:not(.done)::before,
+:root[data-skin="noir"] .cal-day.today .num,
+:root[data-skin="noir"] .dl-item.now,
+:root[data-skin="noir"] .brand-mark { background: var(--noir-red); filter: none; box-shadow: 0 8px 18px rgba(0, 0, 0, .4); }
+:root[data-skin="noir"] .primary:hover { background: #ff5a4c; }
+:root[data-skin="noir"] .seg, :root[data-skin="noir"] .chips button, :root[data-skin="noir"] input, :root[data-skin="noir"] select, :root[data-skin="noir"] textarea { background: #141416; border-color: rgba(255, 255, 255, .07); }
+:root[data-skin="noir"] h1, :root[data-skin="noir"] .view-head h2 { text-shadow: none; }
+/* Shortcut tiles: flat, alternating coral and charcoal */
+:root[data-skin="noir"] .tile, :root[data-skin="noir"] .tile.t-cal { background: var(--noir-card-2); border: 1px solid rgba(255, 255, 255, .05); color: #fff; box-shadow: 0 14px 28px rgba(0, 0, 0, .5); backdrop-filter: none; -webkit-backdrop-filter: none; }
+:root[data-skin="noir"] .hub .tile:nth-child(odd) { background: var(--noir-red); border-color: transparent; }
+:root[data-skin="noir"] .hub .tile:nth-child(even) { background: var(--noir-card-2); }
+:root[data-skin="noir"] .tile::before, :root[data-skin="noir"] .tile::after { display: none; }
+:root[data-skin="noir"] .tile .tile-ico, :root[data-skin="noir"] .tile.t-cal .tile-ico { --ic-stroke: #fff; --ic-accent: var(--noir-red); filter: none; }
+:root[data-skin="noir"] .hub .tile:nth-child(odd) .tile-ico { --ic-accent: #141416; }
+:root[data-skin="noir"] .tile .tile-sub { color: rgba(255, 255, 255, .8); }
+:root[data-skin="noir"] .tile:hover, :root[data-skin="noir"] .tile:focus-visible { transform: translateY(-2px); box-shadow: 0 20px 34px rgba(0, 0, 0, .55); border-color: rgba(255, 255, 255, .18); }
+:root[data-skin="noir"] .dring-fill { filter: none; }
+:root[data-skin="noir"] .dring-dial { background: none; }
+.sw-noir { background: radial-gradient(circle at 105% -10%, transparent 0 28%, #ee4b3f 29% 36%, transparent 37%), #0e0e10; }
+.sw-noir .sw-rail { background: #161618; box-shadow: none; }
+.sw-noir .sw-card { background: #1c1c1f; box-shadow: 0 4px 8px rgba(0, 0, 0, .5); }
+.sw-noir .sw-card:nth-child(2) { background: #ee4b3f; }
+.sw-noir .sw-pill { background: #ee4b3f; }
+
 @media (min-width: 640px) { .theme-options { grid-template-columns: repeat(3, 1fr); } }
 /* Eight themes: four per row on wide screens */
 @media (min-width: 900px) { .theme-options { grid-template-columns: repeat(4, 1fr); } }

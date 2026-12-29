@@ -232,7 +232,7 @@ The first time, the app asks to *allow folder access*. Claude's prompt says the 
 
 The theme button in the menu (✦ / ☾ / ☀; **Theme** on phones) cycles through three looks:
 
-- **Noir**: black and charcoal cards that fade into coral red toward the bottom, like layered cards with a red sweep, plus a red-tinted side menu, glossy coral pill buttons, white titles and Nebula-style multi-color shortcut tiles (Calendar in coral).
+- **Noir**: flat, not glass. Solid black and charcoal cards with soft drop shadows, solid coral cards between them (Focus timer, calendar side panel, Insights hours), flat red sweeps in card corners and a glowing coral ring in the top-right corner. Shortcut tiles alternate coral and charcoal.
 - **Blaze**: deep navy panels with bright orange, orange light pouring in from the corners, glossy orange pill buttons, orange card titles, serif titles and Nebula-style multi-color shortcut tiles (Calendar in orange).
 - **Cherry**: rich dark reds (#2B010B, #540012, #8F001A, #D4193C, #FF6B7A, #FFE7EA) with glossy pill buttons, red light glowing in from the edges, multi-color shortcut tiles like Nebula (Calendar in cherry red), and serif titles.
 - **Liquid** (default): pastel liquid-marble background, deep navy glass cards, serif headings, a pink accent and a left-hand menu rail on desktop and landscape tablets.
