@@ -1858,7 +1858,7 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await tab.pg.getAttribute('html', 'data-skin'), 'volcano', 'theme stays per device (tablet keeps the default, Volcano)');
   await pc.pg.click('#theme-toggle');
   assert.ok(await pc.pg.isVisible('#theme-dialog'), 'theme picker opens');
-  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 8);
+  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 9);
   assert.equal(await pc.pg.getAttribute('#theme-options [data-theme="console"]', 'aria-checked'), 'true', 'current theme is marked');
   await pc.pg.click('#theme-options [data-theme="light"]');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'picking Light applies it at once');
@@ -1884,6 +1884,10 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'blaze', 'arrow key: Blaze');
   assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#0a0e2a', 'Blaze sets the browser bar color');
   assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#ff7a1a', 'Blaze orange accent');
+  await pc.pg.keyboard.press('ArrowRight');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'noir', 'arrow key: Noir');
+  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#0e0e10', 'Noir sets the browser bar color');
+  assert.match(await pc.pg.evaluate(() => getComputedStyle(document.querySelector('.card')).backgroundImage), /150, 40, 37/, 'Noir cards fade into red');
   await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'arrow key: Liquid');
   await pc.pg.click('#theme-dialog button[value="done"]');
