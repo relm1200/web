@@ -51,3 +51,72 @@ importance/urgency split, time estimates with a free-time total, and forgiving h
    *Settled (Dec 2026):* yes, as an optional field on tasks and project steps; items without one are left out of the totals. A full day is 8 hours (changeable). Built: the Workload grid, an over-planned warning in the Today status line, and the project Timeline.
 7. Should new tools replace Today cards, live behind a Plan/Review mode, or both?
    *Settled (Dec 2026):* new planning tools go at the top of Today, and the existing cards stay below. The first ones are the "Your day" timeline and the add bar's Auto mode, with slim shortcut tiles between them and the cards.
+
+---
+
+# Round 2 (Dec 29, 2026): a multipurpose dashboard for personal and business use
+
+Asked for by Keith: what else would make Chadwick Core more useful for time management, appointments,
+work task tracking and Gantt-style planning, and what makes a dashboard work for both personal and
+business use. **Research only: nothing here is built yet.** The questions at the end need Keith's
+answers first.
+
+## What makes a dashboard work (design evidence)
+
+| # | Finding | Source | Strength | Implication |
+|---|---|---|---|---|
+| 11 | A dashboard is "the most important information needed to achieve one or more objectives, consolidated on a single screen so it can be monitored at a glance." Every extra item costs attention. | Stephen Few, *Information Dashboard Design* (perceptualedge.com) | Practice, widely cited | Each page needs one clear question it answers; the rest goes one click deeper. |
+| 12 | Position and length are read "preattentively" (in under a second) and map best to amounts. Color and shape are good for flagging categories, poor for comparing amounts. | Nielsen Norman Group, "Dashboards: making charts and graphs easier to understand" | Strong (perception research) | Use bars and positions for hours, load and progress. Keep color for status (late, soon, done), as the Hub already does. |
+| 13 | Boundary theory: people either **segment** work and personal life or **integrate** them. Tools that force the wrong style add stress. People also use their devices to draw that line on purpose. | Bulger et al. 2007 (855 citations); Kossek 2016, with a short style survey; Golden & Geisler 2007 | Strong | A single dashboard for both is fine, **if** it has a clear Work / Personal / All switch that hides the other side when wanted. |
+| 14 | Visible work-in-progress limits (Personal Kanban: "visualize your work, limit WIP", starting at 1–3 items) reduce half-done work and switching. | Benson & Barry, *Personal Kanban*; Kanban University | Practice; weak direct trials | An optional "Doing" limit on the Projects board, with a gentle nudge rather than a hard block. |
+
+## Appointments
+
+| # | Finding | Source | Strength | Implication |
+|---|---|---|---|---|
+| 15 | Reminders improve attendance; text reminders beat no reminder (moderate-quality evidence). Effective but "not optimal": timing and content matter. | McLean et al. 2016 systematic review (PMC4831598); Al-Turbag 2026 meta-analysis | Strong | Appointments should get two default reminders (e.g. 1 day and 1 hour before) instead of one. |
+| 16 | Scheduling systems with automatic reminders lead to more on-time cancellations and rescheduling. | Boone et al. 2022 (PubMed 35172242) | Moderate | Make "reschedule" a one-tap action on an appointment, not a delete and re-add. |
+| 17 | Booking tools converge on the same basics: buffer time before and after, travel time, clear time zones, prep notes or checklists, and holds that block double booking. | Scheduling software guides (Amelia, Rework, 2026) | Practice | A distinct **appointment** type: location, buffer, travel, prep list and who it's with, plus a clash warning. |
+| 18 | Calendars can be shared as a read-only ICS feed (Google's "secret address in iCal format", Outlook's published calendar). | Google Calendar help; ICS subscription guides | Fact | We can show work and personal calendars on the dashboard read-only, without giving it a password. Caveat: a browser page can't fetch most feeds directly (CORS), so it needs either a file import or a tiny relay. |
+
+## Work tasks and Gantt charts
+
+| # | Finding | Source | Strength | Implication |
+|---|---|---|---|---|
+| 19 | Core Gantt features that make it useful rather than decorative: **dependencies** (B can't start until A ends), **milestones** (zero-length markers), the **critical path** (the chain that sets the end date), and a **baseline** (original plan vs current). | Virginia Tech *Principles of Project Management*, ch. 8; TeamGantt, Instagantt guides | Strong (standard PM practice) | The Timeline has bars, drag, resize, owners and estimates. Missing: dependency arrows, milestones, critical path highlight, baseline ghost bars, skipping weekends. |
+| 20 | Off-the-shelf option: **Frappe Gantt** is MIT-licensed, SVG, has no dependencies, and supports drag, resize, progress, dependency arrows and "ignore periods" (weekends and holidays). | github.com/frappe/gantt | Fact | Two paths: extend our own Timeline (keeps the themes and motion exactly as they are), or adopt Frappe Gantt (faster, but its look would need heavy restyling for 9 themes). Recommendation: **extend our own**, borrowing Frappe's feature list. |
+| 21 | Planning fallacy fix: compare estimates with actual time, then apply your own personal multiplier (reference-class forecasting). | Buehler et al. 1994; Kahneman & Tversky | Strong | Log actual time from the focus timer against a task, then show "you usually take 1.4× your estimate". |
+
+## How the popular tools split the problem
+
+| Style | Examples | What it does | Fit for Chadwick Core |
+|---|---|---|---|
+| Auto-scheduler | Motion, Reclaim | Places tasks into free calendar gaps automatically and reshuffles them when things move. | Partial: an "Auto-place this task in my next free slot" button, never silent reshuffling. |
+| Guided daily planner | Sunsama, Akiflow | A 10-minute ritual: pull tasks into today, time-block them, then shut down at the end of the day. | Strong fit: the "Your day" strip and Top 3 already lean this way; add plan and shutdown steps. |
+| Goals and OKRs | Notion and Airtable OKR templates, Geckoboard | Objective → 2–4 measurable key results → weekly check-in. | Useful for the business side: link projects to a quarterly goal and show progress. |
+
+## Gap check (round 2)
+
+- **Appointments:** 🟡 the calendar has events and reminders · ❌ appointment type (place, buffer, travel, prep) · ❌ clash warning · ❌ second reminder · ❌ one-tap reschedule · ❌ external calendar import (ICS).
+- **Work tasks:** ✅ Projects board, people, Workload, Timeline · ❌ dependencies · ❌ milestones · ❌ critical path · ❌ baseline · ❌ WIP limit · ❌ estimate vs actual.
+- **Personal + business:** 🟡 areas exist · ❌ one Work / Personal / All switch across every page · ❌ goals or OKRs linked to projects.
+- **Daily rhythm:** ❌ guided plan-my-day and shutdown (carried over from round 1).
+
+## Highest-value candidates (evidence × gap × effort)
+
+1. **Work / Personal / All switch.** Evidence 13; small to build; makes every other page cleaner.
+2. **Gantt upgrade on our own Timeline:** dependency arrows, milestones, critical path highlight and skipping weekends. Evidence 19 and 20; medium effort.
+3. **Appointment type** with buffer, travel time, prep checklist, two reminders, clash warning and one-tap reschedule. Evidence 15–17; medium effort.
+4. **Calendar import (ICS file now, live feed later).** Evidence 18; a file import is small, a live feed needs a relay.
+5. **Estimate vs actual** using the focus timer, with a personal multiplier. Evidence 21; small to medium.
+6. **Guided plan-my-day and shutdown.** Round 1 plus the Sunsama pattern; small to medium.
+7. **Goals (OKR-lite)** linked to projects. Practice-based; medium effort.
+
+## Open questions for Keith (round 2)
+
+8. Which matters most first: appointments, work projects (Gantt), or the personal/work split?
+9. Is the work side just you, or will others' tasks be tracked too (a team)? This decides how far the Gantt and people features need to go.
+10. Where do work and personal calendars live (Google, Outlook, a work system)? Is a manual .ics file import OK to start, or does it need to stay live?
+11. Do appointments need travel time and a location (in-person visits), or are they mostly calls and virtual?
+12. Gantt depth: just dependencies and milestones, or also the critical path and baselines (plan vs actual)?
+13. Should the work side stay hidden outside work hours (a segmenter), or is everything always visible (an integrator)?
