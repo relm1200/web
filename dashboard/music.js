@@ -213,8 +213,9 @@ async function addFiles(fileList) {
 async function removeTrack(t) {
   if (!(await askConfirm(`Remove "${t.title}" from this device's music?`, 'Remove'))) return;
   if (MP.cur === t.id) stop();
-  MP.tracks = MP.tracks.filter((x) => x.id !== t.id);
+  // Delete the saved copy first: if the list changed before the delete finished, a quick reload brought the song back
   if (MP.db) { try { await idb('readwrite', (s) => s.delete(t.id)); } catch { /* ignore */ } }
+  MP.tracks = MP.tracks.filter((x) => x.id !== t.id);
   renderPlayer();
 }
 

@@ -4793,3 +4793,58 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 @media (max-width: 1100px) { .jr-layout { grid-template-columns: 1fr; } .jr-side { position: static; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } }
 @media (max-width: 760px) { .jr-hint { display: none; } .jr-meta .primary { width: 100%; } .jr-list { padding-left: .8rem; } .jr-entry::before { left: calc(-.8rem - 6px); } }
 @media (prefers-reduced-motion: reduce) { .jr-opt, .jr-otd-btn, .jr-entry { transition: none; } .jr-svg.draw .jr-line, .jr-svg.draw .jr-pt { animation: none; } }
+
+/* ---------------- Appointments (tasks with an appointment part) ---------------- */
+.appt-chip { display: inline-flex; align-items: center; gap: .3rem; max-width: 18rem; font-size: .72rem; padding: .1rem .5rem; border-radius: 999px; white-space: nowrap; flex: none;
+  background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); color: var(--text); }
+.appt-chip.medical { background: rgba(94, 214, 190, .14); border-color: rgba(94, 214, 190, .4); }
+.appt-where { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.appt-prep { padding-left: .35rem; border-left: 1px solid var(--border); color: var(--muted); }
+.appt-prep.ok { color: #5ed6be; }
+.appt-line { margin-top: .2rem; }
+/* On the "Your day" strip: a solid pill the real length of the visit, with a hatched travel lead-in */
+.dl-item.appt { border-width: 1.5px; border-color: color-mix(in srgb, var(--accent) 75%, transparent); background: color-mix(in srgb, var(--accent) 24%, transparent); }
+.dl-item.travel { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, transparent) 0 6px, transparent 6px 12px); border-style: dashed; border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.dl-item.travel .dl-label { font-weight: 500; opacity: .8; }
+/* Task dialog: the appointment section */
+.te-appt { border-top: 1px solid var(--border); padding-top: .7rem; margin-top: .2rem; display: grid; gap: .6rem; }
+.te-appt-toggle { cursor: pointer; }
+.te-appt-fields { display: grid; gap: .6rem; animation: viewIn .25s var(--ease) both; }
+.te-appt-fields[hidden] { display: none; }
+.te-prep { display: grid; gap: .35rem; }
+.te-prep-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; }
+.te-prep-list li { display: flex; align-items: center; gap: .4rem; font-size: .9rem; }
+.te-clash { margin: 0; padding: .45rem .7rem; border-radius: 10px; background: rgba(255, 107, 107, .14); color: #ffb3b3; border: 1px solid rgba(255, 107, 107, .35); }
+:root[data-skin="light"] .te-clash { color: #a32020; }
+:root[data-skin="light"] .appt-prep.ok { color: #128a70; }
+
+/* ---------------- Timeline as a Gantt chart: links, milestones, critical path, saved plan ---------------- */
+.tl-tools { display: flex; gap: .4rem; flex-wrap: wrap; }
+.chip-btn { font-size: .78rem; padding: .25rem .7rem; border-radius: 999px; background: transparent; border: 1px solid var(--border); color: var(--muted); }
+.chip-btn.active { background: var(--accent-soft); color: var(--text); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+/* weekends: faint columns, two of every seven (the timeline always starts on a Monday) */
+.tl-body .tl-track::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(to right, transparent 0 calc(500% / var(--days)), color-mix(in srgb, var(--text) 4%, transparent) calc(500% / var(--days)) calc(700% / var(--days))); }
+.tl-links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
+.tl-link { fill: none; stroke: color-mix(in srgb, var(--text) 55%, transparent); stroke-width: 1.6; stroke-linejoin: round; }
+.tl-link.bad { stroke: #ff6b6b; stroke-dasharray: 4 3; }
+.tl-bar { z-index: 2; }
+.tl-base { position: absolute; top: calc(var(--lane) * 2.35rem + .35rem); height: 1.95rem; z-index: 0;
+  left: calc(var(--s) * 100% / var(--days) + 2px); width: calc((var(--e) - var(--s) + 1) * 100% / var(--days) - 4px);
+  border-radius: 999px; border: 1.5px dashed color-mix(in srgb, var(--area) 55%, transparent); background: color-mix(in srgb, var(--area) 8%, transparent); pointer-events: none; }
+.tl-drift { background: rgba(255, 107, 107, .3); padding: 0 .3rem; border-radius: 999px; }
+.tl-bar.crit { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tl-bar.clash { box-shadow: 0 0 0 2px #ff6b6b; }
+/* milestone: a diamond on its day, with the name beside it */
+.tl-bar.ms { width: auto; max-width: 14rem; overflow: visible; background: none; border: 0; box-shadow: none; color: var(--text); padding: 0 .4rem 0 1.7rem;
+  left: calc((var(--s) + .5) * 100% / var(--days) - .7rem); }
+.tl-bar.ms::before { content: ""; position: absolute; left: .2rem; top: 50%; width: .95rem; height: .95rem; transform: translateY(-50%) rotate(45deg); border-radius: 3px;
+  background: var(--area); box-shadow: 0 0 0 2px color-mix(in srgb, var(--area) 35%, transparent), 0 3px 10px color-mix(in srgb, var(--area) 45%, transparent); }
+.tl-bar.ms .tl-txt { text-shadow: none; }
+.tl-bar.ms .tl-h, .tl-bar.ms .tl-av { display: none; }
+.tl-bar.ms.crit { outline: none; }
+.tl-bar.ms.crit::before { box-shadow: 0 0 0 2px var(--accent), 0 0 12px var(--accent); }
+.pd-ms { opacity: .45; }
+.pd-ms.on { opacity: 1; color: var(--accent); }
+.dialog-form .te-appt-toggle, .dialog-form .te-prep-list label { flex-direction: row; align-items: center; gap: .55rem; color: var(--text); font-size: .9rem; }
+.dialog-form .te-appt-toggle { font-weight: 600; }

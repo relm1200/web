@@ -117,7 +117,27 @@ const PRIORITIES = ['high', 'normal', 'low'];
 const REMIND_OPTIONS = [[-1, 'No reminder'], [0, 'At due time'], [5, '5 min before'], [15, '15 min before'], [30, '30 min before'], [60, '1 hour before'], [1440, '1 day before']];
 const REMIND_VALUES = REMIND_OPTIONS.map((o) => o[0]);
 const TIME_RE = /^\d{2}:\d{2}$/;
-const REPEAT_OPTIONS = [['', 'No repeat'], ['daily', 'Every day'], ['weekdays', 'Weekdays (Mon\u2013Fri)'], ['weekly', 'Every week'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Every month'], ['yearly', 'Every year']];
+const REPEAT_OPTIONS = [['', 'No repeat'], ['daily', 'Every day'], ['weekdays', 'Weekdays (Mon\u2013Fri)'], ['weekly', 'Every week'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Every month'], ['quarterly', 'Every 3 months'], ['halfyearly', 'Every 6 months'], ['yearly', 'Every year']];
+/* Appointments are tasks with an `appt` part: who, where, how long, travel time, a second reminder
+   and a short prep list. Two reminders by default (a day before and an hour before), because
+   reminder studies find that helps people turn up (see docs/time-management-research.md, #15). */
+const APPT_TYPES = { medical: ['🩺', 'Medical'], routine: ['📅', 'Routine'] };
+const APPT_MED_RE = /\b(dentist|dental|doctor|dr\.?|physician|clinic|hospital|check-?up|physical|therap(?:y|ist)|physio|chiro\w*|optometrist|eye exam|derma\w*|pediatric\w*|cardio\w*|ortho\w*|obgyn|gyn\w*|surgeon|surgery|lab work|blood (?:work|test)|x-?ray|mri|scan|vaccin\w*|flu shot|pharmacy|prescription|counsel(?:l)?ing|psychiatr\w*)\b/i;
+const APPT_ROUTINE_RE = /\b(appointment|appt|haircut|barber|salon|nails?|oil change|car service|tire|tyre|mechanic|inspection|vet|groomer|grooming|massage|tax(?:es)? (?:prep|appointment)|bank appointment|dmv|interview|consultation)\b/i;
+const APPT_MED_PREP = ['Insurance card and ID', 'List of current medicines', 'Questions to ask'];
+const APPT_DURS = [15, 30, 45, 60, 90, 120, 180, 240];
+const APPT_TRAVEL = [0, 10, 15, 20, 30, 45, 60, 90];
+function apptKind(text) { return APPT_MED_RE.test(text) ? 'medical' : APPT_ROUTINE_RE.test(text) ? 'routine' : ''; }
+function normAppt(a) {
+  if (!a || typeof a !== 'object') return null;
+  const s = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+  return {
+    type: a.type in APPT_TYPES ? a.type : 'routine', with: s(a.with, 80), place: s(a.place, 160),
+    dur: clampInt(a.dur, 5, 600, 60), travel: clampInt(a.travel, 0, 240, 0),
+    remind2: REMIND_VALUES.includes(a.remind2) ? a.remind2 : 1440,
+    prep: (Array.isArray(a.prep) ? a.prep : []).filter((p) => p && s(p.t, 120)).slice(0, 20).map((p) => ({ t: s(p.t, 120), d: !!p.d })),
+  };
+}
 const REPEAT_VALUES = REPEAT_OPTIONS.map((o) => o[0]);
 // Synced data: lists merge item by item; these single objects merge as a whole.
 const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources', 'projects', 'mapnodes', 'yttopics', 'journal'];
@@ -194,6 +214,7 @@ function normalize(raw) {
     seriesId: str(x.seriesId, 64), spawnedFrom: str(x.spawnedFrom, 64),
     area: AREA_KEYS.includes(x.area) ? x.area : '',
     est: clampInt(x.est, 0, 2400, 0), // optional time estimate, in minutes
+    ...((a) => (a ? { appt: a } : {}))(normAppt(x.appt)),
   });
   d.schedule = arr(raw.schedule, (x) => isDate(x.date) && /^\d{2}:\d{2}$/.test(x.time) && {
     id: id(x), date: x.date, time: x.time, label: str(x.label, 120), updatedAt: num(x.updatedAt, 0),
@@ -236,6 +257,9 @@ function normalize(raw) {
       id: id(st), text: str(st.text, 200).trim(), who: person(st.who), due: isDate(st.due) ? st.due : '',
       done: !!st.done, doneAt: num(st.doneAt, 0),
       start: isDate(st.start) ? st.start : '', est: clampInt(st.est, 0, 2400, 0),
+      ...(typeof st.after === 'string' && /^[\w-]{1,64}$/.test(st.after) && st.after !== st.id ? { after: st.after } : {}), // waits for this step to finish
+      ...(st.ms ? { ms: true } : {}), // milestone: a key date, not a stretch of work
+      ...(isDate(st.bs) && isDate(st.be) && st.be >= st.bs ? { bs: st.bs, be: st.be } : {}), // the saved plan, to compare against
     }).slice(0, 100),
     notes: arr(x.notes, (n) => str(n.text).trim() && { id: id(n), at: num(n.at, Date.now()), text: str(n.text, 1000) }).slice(0, 150),
     createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0), doneAt: num(x.doneAt, 0),
@@ -641,6 +665,7 @@ function renderTasks() {
       h('span', { class: 'prio ' + t.priority, title: cap(t.priority) + ' priority' }),
       taskTitle(t),
       areaTag(t.area),
+      apptChip(t),
       due && h('span', { class: 'meta ' + due.cls }, due.text),
       t.est ? h('span', { class: 'est-chip', title: 'Estimate' }, fmtEst(t.est)) : null,
       repeatBadge(t),
@@ -683,7 +708,7 @@ function fmtEst(m) {
 function estOptions() { return EST_VALUES.map((v) => h('option', { value: String(v) }, v ? fmtEst(v) : 'No estimate')); }
 
 /* ---------------- Tasks: create / edit ---------------- */
-function newTask({ text, due = '', time = '', priority = 'normal', remind, repeat = '', area = '', est = 0 }, settings = state.settings) {
+function newTask({ text, due = '', time = '', priority = 'normal', remind, repeat = '', area = '', est = 0, appt = null }, settings = state.settings) {
   if ((time || repeat) && !due) due = dateKey(); // a time or a repeat with no date means today
   const t = {
     id: uid(), text: String(text).trim().slice(0, 200), due, time: due && TIME_RE.test(time) ? time : '',
@@ -693,6 +718,8 @@ function newTask({ text, due = '', time = '', priority = 'normal', remind, repea
     repeat: due && REPEAT_VALUES.includes(repeat) ? repeat : '', repeatDay: due ? Number(due.slice(8)) : 0, seriesId: '', spawnedFrom: '',
     area: AREA_KEYS.includes(area) ? area : scopeArea(), est: clampInt(est, 0, 2400, 0),
   };
+  const a = normAppt(appt);
+  if (a) t.appt = a;
   armReminder(t, settings);
   return t;
 }
@@ -719,6 +746,8 @@ function stepDate(dueKey, repeat, anchorDay) {
     case 'weekly': return dateKey(addDays(d, 7));
     case 'biweekly': return dateKey(addDays(d, 14));
     case 'monthly': return dateKey(addMonthsAnchored(d, 1, anchorDay));
+    case 'quarterly': return dateKey(addMonthsAnchored(d, 3, anchorDay));
+    case 'halfyearly': return dateKey(addMonthsAnchored(d, 6, anchorDay));
     case 'yearly': return dateKey(addMonthsAnchored(d, 12, anchorDay));
     default: return null;
   }
@@ -741,6 +770,8 @@ function repeatLabel(t) {
     case 'weekly': return 'Every ' + d.toLocaleDateString(undefined, { weekday: 'long' });
     case 'biweekly': return 'Every other ' + d.toLocaleDateString(undefined, { weekday: 'long' });
     case 'monthly': return `Monthly on the ${ord(t.repeatDay || d.getDate())}`;
+    case 'quarterly': return `Every 3 months on the ${ord(t.repeatDay || d.getDate())}`;
+    case 'halfyearly': return `Every 6 months on the ${ord(t.repeatDay || d.getDate())}`;
     case 'yearly': return 'Every year on ' + new Date(2000, d.getMonth(), t.repeatDay || d.getDate()).toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
     default: return '';
   }
@@ -765,7 +796,8 @@ function setTaskDone(t, done) {
     const series = t.seriesId || t.id;
     const id = (series.slice(0, 50) + '@' + due);
     if (!state.tasks.some((x) => x.id === id)) {
-      const n = newTask({ text: t.text, due, time: t.time, priority: t.priority, remind: t.remind, repeat: t.repeat, area: t.area });
+      const n = newTask({ text: t.text, due, time: t.time, priority: t.priority, remind: t.remind, repeat: t.repeat, area: t.area,
+        appt: t.appt ? { ...t.appt, prep: t.appt.prep.map((p) => ({ t: p.t, d: false })) } : null }); // a fresh prep list each time
       Object.assign(n, { id, repeatDay: t.repeatDay, seriesId: series, spawnedFrom: t.id });
       state.tasks.push(n);
     }
@@ -822,10 +854,12 @@ function bell(t) {
 }
 
 let editingTaskId = null;
-function openTask(id) {
+function openTask(id, reschedule) {
   const t = state.tasks.find((x) => x.id === id);
   if (!t) return;
   editingTaskId = id;
+  teAppt = t.appt ? { ...t.appt, prep: t.appt.prep.map((p) => ({ ...p })) } : null;
+  fillApptFields();
   $('#te-text').value = t.text;
   $('#te-due').value = t.due;
   $('#te-time').value = t.time;
@@ -837,7 +871,8 @@ function openTask(id) {
   $('#te-skip').hidden = !(t.repeat && t.due && !t.done);
   updateTaskHint();
   $('#task-dialog').showModal();
-  $('#te-text').focus();
+  (reschedule ? $('#te-due') : $('#te-text')).focus();
+  if (reschedule) toast('Pick the new date and time, then Save');
 }
 function updateTaskHint() {
   const remind = Number($('#te-remind').value);
@@ -854,6 +889,17 @@ function updateTaskHint() {
     const label = repeatLabel({ repeat, due: due || dateKey(), repeatDay: Number((due || dateKey()).slice(8)) });
     msg = (msg ? msg + ' ' : '') + `Repeats: ${label}.` + (due ? '' : ' Starts today.');
   }
+  if (teAppt) {
+    const a = readApptFields();
+    if (a.remind2 >= 0 && due && a.remind2 !== remind) {
+      const at2 = reminderAt({ due, time: $('#te-time').value, remind: a.remind2, done: false, snooze: 0 });
+      if (at2 > Date.now()) msg = (msg ? msg + ' ' : '') + 'Second reminder ' + formatWhen(at2) + '.';
+    }
+    if (a.travel && $('#te-time').value) msg = (msg ? msg + ' ' : '') + `Leave by ${formatTime(minToTime(toMin($('#te-time').value) - a.travel))}.`;
+    const clash = apptClashes({ id: editingTaskId, due, time: $('#te-time').value, appt: a });
+    $('#te-clash').hidden = !clash.length;
+    $('#te-clash').textContent = clash.length ? '⚠ Overlaps ' + clash.slice(0, 3).join(', ') + (clash.length > 3 ? ` and ${clash.length - 3} more` : '') : '';
+  } else $('#te-clash').hidden = true;
   $('#te-hint').textContent = msg;
 }
 function saveTaskFromDialog() {
@@ -876,11 +922,94 @@ function saveTaskFromDialog() {
   t.est = clampInt(Number($('#te-est').value), 0, 2400, 0);
   const remind = Number($('#te-remind').value);
   t.remind = REMIND_VALUES.includes(remind) ? remind : -1;
+  if (teAppt) t.appt = normAppt(readApptFields()); else delete t.appt;
   t.alert = false;
   armReminder(t);
   $('#task-dialog').close();
   commit();
-  toast('Task saved');
+  const clash = t.appt ? apptClashes(t) : [];
+  toast(clash.length ? `Saved. Heads up: it overlaps ${clash[0]}` : t.appt ? 'Appointment saved' : 'Task saved');
+}
+
+/* ---------------- Appointments ---------------- */
+let teAppt = null; // the appointment part being edited in the task dialog (null = a plain task)
+const minToTime = (m) => { const x = ((Math.round(m) % 1440) + 1440) % 1440; return pad(Math.floor(x / 60)) + ':' + pad(x % 60); };
+function apptChip(t) {
+  if (!t.appt) return null;
+  const a = t.appt, [ic, name] = APPT_TYPES[a.type];
+  const prepLeft = a.prep.filter((p) => !p.d).length;
+  const bits = [a.with, a.place].filter(Boolean).join(' · ');
+  return h('span', { class: 'appt-chip ' + a.type, title: `${name} appointment${bits ? ': ' + bits : ''}` },
+    h('span', { 'aria-hidden': 'true' }, ic), bits ? h('span', { class: 'appt-where' }, bits) : name,
+    a.prep.length ? h('span', { class: 'appt-prep' + (prepLeft ? '' : ' ok') }, prepLeft ? `prep ${a.prep.length - prepLeft}/${a.prep.length}` : 'prep ✓') : null);
+}
+function apptLine(t) {
+  const a = t.appt;
+  const bits = [a.with, a.place, a.travel && t.time ? 'leave by ' + formatTime(minToTime(toMin(t.time) - a.travel)) : ''].filter(Boolean);
+  const prep = a.prep.filter((p) => !p.d).map((p) => p.t);
+  return h('div', { class: 'meta appt-line' }, bits.join(' · '), prep.length ? h('div', { class: 'small' }, 'Bring: ' + prep.join(', ')) : null);
+}
+/* Other timed things that day whose window overlaps this appointment's (travel + length). */
+function apptClashes(t) {
+  if (!t.due || !t.time || !t.appt) return [];
+  const s0 = toMin(t.time) - (t.appt.travel || 0), e0 = toMin(t.time) + t.appt.dur;
+  const out = [];
+  for (const x of state.tasks) {
+    if (x.id === t.id || x.done || x.due !== t.due || !x.time) continue;
+    const xs = toMin(x.time) - (x.appt ? x.appt.travel : 0), xe = toMin(x.time) + (x.appt ? x.appt.dur : 30);
+    if (xs < e0 && xe > s0) out.push(`${x.text} at ${formatTime(x.time)}`);
+  }
+  for (const b of state.schedule) {
+    if (b.date !== t.due) continue;
+    const bs = toMin(b.time);
+    if (bs < e0 && bs + 30 > s0) out.push(`${b.label} at ${formatTime(b.time)}`);
+  }
+  return out;
+}
+function fillApptFields() {
+  const on = !!teAppt;
+  $('#te-is-appt').checked = on;
+  $('#te-appt-fields').hidden = !on;
+  $('#task-dialog-title').textContent = on ? 'Edit appointment' : 'Edit task';
+  if (!on) return;
+  $('#te-appt-type').value = teAppt.type;
+  $('#te-appt-with').value = teAppt.with;
+  $('#te-appt-place').value = teAppt.place;
+  $('#te-appt-dur').value = String(APPT_DURS.includes(teAppt.dur) ? teAppt.dur : 60);
+  $('#te-appt-travel').value = String(APPT_TRAVEL.includes(teAppt.travel) ? teAppt.travel : 0);
+  $('#te-appt-remind2').value = String(teAppt.remind2);
+  renderPrepList();
+}
+function readApptFields() {
+  return { type: $('#te-appt-type').value, with: $('#te-appt-with').value, place: $('#te-appt-place').value,
+    dur: Number($('#te-appt-dur').value), travel: Number($('#te-appt-travel').value), remind2: Number($('#te-appt-remind2').value), prep: teAppt ? teAppt.prep : [] };
+}
+function renderPrepList() {
+  $('#te-prep-list').replaceChildren(...teAppt.prep.map((p, i) => h('li', {},
+    h('label', { class: 'grow' }, h('input', { type: 'checkbox', checked: p.d, onchange: (e) => { p.d = e.target.checked; } }), ' ', p.t),
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Remove ' + p.t, onclick: () => { teAppt.prep.splice(i, 1); renderPrepList(); } }, '✕'))));
+}
+function wireApptEditor() {
+  $('#te-appt-dur').replaceChildren(...APPT_DURS.map((m) => h('option', { value: String(m) }, fmtEst(m))));
+  $('#te-appt-travel').replaceChildren(...APPT_TRAVEL.map((m) => h('option', { value: String(m) }, m ? fmtEst(m) : 'None')));
+  $('#te-is-appt').addEventListener('change', (e) => {
+    if (e.target.checked) {
+      const type = apptKind($('#te-text').value) || 'routine';
+      teAppt = normAppt({ type, prep: type === 'medical' ? APPT_MED_PREP.map((t) => ({ t })) : [] });
+      if (Number($('#te-remind').value) < 0) $('#te-remind').value = '60';
+    } else teAppt = null;
+    fillApptFields(); updateTaskHint();
+  });
+  $('#te-appt-type').addEventListener('change', (e) => {
+    if (e.target.value === 'medical' && teAppt && !teAppt.prep.length) { teAppt.prep = APPT_MED_PREP.map((t) => ({ t, d: false })); renderPrepList(); }
+  });
+  $('#te-prep-add').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const v = e.target.value.trim().slice(0, 120);
+    if (!v || !teAppt || teAppt.prep.length >= 20) return;
+    teAppt.prep.push({ t: v, d: false }); e.target.value = ''; renderPrepList();
+  });
 }
 
 /* ---------------- Reminders ---------------- */
@@ -888,22 +1017,32 @@ function saveTaskFromDialog() {
 // so editing the task's date/time/reminder (which changes that time) arms it again.
 const STALE_MS = 24 * 60 * 60 * 1000;
 
-function reminderAt(t, settings = state.settings) {
-  if (t.done || !t.due) return null;
-  if (t.snooze) return t.snooze;
-  if (!(t.remind >= 0)) return null;
+/* Every fire time for a task, earliest first: its reminder, plus an appointment's second one. */
+function reminderTimes(t, settings = state.settings) {
+  if (t.done || !t.due) return [];
   const [hh, mm] = (t.time || settings.remindTime || '09:00').split(':').map(Number);
   const d = parseDateKey(t.due);
   d.setHours(hh, mm, 0, 0);
-  return d.getTime() - t.remind * 60000;
+  const offs = [t.remind, t.appt ? t.appt.remind2 : -1].filter((m) => m >= 0);
+  return [...new Set(offs.map((m) => d.getTime() - m * 60000))].sort((a, b) => a - b);
+}
+/* The next time to fire: a pending snooze, else the first fire time not yet handled. Once all
+   are handled it returns the last one handled, so it isn't fired twice. */
+function reminderAt(t, settings = state.settings) {
+  if (t.done || !t.due) return null;
+  if (t.snooze && String(t.snooze) !== t.reminded) return t.snooze;
+  const times = reminderTimes(t, settings);
+  if (!times.length) return t.snooze || null;
+  const last = Number(t.reminded) || 0;
+  return times.find((x) => x > last) ?? (t.snooze || times[times.length - 1]);
 }
 
 /* Called whenever a task's timing changes. A reminder time that is already in the past is
    marked as handled, so you aren't alerted about something you just set up. */
 function armReminder(t, settings = state.settings) {
   t.snooze = 0;
-  const at = reminderAt(t, settings);
-  t.reminded = at != null && at <= Date.now() ? String(at) : '';
+  const past = reminderTimes(t, settings).filter((x) => x <= Date.now());
+  t.reminded = past.length ? String(past[past.length - 1]) : '';
 }
 
 function formatWhen(ts) {
@@ -1025,11 +1164,12 @@ function renderAlerts() {
       h('div', { class: 'alert-head' },
         h('span', { class: 'alert-kicker' }, '⏰ Reminder'),
         h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Dismiss reminder', onclick: () => { t.alert = false; commit(); } }, '✕')),
-      h('div', { class: 'alert-title' }, t.text),
+      h('div', { class: 'alert-title' }, t.appt ? APPT_TYPES[t.appt.type][0] + ' ' + t.text : t.text),
+      t.appt ? apptLine(t) : null,
       due && h('div', { class: 'meta ' + due.cls }, 'Due ' + due.text.replace(/^Today/, 'today').replace(/^Tomorrow/, 'tomorrow')),
       h('div', { class: 'alert-actions' },
         h('button', { class: 'primary', type: 'button', onclick: () => completeTask(t, true) }, 'Done'),
-        h('button', { type: 'button', onclick: () => snooze(t, 10) }, '10 min'),
+        t.appt ? h('button', { type: 'button', onclick: () => { t.alert = false; commit(); openTask(t.id, true); } }, 'Reschedule') : h('button', { type: 'button', onclick: () => snooze(t, 10) }, '10 min'),
         h('button', { type: 'button', onclick: () => snooze(t, 60) }, '1 hour'),
         h('button', { type: 'button', onclick: () => snooze(t, 'tomorrow') }, 'Tomorrow')),
     );
@@ -1108,8 +1248,13 @@ function daylineItems(day = dateKey()) {
     const dur = Math.max(20, Math.min(60, next ? toMin(next.time) - start : 60));
     return { kind: 'block', label: b.label, time: b.time, start, end: start + dur };
   });
-  scoped(state.tasks).filter((t) => !t.done && t.due === day && t.time)
-    .forEach((t) => items.push({ kind: 'task', label: t.text, time: t.time, start: toMin(t.time), end: toMin(t.time) + 30 }));
+  scoped(state.tasks).filter((t) => !t.done && t.due === day && t.time).forEach((t) => {
+    const start = toMin(t.time);
+    if (!t.appt) { items.push({ kind: 'task', label: t.text, time: t.time, start, end: start + 30 }); return; }
+    const a = t.appt;
+    if (a.travel) items.push({ kind: 'travel', label: 'Travel', time: minToTime(start - a.travel), start: start - a.travel, end: start });
+    items.push({ kind: 'appt', label: APPT_TYPES[a.type][0] + ' ' + t.text, time: t.time, start, end: start + a.dur, leave: a.travel ? start - a.travel : null, name: t.text });
+  });
   items.sort((a, b) => a.start - b.start || (a.kind === 'block' ? -1 : 1));
   return items;
 }
@@ -1167,14 +1312,16 @@ function renderDayline() {
     showNow ? setL(h('span', { class: 'dl-now', 'aria-hidden': 'true' }), nowM) : null,
   ].filter(Boolean));
 
-  const nBlocks = items.filter((i) => i.kind === 'block').length, nTasks = items.length - nBlocks;
+  const nBlocks = items.filter((i) => i.kind === 'block').length, nAppts = items.filter((i) => i.kind === 'appt').length, nTasks = items.filter((i) => i.kind === 'task').length;
   $('#dl-summary').textContent = items.length
-    ? [nBlocks && `${nBlocks} block${nBlocks === 1 ? '' : 's'}`, nTasks && `${nTasks} timed task${nTasks === 1 ? '' : 's'}`].filter(Boolean).join(' · ')
+    ? [nBlocks && `${nBlocks} block${nBlocks === 1 ? '' : 's'}`, nAppts && `${nAppts} appointment${nAppts === 1 ? '' : 's'}`, nTasks && `${nTasks} timed task${nTasks === 1 ? '' : 's'}`].filter(Boolean).join(' · ')
     : '';
   const cur = items.filter((i) => i.start <= nowM && i.end > nowM).pop();
   const next = items.find((i) => i.start > nowM);
   const parts = [];
   if (cur) parts.push(`Now: ${cur.label}`);
+  const nextAppt = items.find((i) => i.kind === 'appt' && i.leave != null && i.start > nowM);
+  if (nextAppt && nextAppt.leave - nowM <= 180) parts.push(`Leave by ${formatTime(minToTime(nextAppt.leave))} for ${nextAppt.name}`);
   if (next) parts.push(`Next: ${next.label} at ${formatTime(next.time)}, in ${fmtDur(next.start - nowM)}`);
   else if (items.length) parts.push(cur ? 'Nothing after this today.' : 'That’s everything on today’s timeline.');
   else parts.push('Nothing on your day yet. Click a time on the strip, or type “lunch 12:30” in the add bar.');
@@ -1268,6 +1415,7 @@ function quickDayLabel(key) {
   return parseDateKey(key).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 }
 function describeQuick(p) {
+  if (p.kind === 'event' && apptKind(p.label)) return `${APPT_TYPES[apptKind(p.label)][0]} Appointment · ${quickDayLabel(p.date)} · ${formatTime(p.time)} · “${p.label}” · reminders a day and an hour before`;
   if (p.kind === 'event') return `Event · ${quickDayLabel(p.date)} · ${formatTime(p.time)} · “${p.label}”`;
   if (p.kind === 'task') return `Task${p.due ? ' due ' + quickDayLabel(p.due) : ''}${p.time ? ' at ' + formatTime(p.time) : ''} · “${p.label}”`;
   return 'Note for your Inbox';
@@ -1462,6 +1610,7 @@ function renderCalendarDay() {
     h('span', { class: 'prio ' + t.priority, title: cap(t.priority) + ' priority' }),
     taskTitle(t),
     t.time && h('span', { class: 'meta' }, formatTime(t.time)),
+    apptChip(t),
     repeatBadge(t),
     bell(t),
     extra,
@@ -2568,8 +2717,16 @@ function init() {
     const text = input.value.trim();
     if (!text) return;
     const kind = $('#capture-kind').value;
-    const p = kind === 'auto' ? parseQuick(text) : null;
-    if (p && p.kind === 'event') {
+    const p = kind === 'auto' || kind === 'appt' ? parseQuick(text) : null;
+    const ak = p && p.kind !== 'note' ? (kind === 'appt' ? apptKind(p.label) || 'routine' : p.kind === 'event' ? apptKind(p.label) : '') : (kind === 'appt' ? apptKind(text) || 'routine' : '');
+    if (ak) {
+      const due = p && p.kind === 'event' ? p.date : p && p.kind === 'task' ? p.due : '';
+      const t = newTask({ text: p && p.kind !== 'note' ? p.label : text, due, time: p ? p.time || '' : '', remind: due ? 60 : -1,
+        appt: { type: ak, prep: ak === 'medical' ? APPT_MED_PREP.map((x) => ({ t: x })) : [] } });
+      state.tasks.push(t);
+      const clash = apptClashes(t);
+      toast((due ? `Appointment added for ${quickDayLabel(due)}${t.time ? ' at ' + formatTime(t.time) : ''}` : 'Appointment added. Open it to set the date') + (clash.length ? `. Heads up: it overlaps ${clash[0]}` : ''));
+    } else if (p && p.kind === 'event') {
       state.schedule.push({ id: uid(), date: p.date, time: p.time, label: p.label, ...(scopeArea() ? { area: scopeArea() } : {}) });
       toast(`Added to ${quickDayLabel(p.date)} at ${formatTime(p.time)}`);
     } else if (p && p.kind === 'task') {
@@ -2833,6 +2990,7 @@ function init() {
     state.tasks.filter((t) => !t.time).forEach((t) => armReminder(t));
     commit();
   });
+  wireApptEditor();
   $('#task-edit-form').addEventListener('submit', (e) => { e.preventDefault(); saveTaskFromDialog(); });
   $('#task-edit-form').addEventListener('input', updateTaskHint);
   $('#task-edit-form').addEventListener('change', updateTaskHint);

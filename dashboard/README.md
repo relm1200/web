@@ -97,6 +97,30 @@ How it works:
 
 Without sync, use **Export** (⤓) on one device and **Import** (⤒) on the other.
 
+## Appointments
+
+An appointment is a task with a few extra details. Type "dentist Tue 3:30pm" in the add bar (or pick **Appointment** in its menu), or open any task and tick **This is an appointment**.
+
+- **Medical** (🩺) or **Routine** (📅). Words like dentist, doctor, checkup, physio or lab work make it Medical. Haircut, oil change, vet or "appointment" make it Routine.
+- **With** and **Place**, a **Length**, and **Travel time**. Travel shows as a striped lead-in on the "Your day" strip, and the strip says "Leave by …" when it's coming up.
+- **Two reminders** by default: a day before and an hour before.
+- **Bring or prepare** list. Medical appointments start with insurance card and ID, current medicines and questions to ask. It shows as "prep 1/3" on the task.
+- **Clash warning** when it overlaps something else that day, counting travel time.
+- **Reschedule** button on the reminder, which opens it with the date ready to change.
+- **Repeats** every 3 or 6 months (or any other repeat) for routine checkups. Each new one keeps the details with a fresh prep list.
+
+Medical details stay in your browser and in your encrypted sync, like everything else.
+
+## Project timeline (Gantt chart)
+
+On **Projects → Timeline**:
+
+- **Links**: in a project, set a step's **After** to the step it waits for. An arrow joins them. Moving or stretching a step pushes the steps that wait on it to the next workday. A step that starts before the one it waits for has finished gets a red dashed arrow and an "Order clash" flag.
+- **Milestones**: the ◆ button on a step makes it a key date, drawn as a diamond.
+- **Critical path**: highlights the chain of steps that sets each project's finish date.
+- **Save plan / Show plan**: Save plan remembers today's dates. Later moves show a faint dashed bar where it was planned, a "+2d" tag on the bar, and "2d behind plan" by the project.
+- Weekends are shaded.
+
 ## Work / Personal switch
 
 Under the date at the top of every page is a three-way switch: **All · Work · Personal**.

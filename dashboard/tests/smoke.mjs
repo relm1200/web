@@ -71,12 +71,22 @@ assert.equal(await page.locator('#task-list li:not(.empty):not(.leaving)').count
   assert.equal((await pq('sat down with the team')).kind, 'note', 'short day names in ordinary words stay notes');
   assert.equal((await pq('wake 13pm')).kind, 'note', 'impossible times are not read');
   await page.selectOption('#capture-kind', 'auto');
-  await page.fill('#capture-input', 'Vet appointment tomorrow 10:15am');
+  await page.fill('#capture-input', 'Coffee with Sam tomorrow 10:15am');
   assert.match(await page.textContent('#capture-hint'), /Event · Tomorrow · 10:15/);
   await page.press('#capture-input', 'Enter');
   assert.equal(await page.inputValue('#capture-input'), '');
-  const vet = await page.evaluate(() => state.schedule.find((b) => b.label === 'Vet appointment'));
+  const vet = await page.evaluate(() => state.schedule.find((b) => b.label === 'Coffee with Sam'));
   assert.ok(vet && vet.time === '10:15' && vet.date === await page.evaluate(() => dateKey(addDays(new Date(), 1))), 'event added for tomorrow');
+  // Appointment words make an appointment instead: a task with two reminders and, for medical ones, a prep list
+  await page.fill('#capture-input', 'Dentist tomorrow 3:30pm');
+  assert.match(await page.textContent('#capture-hint'), /Appointment · Tomorrow · 3:30/);
+  await page.press('#capture-input', 'Enter');
+  const den = await page.evaluate(() => state.tasks.find((t) => t.text === 'Dentist'));
+  assert.ok(den && den.appt && den.appt.type === 'medical' && den.time === '15:30', 'dentist becomes a medical appointment');
+  assert.equal(den.remind, 60, 'first reminder an hour before');
+  assert.equal(den.appt.remind2, 1440, 'second reminder a day before');
+  assert.equal(den.appt.prep.length, 3, 'medical appointments start with a prep list');
+  assert.equal((await page.evaluate(() => apptKind('Oil change'))), 'routine', 'oil change is a routine appointment');
 }
 // Greeting name
 await page.click('#name-btn');
@@ -97,7 +107,7 @@ assert.match(await page.textContent('#dl-next'), /Next: Late call at/);
 await page.locator('#dl-track').click({ position: { x: 30, y: 60 } });
 assert.ok(/^\d\d:[0-5][05]$/.test(await page.inputValue('#dl-time')), 'clicking the strip picks a time');
 await page.click('#dl-cancel');
-await page.evaluate(() => { state.schedule = state.schedule.filter((b) => b.label !== 'Late call' && b.label !== 'Vet appointment'); commit(); });
+await page.evaluate(() => { state.schedule = state.schedule.filter((b) => b.label !== 'Late call' && b.label !== 'Coffee with Sam'); state.tasks = state.tasks.filter((t) => t.text !== 'Dentist'); commit(); });
 
 // Top 3 + schedule
 await page.fill('.top3-text[data-i="0"]', 'Finish report');
@@ -1592,6 +1602,94 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   assert.ok(await page.locator('#mm-hub').isHidden());
   assert.ok(await page.locator('#mm-grid').isVisible());
   await page.evaluate(() => { state.projects = state.projects.filter((p) => p.id !== 'hb1'); state.notes = state.notes.filter((n) => n.id !== 'hbn'); commit(); localStorage.removeItem('secondbrain.hubgroup'); });
+}
+
+// ---------------- Appointments: two reminders, travel, clashes, reschedule ----------------
+{
+  await page.goto(pageUrl + '#today');
+  const r = await page.evaluate(() => {
+    const day = dateKey(addDays(new Date(), 3));
+    const t = newTask({ text: 'ApptTest checkup', due: day, time: '15:00', remind: 60, appt: { type: 'medical', dur: 60, travel: 30, remind2: 1440 } });
+    state.tasks.push(t);
+    state.schedule.push({ id: 'apb1', date: day, time: '14:45', label: 'ApptTest call' });
+    const times = reminderTimes(t);
+    const first = reminderAt(t);
+    t.reminded = String(first); // the day-before reminder fired
+    const second = reminderAt(t);
+    t.reminded = String(second);
+    const after = reminderAt(t);
+    const clash = apptClashes(t);
+    const spawn = (() => { t.repeat = 'halfyearly'; t.repeatDay = Number(day.slice(8)); t.appt.prep = [{ t: 'Card', d: true }]; return stepDate(day, 'halfyearly', t.repeatDay); })();
+    commit();
+    return { n: times.length, order: first < second, after: after === second, clash, spawn, day };
+  });
+  assert.equal(r.n, 2, 'an appointment has two reminder times');
+  assert.ok(r.order, 'the day-before reminder comes first');
+  assert.ok(r.after, 'after both fire, nothing fires again');
+  assert.ok(r.clash.some((c) => c.startsWith('ApptTest call')), 'a call inside the travel window is a clash');
+  assert.equal(r.spawn.slice(5, 7), String(((Number(r.day.slice(5, 7)) + 5) % 12) + 1).padStart(2, '0'), 'every 6 months');
+  // completing a repeating appointment makes the next one, with a fresh prep list
+  await page.evaluate(() => { const t = state.tasks.find((x) => x.text === 'ApptTest checkup'); setTaskDone(t, true); commit(); });
+  const next = await page.evaluate(() => state.tasks.find((x) => x.text === 'ApptTest checkup' && !x.done));
+  assert.ok(next && next.appt && next.appt.prep.every((p) => !p.d), 'next appointment keeps its details with a fresh prep list');
+  // the editor shows the appointment fields and the clash
+  await page.evaluate(() => { const t = state.tasks.find((x) => x.text === 'ApptTest checkup' && x.done); t.done = false; openTask(t.id); });
+  assert.equal(await page.textContent('#task-dialog-title'), 'Edit appointment');
+  assert.ok(await page.isVisible('#te-appt-fields'));
+  assert.match(await page.textContent('#te-clash'), /Overlaps ApptTest call/);
+  assert.match(await page.textContent('#te-hint'), /Leave by/);
+  await page.fill('#te-prep-add', 'Bring glasses'); await page.press('#te-prep-add', 'Enter');
+  await page.click('#task-edit-form button[type="submit"]');
+  assert.ok(await page.evaluate(() => state.tasks.some((x) => x.text === 'ApptTest checkup' && x.appt.prep.some((p) => p.t === 'Bring glasses'))), 'prep item saved');
+  // turning a task into an appointment in the editor
+  await page.evaluate(() => { const t = newTask({ text: 'ApptTest physio', due: dateKey(), time: '23:00' }); state.tasks.push(t); commit(); openTask(t.id); });
+  await page.check('#te-is-appt');
+  assert.equal(await page.inputValue('#te-appt-type'), 'medical', 'physio is read as medical');
+  await page.click('#task-edit-form button[type="submit"]');
+  assert.ok(await page.evaluate(() => !!state.tasks.find((x) => x.text === 'ApptTest physio').appt));
+  // on the day strip it gets its real length; travel shows as its own lead-in
+  await page.evaluate(() => { const t = state.tasks.find((x) => x.text === 'ApptTest physio'); t.appt.travel = 20; t.time = '22:00'; commit(); });
+  assert.equal(await page.locator('#dl-track .dl-item.appt', { hasText: 'ApptTest physio' }).count(), 1);
+  assert.equal(await page.locator('#dl-track .dl-item.travel').count() >= 1, true, 'travel lead-in shown');
+  await page.evaluate(() => { state.tasks = state.tasks.filter((x) => !/^ApptTest/.test(x.text)); state.schedule = state.schedule.filter((b) => b.id !== 'apb1'); commit(); });
+}
+
+// ---------------- Timeline as a Gantt: links, milestones, critical path, saved plan ----------------
+{
+  await page.goto(pageUrl + '#projects');
+  const g = await page.evaluate(() => {
+    const k = (n) => dateKey(addDays(new Date(), n));
+    state.projects.push({ id: 'gt1', title: 'GanttTest', area: 'work', status: 'doing', priority: 'normal', due: '', goal: '', people: [], notes: [], createdAt: Date.now(), updatedAt: 0, doneAt: 0,
+      steps: [
+        { id: 'gs1', text: 'GT first', who: '', start: k(0), due: k(2), est: 0, done: false, doneAt: 0 },
+        { id: 'gs2', text: 'GT second', who: '', start: k(3), due: k(5), est: 0, done: false, doneAt: 0, after: 'gs1' },
+        { id: 'gs3', text: 'GT milestone', who: '', start: k(6), due: k(6), est: 0, done: false, doneAt: 0, after: 'gs2', ms: true },
+        { id: 'gs4', text: 'GT side', who: '', start: k(1), due: k(1), est: 0, done: false, doneAt: 0 },
+      ] });
+    commit(); PV.view = 'timeline'; TL.crit = true; renderProjects();
+    return [...criticalIds(getProject('gt1'))];
+  });
+  assert.deepEqual(g.sort(), ['gs1', 'gs2', 'gs3'], 'critical path follows the links back from the last step');
+  await page.waitForTimeout(150);
+  assert.equal(await page.locator('#proj-timeline .tl-links path.tl-link').count() >= 2, true, 'link arrows drawn');
+  assert.equal(await page.locator('#proj-timeline .tl-bar.ms', { hasText: 'GT milestone' }).count(), 1, 'milestone drawn as a diamond');
+  assert.equal(await page.locator('#proj-timeline .tl-bar.crit').count() >= 3, true, 'critical steps highlighted');
+  // moving the first step later pushes the linked steps along
+  await page.locator('#proj-timeline .tl-bar', { hasText: 'GT first' }).focus();
+  await page.keyboard.press('Shift+ArrowRight'); await page.keyboard.press('Shift+ArrowRight');
+  const after = await page.evaluate(() => { const p = getProject('gt1'); const s = (id) => p.steps.find((x) => x.id === id); return { f: s('gs1').due, s2: s('gs2').start, ok: !linkBroken(p, s('gs2')) && !linkBroken(p, s('gs3')) }; });
+  assert.ok(after.s2 > after.f && after.ok, 'linked steps start after the step they wait for');
+  // saved plan: drift shows as ghost bars and "behind plan"
+  await page.evaluate(() => { savePlan([getProject('gt1')]); });
+  await page.evaluate(() => { const p = getProject('gt1'); const s = p.steps.find((x) => x.id === 'gs4'); s.start = s.due = dateKey(addDays(parseDateKey(s.due), 3)); commit(); });
+  assert.equal(await page.locator('#proj-timeline .tl-base').count() >= 1, true, 'saved plan shown as ghost bars');
+  assert.match(await page.textContent('#proj-timeline'), /3d behind plan/);
+  // a link that runs backwards is flagged
+  await page.evaluate(() => { const p = getProject('gt1'); const s = p.steps.find((x) => x.id === 'gs2'); s.start = p.steps[0].start; commit(); });
+  assert.match(await page.textContent('#proj-timeline'), /Order clash/);
+  // the project dialog can't make a loop
+  assert.equal(await page.evaluate(() => waitsOn(getProject('gt1'), 'gs3', 'gs1')), true);
+  await page.evaluate(() => { state.projects = state.projects.filter((p) => p.id !== 'gt1'); PV.view = 'board'; TL.crit = false; commit(); });
 }
 
 // ---------------- Work / Personal / All switch ----------------

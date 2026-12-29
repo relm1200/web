@@ -29,7 +29,47 @@ function workdaysFrom(k, n) {
 }
 
 /* ================= Timeline ================= */
-const TL = { from: '', days: 28 };
+const TL = { from: '', days: 28, crit: false, plan: true };
+/* Gantt helpers. A step can wait for one other step in its project (`after`), be a milestone (`ms`),
+   and keep a saved plan (`bs`/`be`) so drift shows as ghost bars. */
+function linkPush(p, fromId, seen = new Set()) {
+  // Steps that wait on `fromId` start the workday after it ends; pushes ripple down the chain
+  const src = p.steps.find((x) => x.id === fromId);
+  const sp = src && stepSpan(src);
+  if (!sp || seen.has(fromId)) return 0;
+  seen.add(fromId);
+  let moved = 0;
+  for (const x of p.steps) {
+    if (x.after !== fromId || x.done) continue;
+    const xs = stepSpan(x);
+    if (!xs) { x.start = nextWorkday(keyAdd(sp.end, 1)); x.due = x.start; moved++; moved += linkPush(p, x.id, seen); continue; }
+    if (xs.start > sp.end) continue;
+    const ns = nextWorkday(keyAdd(sp.end, 1)), shift = daysBetween(xs.start, ns);
+    x.start = ns; x.due = x.ms ? ns : keyAdd(xs.end, shift);
+    moved += 1 + linkPush(p, x.id, seen);
+  }
+  return moved;
+}
+/* The chain of steps that sets the finish date: start from the open step that ends last and walk
+   back through what it waits on. */
+function criticalIds(p) {
+  const open = p.steps.filter((x) => !x.done && stepSpan(x));
+  if (!open.length) return new Set();
+  let cur = open.reduce((m, x) => (stepSpan(x).end > stepSpan(m).end ? x : m));
+  const ids = new Set();
+  while (cur && !ids.has(cur.id)) { ids.add(cur.id); cur = cur.after ? p.steps.find((x) => x.id === cur.after && !x.done) : null; }
+  return ids;
+}
+const linkBroken = (p, s) => { const a = s.after && p.steps.find((x) => x.id === s.after); const sa = a && stepSpan(a), ss = stepSpan(s); return !!(sa && ss && !a.done && ss.start <= sa.end); };
+const behindPlan = (s) => { const sp = stepSpan(s); return sp && s.be && !s.done ? daysBetween(s.be, sp.end) : 0; };
+function savePlan(list) {
+  const snap = undoSnapshot(['projects']);
+  let n = 0;
+  for (const p of list) for (const x of p.steps) { const sp = stepSpan(x); if (sp) { x.bs = sp.start; x.be = sp.end; n++; } }
+  commit();
+  showUndo(n ? `Plan saved for ${n} step${n === 1 ? '' : 's'}. Moves from now on show against it.` : 'No dated steps to save yet', snap);
+}
+
 function tlFrom() {
   if (!TL.from) { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) - 7); TL.from = dateKey(d); }
   return TL.from;
@@ -69,7 +109,11 @@ function renderTimeline(list) {
       h('button', { class: 'ghost tl-today-btn', type: 'button', onclick: () => { TL.from = ''; renderTimeline(visibleProjects()); } }, 'Today')),
     h('div', { class: 'seg tl-zoom', role: 'group', 'aria-label': 'Weeks shown' }, ...[[14, '2w'], [28, '4w'], [84, '12w']].map(([n, label]) =>
       h('button', { type: 'button', class: TL.days === n ? 'active' : '', onclick: () => { TL.days = n; renderTimeline(visibleProjects()); } }, label))),
-    h('p', { class: 'muted small tl-hint' }, 'Drag a bar to move it, or an end to change its length. Later steps in the project move along.'));
+    h('div', { class: 'tl-tools' },
+      h('button', { type: 'button', class: 'chip-btn' + (TL.crit ? ' active' : ''), 'aria-pressed': String(TL.crit), title: 'Highlight the chain of steps that sets each finish date', onclick: () => { TL.crit = !TL.crit; renderTimeline(visibleProjects()); } }, 'Critical path'),
+      h('button', { type: 'button', class: 'chip-btn' + (TL.plan ? ' active' : ''), 'aria-pressed': String(TL.plan), title: 'Show the saved plan as faint bars behind the real ones', onclick: () => { TL.plan = !TL.plan; renderTimeline(visibleProjects()); } }, 'Show plan'),
+      h('button', { type: 'button', class: 'chip-btn', title: 'Remember today\u2019s dates as the plan, to see later drift', onclick: () => savePlan(list.filter((p) => p.status !== 'done')) }, 'Save plan')),
+    h('p', { class: 'muted small tl-hint' }, 'Drag a bar to move it, or an end to change its length. Steps linked after it move along. ◆ marks a milestone.'));
 
   const wide = TL.days > 28;
   const scale = h('div', { class: 'tl-scale' }, ...days.map((k, i) => {
@@ -93,15 +137,28 @@ function renderTimeline(list) {
       m.style.setProperty('--s', daysBetween(from, p.due));
       track.append(m);
     }
-    for (const s of dated) track.append(tlBar(p, s, from));
+    const crit = TL.crit ? criticalIds(p) : new Set();
+    for (const s of dated) {
+      if (TL.plan && s.bs && !s.ms) {
+        const g = h('span', { class: 'tl-base', 'aria-hidden': 'true' });
+        g.style.setProperty('--s', daysBetween(from, s.bs)); g.style.setProperty('--e', daysBetween(from, s.be)); g.style.setProperty('--lane', s._lane);
+        track.append(g);
+      }
+      track.append(tlBar(p, s, from, crit.has(s.id)));
+    }
+    if (dated.some((s) => s.after)) { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'tl-links'); svg.setAttribute('aria-hidden', 'true'); svg.dataset.pid = p.id; track.append(svg); }
     const undated = p.steps.length - dated.length;
+    const drift = Math.max(0, ...p.steps.map(behindPlan));
+    const broken = p.steps.filter((s) => linkBroken(p, s)).length;
     return h('div', { class: 'tl-row area-' + p.area },
       h('button', { class: 'tl-label', type: 'button', onclick: () => openProject(p.id) },
         h('span', { class: 'tl-dot', 'aria-hidden': 'true' }),
         h('span', { class: 'tl-title' }, p.title),
         h('span', { class: 'tl-sub' }, p.due ? 'Due ' + shortDay(p.due) : 'No due date'),
         h('span', { class: 'tl-sub' }, total ? `${done} of ${total} finished` : 'No steps yet', undated ? ` · ${undated} undated` : ''),
-        flag ? h('span', { class: 'tl-flag ' + flag[0] }, flag[1]) : null),
+        flag ? h('span', { class: 'tl-flag ' + flag[0] }, flag[1]) : null,
+        drift > 0 ? h('span', { class: 'tl-flag risk' }, `${drift}d behind plan`) : null,
+        broken ? h('span', { class: 'tl-flag late', title: 'A step starts before the step it waits for has finished' }, broken === 1 ? 'Order clash' : `${broken} order clashes`) : null),
       track);
   });
 
@@ -114,17 +171,50 @@ function renderTimeline(list) {
   }
   if (!rows.length) body.append(h('p', { class: 'muted tl-empty' }, 'No open projects here. Give project steps a date and they show up as bars.'));
   box.replaceChildren(head, h('div', { class: 'tl-scroll' }, h('div', { class: 'tl-grid' }, h('div', { class: 'tl-corner' }), scale), body), workloadStrip(from, days));
+  requestAnimationFrame(drawLinks);
+  if (!tlObserver && window.ResizeObserver) { tlObserver = new ResizeObserver(() => requestAnimationFrame(drawLinks)); tlObserver.observe(box); }
+}
+/* Arrows from the end of a step to the start of the step that waits on it, measured from the bars on screen. */
+let tlObserver = null;
+const SVGNS = 'http://www.w3.org/2000/svg';
+function drawLinks() {
+  for (const svg of $$('#proj-timeline .tl-links')) {
+    const p = getProject(svg.dataset.pid), track = svg.parentNode;
+    if (!p || !track) continue;
+    const W = track.clientWidth, H = track.clientHeight;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.replaceChildren();
+    const defs = document.createElementNS(SVGNS, 'defs');
+    defs.innerHTML = '<marker id="tl-arr-' + p.id + '" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="context-stroke"/></marker>';
+    svg.append(defs);
+    const bars = new Map([...track.querySelectorAll('.tl-bar')].map((b) => [b.dataset.sid, b]));
+    for (const s of p.steps) {
+      const a = s.after && bars.get(s.after), b = bars.get(s.id);
+      if (!a || !b) continue;
+      const x1 = a.offsetLeft + a.offsetWidth, y1 = a.offsetTop + a.offsetHeight / 2;
+      const x2 = b.offsetLeft, y2 = b.offsetTop + b.offsetHeight / 2;
+      const mid = Math.max(x1 + 8, Math.min(x2 - 8, x1 + 14));
+      const d = x2 > x1 + 12 ? `M${x1} ${y1}H${mid}V${y2}H${x2 - 2}` : `M${x1} ${y1}h8V${(y1 + y2) / 2}H${x2 - 10}V${y2}H${x2 - 2}`;
+      const path = document.createElementNS(SVGNS, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('class', 'tl-link' + (linkBroken(p, s) ? ' bad' : ''));
+      path.setAttribute('marker-end', `url(#tl-arr-${p.id})`);
+      svg.append(path);
+    }
+  }
 }
 
-function tlBar(p, s, from) {
+function tlBar(p, s, from, critical) {
   const sp = stepSpan(s);
   const s0 = daysBetween(from, sp.start), e0 = daysBetween(from, sp.end);
   const n = daysBetween(sp.start, sp.end) + 1;
-  const label = `${s.text}: ${shortDay(sp.start)}${n > 1 ? ' – ' + shortDay(sp.end) : ''}${s.who ? ', ' + s.who : ''}${s.done ? ', done' : ''}. Arrow keys move it, Shift with arrows changes its length.`;
-  const bar = h('button', { type: 'button', class: 'tl-bar' + (s.done ? ' done' : '') + (!s.done && s.due && s.due < dateKey() ? ' late' : ''), 'aria-label': label, title: label.split('. ')[0] },
+  const wait = s.after && p.steps.find((x) => x.id === s.after), drift = behindPlan(s);
+  const label = `${s.ms ? 'Milestone ' : ''}${s.text}: ${shortDay(sp.start)}${n > 1 ? ' – ' + shortDay(sp.end) : ''}${s.who ? ', ' + s.who : ''}${s.done ? ', done' : ''}${wait ? ', after ' + wait.text : ''}${drift > 0 ? `, ${drift} days behind plan` : drift < 0 ? `, ${-drift} days ahead of plan` : ''}${critical ? ', on the critical path' : ''}. Arrow keys move it, Shift with arrows changes its length.`;
+  const bar = h('button', { type: 'button', class: 'tl-bar' + (s.done ? ' done' : '') + (!s.done && s.due && s.due < dateKey() ? ' late' : '') + (s.ms ? ' ms' : '') + (critical ? ' crit' : '') + (linkBroken(p, s) ? ' clash' : ''), 'aria-label': label, title: label.split('. ')[0], dataset: { sid: s.id } },
     h('span', { class: 'tl-h l', 'aria-hidden': 'true' }),
     s.who ? avatar(s.who, ' tl-av') : null,
     h('span', { class: 'tl-txt' }, s.text),
+    drift > 0 ? h('span', { class: 'tl-est tl-drift' }, '+' + drift + 'd') : null,
     s.est ? h('span', { class: 'tl-est' }, fmtEst(s.est)) : null,
     s.done ? h('span', { class: 'tl-est' }, '✓') : null,
     h('span', { class: 'tl-h r', 'aria-hidden': 'true' }));
@@ -147,7 +237,7 @@ function tlBar(p, s, from) {
       if (d === delta) return;
       delta = d;
       let ns = s0, ne = e0;
-      if (mode === 'move') { ns += d; ne += d; } else if (mode === 'end') ne = Math.max(s0, e0 + d); else ns = Math.min(e0, s0 + d);
+      if (mode === 'move' || s.ms) { ns += d; ne += d; } else if (mode === 'end') ne = Math.max(s0, e0 + d); else ns = Math.min(e0, s0 + d);
       bar.style.setProperty('--s', ns);
       bar.style.setProperty('--e', ne);
       bar.classList.add('dragging');
@@ -157,7 +247,7 @@ function tlBar(p, s, from) {
       bar.removeEventListener('pointerup', up);
       bar.removeEventListener('pointercancel', up);
       bar.classList.remove('dragging');
-      if (bar._dragged && delta) shiftStep(p.id, s.id, mode, delta);
+      if (bar._dragged && delta) shiftStep(p.id, s.id, s.ms ? 'move' : mode, delta);
       else if (bar._dragged) { bar.style.setProperty('--s', s0); bar.style.setProperty('--e', e0); }
     };
     bar.addEventListener('pointermove', move);
@@ -168,7 +258,7 @@ function tlBar(p, s, from) {
   bar.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    shiftStep(p.id, s.id, e.shiftKey ? 'end' : 'move', e.key === 'ArrowLeft' ? -1 : 1, true);
+    shiftStep(p.id, s.id, e.shiftKey && !s.ms ? 'end' : 'move', e.key === 'ArrowLeft' ? -1 : 1, true);
   });
   return bar;
 }
@@ -200,6 +290,7 @@ function shiftStep(pid, sid, mode, delta, keepFocus) {
       moved++;
     }
   }
+  moved += linkPush(p, s.id);
   commit();
   const last = p.steps.reduce((m, x) => (!x.done && x.due && x.due > m ? x.due : m), '');
   let msg = `${s.text} now runs ${shortDay(start)}${start !== end ? ' – ' + shortDay(end) : ''}`;

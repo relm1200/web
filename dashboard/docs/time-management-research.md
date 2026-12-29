@@ -115,8 +115,11 @@ answers first.
 ## Open questions for Keith (round 2)
 
 8. Which matters most first: appointments, work projects (Gantt), or the personal/work split?
+   *Settled (Dec 29, 2026):* the Work / Personal switch first (built), then appointments and the Gantt upgrade together (built).
 9. Is the work side just you, or will others' tasks be tracked too (a team)? This decides how far the Gantt and people features need to go.
 10. Where do work and personal calendars live (Google, Outlook, a work system)? Is a manual .ics file import OK to start, or does it need to stay live?
 11. Do appointments need travel time and a location (in-person visits), or are they mostly calls and virtual?
+   *Settled:* mostly routine or medical visits. Built: Medical and Routine kinds, place, travel time, two reminders, prep list, clash warning, reschedule, and 3-month and 6-month repeats.
 12. Gantt depth: just dependencies and milestones, or also the critical path and baselines (plan vs actual)?
+   *Settled:* all of it ("all together"). Built: links with push-along, milestones, critical path, saved plan with drift, order-clash flags and weekend shading.
 13. Should the work side stay hidden outside work hours (a segmenter), or is everything always visible (an integrator)?

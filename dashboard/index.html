@@ -129,6 +129,7 @@
           <option value="auto" selected>Auto</option>
           <option value="note">Note</option>
           <option value="task">Task</option>
+          <option value="appt">Appointment</option>
         </select>
         <input id="capture-input" placeholder="Add anything: “dentist Tue 4pm” or an idea  (Ctrl+K)" aria-label="Quick capture" aria-describedby="capture-hint" maxlength="500" required>
         <button class="primary" type="submit">Add</button>
@@ -943,6 +944,27 @@
     <div class="row">
       <label class="grow">Repeat <select id="te-repeat" class="repeat-select"></select></label>
       <button id="te-skip" class="ghost skip-btn" type="button" hidden title="Move this task to its next date without completing it">Skip this one ↷</button>
+    </div>
+    <div class="te-appt">
+      <label class="te-appt-toggle"><input type="checkbox" id="te-is-appt"> This is an appointment</label>
+      <div id="te-appt-fields" class="te-appt-fields" hidden>
+        <div class="row">
+          <label class="grow">Kind <select id="te-appt-type"><option value="medical">🩺 Medical</option><option value="routine">📅 Routine</option></select></label>
+          <label class="grow">With <input id="te-appt-with" maxlength="80" placeholder="Dr. Lee, the dentist…"></label>
+        </div>
+        <label>Place <input id="te-appt-place" maxlength="160" placeholder="Clinic or address"></label>
+        <div class="row">
+          <label class="grow">Length <select id="te-appt-dur"></select></label>
+          <label class="grow">Travel time <select id="te-appt-travel"></select></label>
+          <label class="grow">Second reminder <select id="te-appt-remind2" class="remind-select"></select></label>
+        </div>
+        <div class="te-prep">
+          <span class="small muted">Bring or prepare</span>
+          <ul id="te-prep-list" class="te-prep-list"></ul>
+          <input id="te-prep-add" maxlength="120" placeholder="Add an item, then press Enter" aria-label="Add something to bring or prepare">
+        </div>
+        <p id="te-clash" class="te-clash small" role="status" hidden></p>
+      </div>
     </div>
     <p id="te-hint" class="muted small te-hint"></p>
     <div class="dialog-actions">

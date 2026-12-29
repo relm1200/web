@@ -239,6 +239,15 @@ function select(options, value, onchange, aria) {
   return el;
 }
 
+/* True when step `a` already waits (directly or further back) on step `b`: linking b after a would loop. */
+function waitsOn(p, a, b) {
+  const seen = new Set();
+  for (let cur = p.steps.find((x) => x.id === a); cur && cur.after && !seen.has(cur.id); cur = p.steps.find((x) => x.id === cur.after)) {
+    seen.add(cur.id);
+    if (cur.after === b) return true;
+  }
+  return false;
+}
 function renderDialog() {
   const p = getProject(PV.openId);
   const body = $('#pd-body');
@@ -257,6 +266,10 @@ function renderDialog() {
     h('input', { type: 'date', value: s.start, 'aria-label': 'Step starts', title: 'Starts', onchange: (e) => edit((q) => { const x = q.steps.find((y) => y.id === s.id); if (x) { x.start = e.target.value; if (x.due && x.start > x.due) x.due = x.start; } }) }),
     h('input', { type: 'date', value: s.due, 'aria-label': 'Step due date', title: 'Due', onchange: (e) => edit((q) => { const x = q.steps.find((y) => y.id === s.id); if (x) { x.due = e.target.value; if (x.start && x.due && x.start > x.due) x.start = x.due; } }) }),
     select(estOptions(), String(s.est || 0), (v) => edit((q) => { const x = q.steps.find((y) => y.id === s.id); if (x) x.est = Math.max(0, Math.min(2400, Number(v) || 0)); }, false), 'Time estimate'),
+    select([h('option', { value: '' }, 'No link'), ...p.steps.filter((y) => y.id !== s.id && !waitsOn(p, y.id, s.id)).map((y) => h('option', { value: y.id }, 'After: ' + y.text.slice(0, 40)))], s.after || '',
+      (v) => edit((q) => { const x = q.steps.find((y) => y.id === s.id); if (!x) return; if (v) x.after = v; else delete x.after; if (v) linkPush(q, v); }), 'Starts after'),
+    h('button', { class: 'icon-btn pd-ms' + (s.ms ? ' on' : ''), type: 'button', 'aria-pressed': String(!!s.ms), title: s.ms ? 'Milestone (a key date). Click to make it a normal step' : 'Make this a milestone (a key date)', 'aria-label': 'Milestone',
+      onclick: () => edit((q) => { const x = q.steps.find((y) => y.id === s.id); if (!x) return; if (x.ms) delete x.ms; else { x.ms = true; if (x.due) x.start = x.due; } }) }, '◆'),
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Move step up', title: 'Move up', disabled: i === 0,
       onclick: () => edit((q) => { const j = q.steps.findIndex((y) => y.id === s.id); if (j > 0) q.steps.splice(j - 1, 0, ...q.steps.splice(j, 1)); }) }, '↑'),
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete step', onclick: () => withUndo('Step deleted', ['projects'], () => { const q = getProject(p.id); if (q) q.steps = q.steps.filter((y) => y.id !== s.id); }) }, '✕'))));
