@@ -1,11 +1,12 @@
 /* Phone layout (screens up to 760px wide; the CSS does the layout, this wires it up).
-   - The bottom bar keeps Today, Calendar, Brain and YouTube; "More" opens a sheet with every other
+   - The bottom bar keeps Today, Calendar, Brain and Entertainment; "More" opens a sheet with every other
      page plus Sync, Theme, Export and Import.
    - <html data-view> names the current page so the CSS can show the capture box only where it helps.
    - The app bar's Ask button opens the chat panel (the floating chat button is hidden on phones).
    Uses app.js globals: $, $$, h, VIEWS. */
 
-const M_PRIMARY = ['today', 'calendar', 'brain', 'youtube'];
+const M_PRIMARY = ['today', 'calendar', 'brain', 'entertainment'];
+const mNavOf = (v) => (typeof ENT_GROUP !== 'undefined' && ENT_GROUP.includes(v) ? 'entertainment' : v);
 
 function mCurrentView() { const n = location.hash.slice(1); return VIEWS.includes(n) ? n : 'today'; }
 
@@ -13,7 +14,7 @@ function mSync() {
   const v = mCurrentView();
   document.documentElement.dataset.view = v;
   const more = $('#nav-more'); if (!more) return;
-  more.classList.toggle('active', !M_PRIMARY.includes(v));
+  more.classList.toggle('active', !M_PRIMARY.includes(mNavOf(v)));
   // A dot on More when a page inside it has something waiting (e.g. projects due)
   const waiting = $$('.nav a[data-view]').some((a) => !M_PRIMARY.includes(a.dataset.view) && (a.querySelector('.badge')?.textContent || '').trim());
   more.classList.toggle('has-dot', waiting);

@@ -1740,6 +1740,131 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await page.evaluate(() => { state.school = []; state.tasks = state.tasks.filter((t) => !/^HIST 210/.test(t.text)); calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1); calSelected = dateKey(); commit(); });
 }
 
+// ---------------- Entertainment: one menu item, tabs, Videos kept on this device ----------------
+{
+  assert.equal(await page.locator('.nav a[data-view="music"], .nav a[data-view="youtube"]').count(), 0, 'Music and YouTube moved under Entertainment');
+  await page.click('.nav a[data-view="entertainment"]');
+  assert.ok(await page.isVisible('#view-entertainment #ent-tabs a.on[href="#entertainment"]'));
+  for (const v of ['music', 'clips', 'youtube', 'entertainment']) {
+    await page.click(`#ent-tabs a[href="#${v}"]`);
+    await page.waitForSelector(`#view-${v}`, { state: 'visible', timeout: 5000 });
+    assert.ok(await page.isVisible(`#view-${v} #ent-tabs a.on[href="#${v}"]`), v + ' tab marked');
+    assert.ok(await page.isVisible('.nav a[data-view="entertainment"].active'), 'menu item stays current on ' + v);
+  }
+  // Videos: add two (made here by the browser), play one, resume point, rename, remove
+  await page.click('#ent-tabs a[href="#clips"]');
+  await page.waitForFunction(() => CL.tried);
+  const webm = await page.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 320; c.height = 180; const g = c.getContext('2d');
+    const rec = new MediaRecorder(c.captureStream(25), { mimeType: 'video/webm' }); const parts = []; rec.ondataavailable = (e) => parts.push(e.data);
+    rec.start(); const t0 = performance.now();
+    await new Promise((r) => { (function f() { const t = performance.now() - t0; g.fillStyle = `hsl(${t / 8},70%,45%)`; g.fillRect(0, 0, 320, 180); if (t < 1500) requestAnimationFrame(f); else r(); })(); });
+    rec.stop(); await new Promise((r) => (rec.onstop = r));
+    return Array.from(new Uint8Array(await new Blob(parts).arrayBuffer()));
+  });
+  await page.setInputFiles('#cl-files', [
+    { name: 'Skate_park_jump.webm', mimeType: 'video/webm', buffer: Buffer.from(webm) },
+    { name: 'Beach-sunset.webm', mimeType: 'video/webm', buffer: Buffer.from(webm) },
+    { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not a video') },
+  ]);
+  await page.waitForFunction(() => CL.list.length === 2, null, { timeout: 15000 });
+  assert.deepEqual((await page.locator('#cl-grid .cl-name').allTextContents()).sort(), ['Beach-sunset', 'Skate park jump']);
+  assert.ok(await page.evaluate(() => CL.list.every((m) => m.thumb.startsWith('data:image/jpeg'))), 'each video gets a still');
+  await page.locator('#cl-grid .cl-card', { hasText: 'Skate park jump' }).locator('.cl-thumb').click();
+  await page.waitForFunction(() => { const v = document.querySelector('#cl-video'); return v.src.startsWith('blob:') && v.readyState >= 1; });
+  assert.equal(await page.textContent('#cl-now'), 'Skate park jump');
+  await page.selectOption('#cl-speed', '1.5');
+  assert.equal(await page.evaluate(() => document.querySelector('#cl-video').playbackRate), 1.5);
+  await page.click('#cl-loop');
+  assert.equal(await page.evaluate(() => document.querySelector('#cl-video').loop), true);
+  // starting a video pauses the music player
+  assert.ok(await page.evaluate(() => typeof clHushMusic === 'function'));
+  // survives a reload (kept in IndexedDB)
+  await page.reload(); await page.goto(pageUrl + '#clips');
+  await page.waitForFunction(() => CL.list.length === 2);
+  await page.locator('#cl-grid .cl-card', { hasText: 'Skate park jump' }).getByRole('button', { name: 'Rename' }).click();
+  await page.fill('#cl-grid .cl-rename', 'Ollie at the park'); await page.press('#cl-grid .cl-rename', 'Enter');
+  await page.waitForFunction(() => CL.list.some((m) => m.title === 'Ollie at the park'));
+  await page.fill('#cl-filter', 'ollie');
+  assert.equal(await page.locator('#cl-grid .cl-card').count(), 1);
+  await page.fill('#cl-filter', '');
+  for (const n of ['Ollie at the park', 'Beach-sunset']) {
+    await page.locator('#cl-grid .cl-card', { hasText: n }).locator('button[aria-label^="Remove"]').click();
+    await page.click('#confirm-ok');
+  }
+  await page.waitForFunction(() => CL.list.length === 0);
+  await page.reload(); await page.goto(pageUrl + '#clips');
+  await page.waitForFunction(() => CL.tried);
+  assert.equal(await page.evaluate(() => CL.list.length), 0, 'removed videos stay removed');
+  // YouTube account on a file:// page: setup shows, sign-in explains it needs the served dashboard
+  await page.goto(pageUrl + '#youtube');
+  assert.ok(await page.isVisible('#yta-setup'));
+  assert.ok(await page.isDisabled('#yta-signin'), 'no sign-in until a client ID is saved');
+  await page.fill('#yta-id', 'not an id'); await page.click('#yta-id-form button[type="submit"]');
+  assert.equal(await page.evaluate(() => localStorage.getItem('secondbrain.ytClientId')), null);
+  await page.fill('#yta-id', '123456789012-abc123def456.apps.googleusercontent.com'); await page.click('#yta-id-form button[type="submit"]');
+  assert.ok(await page.isEnabled('#yta-signin'));
+  await page.evaluate(() => localStorage.removeItem('secondbrain.ytClientId'));
+  await page.goto(pageUrl + '#today');
+}
+
+// ---------------- YouTube account sign-in (served over http, fake Google) ----------------
+{
+  const root = path.join(here, '..');
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
+  const server = http.createServer((req, res) => {
+    const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
+    const file = path.join(root, rel);
+    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const yctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, serviceWorkers: 'block' });
+  const yp = await yctx.newPage();
+  const yerr = []; yp.on('pageerror', (e) => yerr.push(e.message));
+  let gisLoads = 0, apiAuth = '';
+  await yp.route('https://accounts.google.com/gsi/client', (r) => { gisLoads++; r.fulfill({ contentType: 'text/javascript', body: `window.google = { accounts: { oauth2: {
+    initTokenClient: (cfg) => ({ requestAccessToken: () => setTimeout(() => cfg.callback({ access_token: 'tok123', expires_in: 3599, scope: cfg.scope }), 10) }),
+    hasGrantedAllScopes: (r, s) => r.scope === s, revoke: (t, cb) => { window.__revoked = t; cb && cb(); } } } };` }); });
+  await yp.route('https://www.googleapis.com/youtube/v3/**', (r) => {
+    const u = new URL(r.request().url()); apiAuth = r.request().headers()['authorization'] || '';
+    const body = u.pathname.endsWith('/playlists') ? (u.searchParams.get('pageToken')
+      ? { items: [{ id: 'PLbbbbbbbbbbbb2', snippet: { title: 'Late night drive', thumbnails: { medium: { url: 'https://i.ytimg.com/vi/x/mq.jpg' } } }, contentDetails: { itemCount: 18 } }] }
+      : { nextPageToken: 'p2', items: [{ id: 'PLaaaaaaaaaaaa1', snippet: { title: 'Workout mix', thumbnails: { medium: { url: 'https://evil.example/x.jpg' } } }, contentDetails: { itemCount: 42 } }] })
+      : u.pathname.endsWith('/subscriptions') ? { items: [{ snippet: { title: 'Science Daily', resourceId: { channelId: 'UCaaaaaaaaaaaaaaaaaaaaaa' }, thumbnails: {} } }] }
+      : { items: [{ snippet: { title: 'Keith' }, contentDetails: { relatedPlaylists: { likes: 'LL' } } }] };
+    r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+  });
+  await yp.route(/i\.ytimg\.com|evil\.example|youtube-nocookie/, (r) => r.fulfill({ status: 204, body: '' }));
+  await yp.goto(base + 'index.html#youtube');
+  assert.equal(await yp.textContent('#yta-origin'), base.replace(/\/$/, ''), 'shows the address to add in Google Cloud');
+  assert.equal(gisLoads, 0, 'Google sign-in code loads only when asked');
+  await yp.fill('#yta-id', '123456789012-abc123def456.apps.googleusercontent.com'); await yp.click('#yta-id-form button[type="submit"]');
+  await yp.click('#yta-signin');
+  await yp.waitForFunction(() => document.querySelectorAll('#yta-playlists .yta-pl').length === 3);
+  assert.equal(apiAuth, 'Bearer tok123');
+  assert.deepEqual(await yp.locator('#yta-playlists .yta-pl-name').allTextContents(), ['Liked videos', 'Workout mix', 'Late night drive'], 'all pages of playlists, likes first');
+  assert.match(await yp.textContent('#yta-status'), /Signed in as Keith/);
+  assert.equal(await yp.getAttribute('#yta-playlists .yta-pl:nth-child(2) a[href^="https://music.youtube.com"]', 'href'), 'https://music.youtube.com/playlist?list=PLaaaaaaaaaaaa1');
+  assert.equal(await yp.locator('#yta-playlists img[src*="evil.example"]').count(), 0, 'only YouTube image hosts are used');
+  assert.equal(await yp.locator('#yta-subs .yta-sub').count(), 1);
+  // the token is never written to storage
+  assert.ok(await yp.evaluate(() => !JSON.stringify(localStorage).includes('tok123')), 'token stays in memory');
+  // play a playlist in the built-in player
+  await yp.locator('#yta-playlists .yta-pl', { hasText: 'Workout mix' }).locator('.yta-pl-art').click();
+  assert.match(await yp.getAttribute('#player iframe', 'src'), /youtube-nocookie\.com\/embed\/videoseries\?list=PLaaaaaaaaaaaa1/);
+  // sign out revokes; the list stays (saved names only) after a reload
+  await yp.click('#yta-signout');
+  assert.equal(await yp.evaluate(() => window.__revoked), 'tok123');
+  await yp.reload();
+  assert.match(await yp.textContent('#yta-status'), /Saved from your last sign-in/);
+  assert.equal(await yp.locator('#yta-playlists .yta-pl').count(), 3);
+  assert.deepEqual(yerr, []);
+  await yctx.close(); server.close();
+}
+
 // ---------------- Work / Personal / All switch ----------------
 {
   await page.goto(pageUrl + '#today');
@@ -1859,7 +1984,7 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   await pp.waitForTimeout(300);
   // Bottom bar: Today, Calendar, Brain, Music and More, nothing scrolling off the edge
   const visibleNav = await pp.evaluate(() => [...document.querySelectorAll('.nav a')].filter((a) => a.offsetParent).map((a) => a.textContent.replace(/\d+/g, '').trim()));
-  assert.deepEqual(visibleNav, ['Today', 'Calendar', 'Brain', 'YouTube', 'More'], name + ': bottom bar');
+  assert.deepEqual(visibleNav, ['Today', 'Calendar', 'Brain', 'Entertainment', 'More'], name + ': bottom bar');
   assert.ok(await pp.evaluate(() => { const n = document.querySelector('.nav'); return n.scrollWidth <= n.clientWidth + 1; }), name + ': bottom bar fits');
   assert.ok(await pp.isVisible('.m-appbar') && await pp.isHidden('#chat-fab'), name + ': app bar replaces the chat button');
   assert.ok(await pp.isVisible('#capture-form') && await pp.isHidden('.mobile-tools'), name + ': capture on Today, tools moved to More');
@@ -1888,7 +2013,8 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   await pp.tap('#nav-more');
   assert.ok(await pp.isVisible('#m-sheet'));
   assert.equal(await pp.locator('#nav-more').getAttribute('aria-expanded'), 'true');
-  for (const v of ['projects', 'mindmap', 'entertainment', 'music', 'research', 'itlab']) assert.equal(await pp.locator(`#m-pages a[href="#${v}"]`).count(), 1, name + ': More has ' + v);
+  for (const v of ['projects', 'mindmap', 'research', 'itlab']) assert.equal(await pp.locator(`#m-pages a[href="#${v}"]`).count(), 1, name + ': More has ' + v);
+  assert.equal(await pp.locator('#m-pages a[href="#entertainment"], #m-pages a[href="#music"]').count(), 0, name + ': Entertainment is in the bottom bar, not More');
   assert.equal(await pp.locator('.m-tools button').count(), 4);
   await pp.tap('#m-pages a[href="#itlab"]');
   await pp.waitForTimeout(200);
@@ -1907,7 +2033,7 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   await pp.tap('#m-ask');
   assert.ok(await pp.isVisible('#chat-panel'), name + ': Ask opens chat');
   await pp.keyboard.press('Escape');
-  for (const view of ['today', 'calendar', 'brain', 'music', 'itlab', 'projects', 'youtube', 'research']) {
+  for (const view of ['today', 'calendar', 'brain', 'music', 'clips', 'itlab', 'projects', 'youtube', 'research']) {
     await pp.goto(pageUrl + '#' + view);
     await pp.waitForTimeout(100);
     const overflow = await pp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

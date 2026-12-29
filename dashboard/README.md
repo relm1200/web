@@ -111,6 +111,22 @@ An appointment is a task with a few extra details. Type "dentist Tue 3:30pm" in 
 
 Medical details stay in your browser and in your encrypted sync, like everything else.
 
+## Entertainment
+
+One menu item (**Media** on phones) with four tabs: **Watch & Play**, **Music**, **Videos** and **YouTube**.
+
+**Videos:** clips and videos you downloaded.
+- **Add videos** keeps them in this browser on this device only (never uploaded or synced). **Play once** plays a file without keeping it.
+- Each video gets a still and its length, and remembers where you stopped.
+- Speed (0.5× to 2×), Loop, Picture in picture and full screen. Keys: space or K, J and L for 10 seconds back and forward, F for full screen.
+- Starting a video pauses the music player. MP4 and WebM play everywhere; MOV and MKV depend on the browser.
+
+**YouTube account:** sign in with Google to list your playlists (with Liked videos) and subscriptions.
+- One-time setup: make a free Google Cloud client ID (YouTube Data API v3, a Web client), paste it under **Setup**, and add the address shown there under *Authorized JavaScript origins*.
+- Read-only: the dashboard can't change or post anything. The sign-in lasts about an hour and is never saved or synced; the client ID and the list of playlist names stay on this device.
+- Play a playlist here, or open it in YouTube Music or YouTube. Private playlists and Liked videos open on YouTube.
+- Sign-in works from Docker at `http://localhost:8080`, or another `https://` address you add in Google Cloud. It doesn't work when `index.html` is opened from a folder.
+
 ## Class calendar import
 
 On **Calendar**, press **Import class calendar** and pick your school's calendar as a **CSV**, an **.ics** file (the "export" or "subscribe" file most school systems offer), or a **PDF**.

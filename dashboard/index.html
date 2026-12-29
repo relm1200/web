@@ -14,7 +14,7 @@
   <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org; frame-src https://www.youtube-nocookie.com https://open.spotify.com; media-src 'self' blob:; connect-src 'self' https://generativelanguage.googleapis.com https://en.wikipedia.org https://api.github.com https://gist.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://i.ytimg.com https://yt3.ggpht.com; frame-src https://accounts.google.com/gsi/ https://www.youtube-nocookie.com https://open.spotify.com; media-src 'self' blob:; connect-src 'self' https://accounts.google.com/gsi/ https://www.googleapis.com/youtube/ https://generativelanguage.googleapis.com https://en.wikipedia.org https://api.github.com https://gist.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Chadwick Core</title>
   <link rel="stylesheet" href="styles.css">
@@ -40,6 +40,8 @@
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 3.9 3.1l.9 4.3a2.4 2.4 0 0 1-4.2 2l-1.9-2.4H8.3l-1.9 2.4a2.4 2.4 0 0 1-4.2-2l.9-4.3A4 4 0 0 1 7 8z"/><path d="M6.6 11.5h3M8.1 10v3"/><path class="dot a" d="M15.5 10.8h.01M17.6 12.9h.01"/><path class="a" d="M10.5 5.5 12 4l1.5 1.5"/></symbol>
   <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V6.6l11-2.4v10.6"/><path class="a" d="M9 10.2l11-2.4"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="14.8" r="2.5"/></symbol>
   <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3" y="14" width="4.2" height="6.6" rx="1.8"/><rect x="16.8" y="14" width="4.2" height="6.6" rx="1.8"/><path class="a" d="M10 15.5v2M12 14v5M14 15.5v2"/></symbol>
+  <symbol id="i-ent" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="13" rx="3.5"/><path class="af" d="M7.6 8.6v4.8l4-2.4z"/><path class="a" d="M15 13.6V8.4l3.4-.8v4.6"/><circle class="a" cx="14" cy="13.7" r="1.1"/><path d="M8 20.5h8"/></symbol>
+  <symbol id="i-clips" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M7 3.5v17M17 3.5v17"/><path class="a" d="M3 8h4M3 12h4M3 16h4M17 8h4M17 12h4M17 16h4"/><path class="af" d="M10.6 9.8v4.4l3.6-2.2z"/></symbol>
   <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path class="af" d="M10.2 9.3v5.4l4.6-2.7z"/><path d="M7 21.5h10"/></symbol>
   <symbol id="i-research" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4l5.1 5.1"/><path class="a" d="M7.4 9.4a3.3 3.3 0 0 1 2.6-2.4"/><path class="a" d="M19 3v3M17.5 4.5h3"/></symbol>
   <symbol id="i-files" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2.2h7.4A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path class="a" d="M7 14.5h6M7 11h3"/></symbol>
@@ -89,9 +91,7 @@
       <a href="#brain" data-view="brain"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-brain"/></svg></span><span class="lbl">Brain</span><span class="badge" id="badge-brain"></span></a>
       <a href="#journal" data-view="journal"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-journal"/></svg></span><span class="lbl">Journal</span></a>
       <a href="#insights" data-view="insights"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-insights"/></svg></span><span class="lbl">Insights</span></a>
-      <a href="#entertainment" data-view="entertainment"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span><span class="lbl">Watch &amp; Play</span></a>
-      <a href="#music" data-view="music"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-music"/></svg></span><span class="lbl">Music</span></a>
-      <a href="#youtube" data-view="youtube"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-video"/></svg></span><span class="lbl">YouTube</span></a>
+      <a href="#entertainment" data-view="entertainment"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-ent"/></svg></span><span class="lbl" data-short="Media">Entertainment</span></a>
       <a href="#research" data-view="research"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-research"/></svg></span><span class="lbl">Research</span></a>
       <a href="#itlab" data-view="itlab"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-itlab"/></svg></span><span class="lbl">IT Lab</span></a>
       <a href="#files" data-view="files" id="nav-files"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-files"/></svg></span><span class="lbl">Files</span></a>
@@ -419,6 +419,36 @@
       </article>
     </section>
 
+    <!-- VIDEOS (ent.js): clips kept on this device -->
+    <section class="view" id="view-clips" data-view="clips" aria-labelledby="h-clips" hidden>
+      <div class="view-head"><h2 id="h-clips">Videos</h2></div>
+      <article class="card cl" id="cl-card" aria-label="Video player">
+        <div id="cl-stage" class="cl-stage">
+          <video id="cl-video" class="cl-video" controls playsinline preload="metadata" tabindex="0" aria-label="Video player"></video>
+          <div class="cl-empty-stage" aria-hidden="true"><svg class="ic"><use href="#i-clips"/></svg><span>Pick a video below, or drop files here</span></div>
+        </div>
+        <div class="cl-bar">
+          <div id="cl-now" class="cl-now" aria-live="polite"></div>
+          <label class="cl-speed-l">Speed
+            <select id="cl-speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+          </label>
+          <button id="cl-loop" class="chip-btn" type="button" aria-pressed="false">Loop</button>
+          <button id="cl-pip" class="chip-btn" type="button">Picture in picture</button>
+        </div>
+        <div class="mp-lib-head cl-lib-head">
+          <h4><svg class="ic ttl" aria-hidden="true"><use href="#i-clips"/></svg>Your videos <span id="cl-count" class="count"></span></h4>
+          <input id="cl-filter" type="search" placeholder="Search videos…" aria-label="Search videos">
+          <button id="cl-play-once" type="button" title="Play a file without keeping it">Play once</button>
+          <button id="cl-add" class="primary" type="button">＋ Add videos</button>
+          <input type="file" id="cl-files" accept="video/*,.mp4,.m4v,.webm,.mov,.mkv,.ogv" multiple hidden>
+          <input type="file" id="cl-once" accept="video/*,.mp4,.m4v,.webm,.mov,.mkv,.ogv" hidden>
+        </div>
+        <p id="cl-note" class="muted small mp-note"></p>
+        <ul id="cl-grid" class="cl-grid"></ul>
+        <p class="muted small">Keys while the video is selected: space or K play/pause, J and L back and forward 10 seconds, F full screen. MP4 and WebM play everywhere; MOV and MKV depend on the browser.</p>
+      </article>
+    </section>
+
     <!-- MUSIC -->
     <section class="view" id="view-music" data-view="music" aria-labelledby="h-music" hidden>
       <div class="view-head"><h2 id="h-music">Music</h2></div>
@@ -524,6 +554,35 @@
     <!-- YOUTUBE -->
     <section class="view" id="view-youtube" data-view="youtube" aria-labelledby="h-yt" hidden>
       <div class="view-head"><h2 id="h-yt">YouTube</h2></div>
+      <article class="card yta" id="yta" aria-labelledby="h-yta">
+        <div class="yta-head">
+          <div>
+            <h3 id="h-yta"><svg class="ic ttl" aria-hidden="true"><use href="#i-video"/></svg>Your YouTube account</h3>
+            <p id="yta-status" class="muted small" aria-live="polite"></p>
+          </div>
+          <div class="row yta-btns">
+            <button id="yta-signin" class="primary" type="button">Sign in with Google</button>
+            <button id="yta-refresh" type="button" hidden>Refresh</button>
+            <button id="yta-signout" class="ghost" type="button" hidden>Sign out</button>
+            <button id="yta-setup-toggle" class="ghost" type="button" aria-controls="yta-setup">Setup</button>
+          </div>
+        </div>
+        <div id="yta-setup" class="yta-setup">
+          <form id="yta-id-form" class="inline-form" autocomplete="off">
+            <input id="yta-id" placeholder="Google client ID (…apps.googleusercontent.com)" aria-label="Google client ID" spellcheck="false">
+            <button class="primary" type="submit">Save</button>
+            <button id="yta-forget" class="ghost" type="button">Forget</button>
+          </form>
+          <p class="muted small">In Google Cloud, under <b>Clients → your Web client → Authorized JavaScript origins</b>, add this address: <code id="yta-origin"></code></p>
+          <p class="muted small">Read-only: the dashboard can list your playlists and subscriptions but can&rsquo;t change or post anything. Your sign-in lasts about an hour and is never saved or synced. The client ID and the playlist list stay on this device.</p>
+        </div>
+        <h4 class="sub">Playlists</h4>
+        <ul id="yta-playlists" class="yta-playlists"></ul>
+        <div id="yta-subs-wrap" hidden>
+          <h4 class="sub">Subscriptions <span id="yta-subs-count" class="count"></span></h4>
+          <ul id="yta-subs" class="yta-subs"></ul>
+        </div>
+      </article>
       <div class="grid">
         <article class="card span-7">
           <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-channels"/></svg>Favorite channels</h3>
@@ -1112,6 +1171,7 @@
 <script src="ac6.js"></script>
 <script src="chat.js"></script>
 <script src="school.js"></script>
+<script src="ent.js"></script>
 <script src="mobile.js"></script>
 </body>
 </html>

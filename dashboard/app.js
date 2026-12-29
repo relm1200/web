@@ -489,12 +489,14 @@ function withUndo(msg, keys, fn, extra) {
 }
 
 /* ---------------- Views / navigation ---------------- */
-const VIEWS = ['today', 'calendar', 'projects', 'mindmap', 'brain', 'journal', 'insights', 'entertainment', 'music', 'youtube', 'research', 'itlab', 'files'];
+const VIEWS = ['today', 'calendar', 'projects', 'mindmap', 'brain', 'journal', 'insights', 'entertainment', 'clips', 'music', 'youtube', 'research', 'itlab', 'files'];
 function showView() {
   const name = location.hash.slice(1);
   const view = VIEWS.includes(name) ? name : 'today';
   $$('section.view').forEach((s) => { s.hidden = s.dataset.view !== view; });
-  $$('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.view === view));
+  // Watch & Play, Videos, Music and YouTube share the Entertainment menu item (ent.js)
+  const navView = typeof ENT_GROUP !== 'undefined' && ENT_GROUP.includes(view) ? 'entertainment' : view;
+  $$('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.view === navView));
   if (typeof animateView === 'function') animateView(view); // motion.js: cards rise in
 }
 
