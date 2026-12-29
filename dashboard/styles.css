@@ -3920,15 +3920,15 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
    in from the corners, glossy orange pills and orange card titles.
    ===================================================================== */
 :root[data-skin="blaze"] {
-  --bg0: #0b1030; --bg1: #141b45; --bg2: #1a2260;
-  --glass: rgba(30, 42, 100, .38); --glass-2: rgba(255, 160, 77, .07); --glass-strong: rgba(12, 18, 50, .92);
+  --bg0: #05071a; --bg1: #0a0e2a; --bg2: #0d1236;
+  --glass: rgba(20, 27, 68, .38); --glass-2: rgba(255, 160, 77, .07); --glass-strong: rgba(7, 10, 30, .92);
   --border: rgba(170, 185, 255, .12); --border-strong: rgba(170, 185, 255, .26);
   --text: #f3f5ff; --muted: #9aa3c8;
   --accent: #ff7a1a; --accent-2: #ffa04d; --accent-soft: rgba(255, 122, 26, .2);
   --blaze-hot: #ffe2c4;
   --blaze-grad: linear-gradient(180deg, #ffa04d 0%, #ff7a1a 45%, #e05a00 100%);
   --ember-grad: var(--blaze-grad);
-  --on-white: #141b45; --ring-inner: #141b45; --ring-2: #ffc48a; --ring-3: #ffe2c4;
+  --on-white: #0a0e2a; --ring-inner: #0a0e2a; --ring-2: #ffc48a; --ring-3: #ffe2c4;
   --ok: #4fd08a; --warn: #ffbe3d; --danger: #ffa04d;
   --shadow: 0 20px 50px rgba(0, 0, 0, .55);
   --focus: 0 0 0 2px #ffe2c4, 0 0 24px 4px rgba(255, 122, 26, .6);
@@ -3944,7 +3944,7 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
     radial-gradient(55% 50% at 100% 0%, rgba(255, 122, 26, .55), transparent 72%),
     radial-gradient(45% 40% at 0% 100%, rgba(255, 122, 26, .36), transparent 72%),
     radial-gradient(35% 30% at 85% 100%, rgba(255, 160, 77, .18), transparent 70%),
-    linear-gradient(160deg, #1a2260 0%, #0f1640 50%, #090d28 100%);
+    linear-gradient(160deg, #0d1236 0%, #080b24 50%, #04061a 100%);
   opacity: 1;
   animation: blazeGlow 14s ease-in-out infinite alternate;
 }
@@ -3956,12 +3956,12 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 :root[data-skin="blaze"] .sidebar,
 :root[data-skin="blaze"] .capture,
 :root[data-skin="blaze"] dialog {
-  background: linear-gradient(165deg, rgba(40, 54, 125, .42) 0%, rgba(12, 18, 50, .6) 100%);
+  background: linear-gradient(165deg, rgba(26, 34, 84, .42) 0%, rgba(7, 10, 30, .6) 100%);
   border-color: rgba(170, 185, 255, .13);
   box-shadow: 0 20px 50px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(200, 210, 255, .12);
   backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
 }
-:root[data-skin="blaze"] dialog { background: rgba(12, 17, 48, .95); }
+:root[data-skin="blaze"] dialog { background: rgba(7, 10, 30, .95); }
 :root[data-skin="blaze"] .card::before { background: linear-gradient(180deg, rgba(200, 210, 255, .07), transparent 30%); }
 :root[data-skin="blaze"] .card-head h3,
 :root[data-skin="blaze"] .card > h3 { font-weight: 600; letter-spacing: .12em; color: #ffb070; }
@@ -3970,27 +3970,27 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 :root[data-skin="blaze"] .topbar p { color: var(--accent-2); letter-spacing: .14em; }
 
 /* Side menu: the active page is a glossy orange pill */
-:root[data-skin="blaze"] .sidebar { background: linear-gradient(180deg, rgba(30, 42, 100, .55), rgba(8, 12, 36, .75)); }
+:root[data-skin="blaze"] .sidebar { background: linear-gradient(180deg, rgba(20, 27, 68, .55), rgba(5, 7, 22, .75)); }
 :root[data-skin="blaze"] .nav a { color: #cfd5f2; }
 :root[data-skin="blaze"] .nav a:hover { background: rgba(255, 160, 77, .09); color: #fff; }
-:root[data-skin="blaze"] .nav a.active { background: var(--blaze-grad); color: #fff; box-shadow: 0 8px 24px rgba(255, 122, 26, .45), inset 0 1px 0 rgba(255, 225, 195, .45), inset 0 -2px 6px rgba(14, 20, 56, .35); }
+:root[data-skin="blaze"] .nav a.active { background: var(--blaze-grad); color: #fff; box-shadow: 0 8px 24px rgba(255, 122, 26, .45), inset 0 1px 0 rgba(255, 225, 195, .45), inset 0 -2px 6px rgba(9, 12, 34, .35); }
 :root[data-skin="blaze"] .nav a.active::after { display: none; }
 :root[data-skin="blaze"] .nav a .ico { --ic-stroke: url(#ig-blaze); --ic-accent: var(--blaze-hot); }
 :root[data-skin="blaze"] .nav a.active .ico { --ic-stroke: #fff; --ic-accent: #ffe2c4; }
-:root[data-skin="blaze"] .badge { background: #ffe2c4; color: #1a2260; }
-:root[data-skin="blaze"] .nav a.active .badge { background: #141b45; color: #ffe2c4; }
+:root[data-skin="blaze"] .badge { background: #ffe2c4; color: #0d1236; }
+:root[data-skin="blaze"] .nav a.active .badge { background: #0a0e2a; color: #ffe2c4; }
 :root[data-skin="blaze"] .brand-mark { background: var(--blaze-grad); box-shadow: 0 0 18px rgba(255, 122, 26, .55); }
 @media (min-width: 1101px) { :root[data-skin="blaze"] .sidebar-foot { border-top-color: rgba(170, 185, 255, .1); } }
-@media (max-width: 760px) { :root[data-skin="blaze"] .sidebar { background: rgba(10, 15, 42, .95); } }
+@media (max-width: 760px) { :root[data-skin="blaze"] .sidebar { background: rgba(6, 9, 26, .95); } }
 
 /* Buttons: glossy pills like candy */
 :root[data-skin="blaze"] .primary,
-:root[data-skin="blaze"] .primary:hover { background: var(--blaze-grad); color: #fff; border-color: transparent; box-shadow: 0 6px 18px rgba(255, 122, 26, .45), inset 0 1px 0 rgba(255, 225, 195, .5), inset 0 -3px 8px rgba(14, 20, 56, .3); }
+:root[data-skin="blaze"] .primary:hover { background: var(--blaze-grad); color: #fff; border-color: transparent; box-shadow: 0 6px 18px rgba(255, 122, 26, .45), inset 0 1px 0 rgba(255, 225, 195, .5), inset 0 -3px 8px rgba(9, 12, 34, .3); }
 :root[data-skin="blaze"] .primary:hover { filter: brightness(1.08); }
-:root[data-skin="blaze"] .seg, :root[data-skin="blaze"] .chips button { background: rgba(14, 20, 56, .6); border-color: rgba(170, 185, 255, .13); }
+:root[data-skin="blaze"] .seg, :root[data-skin="blaze"] .chips button { background: rgba(9, 12, 34, .6); border-color: rgba(170, 185, 255, .13); }
 :root[data-skin="blaze"] .seg button.active,
 :root[data-skin="blaze"] .chips button.active { background: var(--blaze-grad); color: #fff; border-color: transparent; box-shadow: 0 4px 14px rgba(255, 122, 26, .45), inset 0 1px 0 rgba(255, 225, 195, .4); }
-:root[data-skin="blaze"] input, :root[data-skin="blaze"] select, :root[data-skin="blaze"] textarea { background: rgba(8, 12, 36, .6); border-color: rgba(170, 185, 255, .15); color: var(--text); }
+:root[data-skin="blaze"] input, :root[data-skin="blaze"] select, :root[data-skin="blaze"] textarea { background: rgba(5, 7, 22, .6); border-color: rgba(170, 185, 255, .15); color: var(--text); }
 
 /* Blaze tiles (same as Nebula's): each shortcut keeps its own color (glassy gradients that glow in that color),
    with a slow sheen of light sweeping across them one after another */
@@ -4022,7 +4022,7 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 @media (hover: none) { :root[data-skin="blaze"] .tile:hover { box-shadow: 0 12px 30px rgba(var(--tc), .28), 0 0 0 1px rgba(var(--tc), .25), inset 0 1px 0 rgba(255, 255, 255, .35); } }
 
 /* Today: timeline, Top 3, calendar day, rings */
-:root[data-skin="blaze"] .dl-track { background: rgba(8, 12, 36, .5); border-color: rgba(170, 185, 255, .09); }
+:root[data-skin="blaze"] .dl-track { background: rgba(5, 7, 22, .5); border-color: rgba(170, 185, 255, .09); }
 :root[data-skin="blaze"] .dl-item { background: linear-gradient(180deg, rgba(255, 122, 26, .34), rgba(255, 122, 26, .14)); border-color: rgba(255, 160, 77, .38); }
 :root[data-skin="blaze"] .dl-item.task { background: rgba(255, 255, 255, .03); border-color: rgba(170, 185, 255, .25); }
 :root[data-skin="blaze"] .dl-item.now { background: var(--blaze-grad); box-shadow: 0 0 0 1px rgba(255, 160, 77, .6), 0 8px 26px rgba(255, 122, 26, .55); }
@@ -4038,14 +4038,14 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 :root[data-skin="blaze"] .chat-fab { background: var(--blaze-grad); color: #fff; border-color: transparent; box-shadow: 0 10px 28px rgba(255, 122, 26, .5), inset 0 1px 0 rgba(255, 225, 195, .45); }
 :root[data-skin="blaze"] .mm-node.k-root rect { fill: #ff7a1a; stroke: #ffa04d; }
 :root[data-skin="blaze"] .mm-node.k-root text { fill: #fff; }
-:root[data-skin="blaze"] .day-sky { --ridge-back: #1a2260; --ridge-front: #141b45; --ridge-line: #ffa04d; }
-:root[data-skin="blaze"] .np-dock { background: rgba(12, 17, 48, .86); border-color: rgba(170, 185, 255, .16); }
+:root[data-skin="blaze"] .day-sky { --ridge-back: #0d1236; --ridge-front: #0a0e2a; --ridge-line: #ffa04d; }
+:root[data-skin="blaze"] .np-dock { background: rgba(7, 10, 30, .86); border-color: rgba(170, 185, 255, .16); }
 :root[data-skin="blaze"] .today-focus.running .run-border { background: conic-gradient(from var(--run-ang), transparent 0 48%, #e05a00 62%, #ffa04d 74%, #ffe2c4 84%, transparent 96%); }
 
 /* Theme picker preview */
-.sw-blaze { background: radial-gradient(70% 70% at 100% 0%, rgba(255, 122, 26, .85), transparent 70%), linear-gradient(160deg, #1a2260, #090d28); }
-.sw-blaze .sw-rail { background: rgba(30, 42, 100, .7); box-shadow: inset 0 0 0 1px rgba(170, 185, 255, .2); }
-.sw-blaze .sw-card { background: rgba(40, 54, 125, .55); box-shadow: inset 0 0 0 1px rgba(170, 185, 255, .22); }
+.sw-blaze { background: radial-gradient(70% 70% at 100% 0%, rgba(255, 122, 26, .85), transparent 70%), linear-gradient(160deg, #0d1236, #04061a); }
+.sw-blaze .sw-rail { background: rgba(20, 27, 68, .7); box-shadow: inset 0 0 0 1px rgba(170, 185, 255, .2); }
+.sw-blaze .sw-card { background: rgba(26, 34, 84, .55); box-shadow: inset 0 0 0 1px rgba(170, 185, 255, .22); }
 .sw-blaze .sw-card:nth-child(2) { background: linear-gradient(180deg, #ffa04d, #ff7a1a 50%, #e05a00); }
 .sw-blaze .sw-pill { background: #ff7a1a; }
 
