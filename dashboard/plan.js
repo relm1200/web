@@ -348,7 +348,7 @@ function renderWorkload() {
 
   const capInput = h('input', { type: 'number', min: '1', max: '16', step: '1', value: String(capHours()), class: 'wl-cap', 'aria-label': 'Hours in a full day',
     onchange: (e) => { const v = Math.max(1, Math.min(16, Math.round(Number(e.target.value)) || 8)); state.settings.dayHours = v; commit(); } });
-  box.replaceChildren(
+  box.replaceChildren(...[
     h('div', { class: 'wl-head' },
       h('div', {}, h('h3', {}, 'Next 10 working days'),
         h('p', { class: 'muted small' }, `${fmtHrs(booked)} of ${capHours() * people.length * 10} h booked · ` + (overPeople.length ? overPeople.map((n) => n === 'Me' ? 'you' : n).join(', ') + ' over on some days' : 'nobody over'))),
@@ -356,7 +356,8 @@ function renderWorkload() {
       h('div', { class: 'wl-legend small muted', 'aria-hidden': 'true' }, 'Free', h('i', { class: 'l1' }), h('i', { class: 'l2' }), h('i', { class: 'l3' }), h('i', { class: 'over' }), 'Over')),
     h('div', { class: 'wl-scroll' }, grid),
     detail,
-    noEst ? h('p', { class: 'muted small wl-note' }, `${noEst} dated task${noEst > 1 ? 's or steps have' : ' or step has'} no estimate yet, so ${noEst > 1 ? 'they aren\u2019t' : 'it isn\u2019t'} counted. Add one in the task or project.`) : null);
+    noEst ? h('p', { class: 'muted small wl-note' }, `${noEst} dated task${noEst > 1 ? 's or steps have' : ' or step has'} no estimate yet, so ${noEst > 1 ? 'they aren\u2019t' : 'it isn\u2019t'} counted. Add one in the task or project.`) : null,
+  ].filter(Boolean));
 }
 function handTo(it, from, roomy) {
   const sel = h('select', { class: 'wl-hand', 'aria-label': 'Hand "' + it.label + '" to',

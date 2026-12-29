@@ -1507,6 +1507,7 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   // Workload: over-capacity days in red; hand a step to someone with room
   await page.click('#proj-views [data-pview="workload"]');
   await page.waitForSelector('#proj-workload:not([hidden]) .wl-grid');
+  assert.doesNotMatch(await page.textContent('#proj-workload'), /\bnull\b/, 'no stray "null" text in the workload grid');
   assert.ok(await page.locator('.wl-cell.over').count() >= 1, '40 h over 3 days is over 8 h a day');
   const me = page.locator('.wl-cell.over[aria-label^="Me,"]').first();
   await me.click();
@@ -1593,6 +1594,18 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await page.evaluate(() => { state.projects = state.projects.filter((p) => p.id !== 'hb1'); state.notes = state.notes.filter((n) => n.id !== 'hbn'); commit(); localStorage.removeItem('secondbrain.hubgroup'); });
 }
 
+// ---------------- Today timeline at night: no stray "null" ----------------
+{
+  await page.goto(pageUrl + '#today');
+  const txt = await page.evaluate(() => {
+    const Real = Date;
+    class Night extends Real { constructor(...a) { if (a.length) super(...a); else { super(); this.setHours(3, 0, 0, 0); } } static now() { return new Night().getTime(); } }
+    window.Date = Night;
+    try { renderDayline(); return document.querySelector('#dl-track').textContent; } finally { window.Date = Real; renderDayline(); }
+  });
+  assert.doesNotMatch(txt, /\bnull\b/, 'the timeline before its first hour shows no "null"');
+}
+
 // ---------------- Journal (journal.js) ----------------
 {
   await page.setViewportSize({ width: 1440, height: 950 });
@@ -1646,6 +1659,7 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await page.fill('#search-input', 'year back');
   assert.equal(await page.locator('#search-results li[role=option] .sr-kind').first().textContent(), 'Journal');
   await page.keyboard.press('Escape');
+  assert.doesNotMatch(await page.textContent('#jr-stream'), /\bnull\b/, 'no stray "null" text in the journal');
   if (shots) await page.screenshot({ path: path.join(shots, 'journal.png') });
   await page.evaluate(() => { state.journal = []; commit(); });
 }
@@ -1867,9 +1881,9 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#2b010b', 'Cherry sets the browser bar color');
   assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#d4193c', 'Cherry red accent');
   await pc.pg.keyboard.press('ArrowRight');
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'amber', 'arrow key: Amber');
-  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#150800', 'Amber sets the browser bar color');
-  assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#ff8c00', 'Amber orange accent');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'blaze', 'arrow key: Blaze');
+  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#141b45', 'Blaze sets the browser bar color');
+  assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#ff7a1a', 'Blaze orange accent');
   await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'arrow key: Liquid');
   await pc.pg.click('#theme-dialog button[value="done"]');

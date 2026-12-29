@@ -129,7 +129,7 @@ const AREAS = { work: ['💼', 'Work'], home: ['🏠', 'Home'], personal: ['🙂
 const AREA_KEYS = Object.keys(AREAS);
 const PROJECT_STATUS = { todo: 'Not started', doing: 'In progress', waiting: 'Waiting on someone', blocked: 'Blocked', done: 'Done' };
 const SINGLETONS = ['top3', 'focus', 'settings'];
-const THEMES = ['volcano', 'ember', 'nebula', 'cherry', 'amber', 'liquid', 'console', 'light'];
+const THEMES = ['volcano', 'ember', 'nebula', 'cherry', 'blaze', 'liquid', 'console', 'light'];
 // Ember became the default in v2 of the theme list. A device still on the old default (Liquid)
 // moves to Ember once; after that, whatever the person picks is kept.
 const SKIN_VERSION_KEY = 'secondbrain.skinv';
@@ -472,14 +472,14 @@ function renderHeader() {
 }
 
 // Skins live on data-skin (not data-theme: the Claude page sets data-theme on <html> itself).
-const THEME_NAMES = { liquid: 'Liquid', ember: 'Ember', volcano: 'Volcano', nebula: 'Nebula', cherry: 'Cherry', amber: 'Amber', console: 'Console', light: 'Light' };
-const THEME_ICONS = { liquid: '✦', ember: '◆', volcano: '▲', nebula: '◉', cherry: '●', amber: '✺', console: '☾', light: '☀' };
+const THEME_NAMES = { liquid: 'Liquid', ember: 'Ember', volcano: 'Volcano', nebula: 'Nebula', cherry: 'Cherry', blaze: 'Blaze', console: 'Console', light: 'Light' };
+const THEME_ICONS = { liquid: '✦', ember: '◆', volcano: '▲', nebula: '◉', cherry: '●', blaze: '✺', console: '☾', light: '☀' };
 const THEME_INFO = {
   volcano: 'Midnight navy with gold outlines, cream and lava orange, and a serif title. The default.',
   ember: 'Charcoal and orange, colors from an orange-and-black mech.',
   nebula: 'Black-navy with a glowing blue swirl, frosted glass cards and electric-blue accents.',
   cherry: 'Rich dark reds with glossy pill buttons, red glows at the edges and a blush-pink highlight.',
-  amber: 'Warm burnt orange with a glowing center, glossy orange pills and cream highlights.',
+  blaze: 'Deep navy and bright orange: orange light from the corners, glossy orange pills and orange titles.',
   liquid: 'Navy and pink glass with the sci-fi HUD frame.',
   console: 'Midnight-blue glass, like a game console menu.',
   light: 'Bright and clean, for daytime.',
@@ -498,14 +498,14 @@ function migrateDefaultSkin() {
 function applyTheme() {
   const t = THEMES.includes(state.settings.theme) ? state.settings.theme : 'volcano';
   document.documentElement.dataset.skin = t;
-  document.documentElement.toggleAttribute('data-rail', t === 'liquid' || t === 'ember' || t === 'volcano' || t === 'nebula' || t === 'cherry' || t === 'amber'); // side rail layout
+  document.documentElement.toggleAttribute('data-rail', t === 'liquid' || t === 'ember' || t === 'volcano' || t === 'nebula' || t === 'cherry' || t === 'blaze'); // side rail layout
   const btn = $('#theme-toggle');
   btn.textContent = THEME_ICONS[t];
   btn.title = `Theme: ${THEME_NAMES[t]}. Choose a theme`;
   btn.setAttribute('aria-label', btn.title);
   $$('#theme-options .theme-opt').forEach((o) => o.setAttribute('aria-checked', String(o.dataset.theme === t)));
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'console' ? '#071231' : t === 'ember' ? '#111215' : t === 'volcano' ? '#0d1a2c' : t === 'nebula' ? '#03060f' : t === 'cherry' ? '#2b010b' : t === 'amber' ? '#150800' : '#0d1040';
+  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'console' ? '#071231' : t === 'ember' ? '#111215' : t === 'volcano' ? '#0d1a2c' : t === 'nebula' ? '#03060f' : t === 'cherry' ? '#2b010b' : t === 'blaze' ? '#141b45' : '#0d1040';
 }
 
 // Theme picker: one card per theme with a small preview; choosing applies at once.
@@ -1148,11 +1148,12 @@ function renderDayline() {
   });
   const showNow = nowM >= from * 60 && nowM <= to * 60;
   track.style.setProperty('--lanes', lanes);
-  track.replaceChildren(
+  // replaceChildren turns null into the text "null", so leave the now-line out entirely when it's off the strip
+  track.replaceChildren(...[
     h('div', { class: 'dl-hours', 'aria-hidden': 'true' }, hours),
     h('ul', { class: 'dl-items', 'aria-label': "Today's timeline" }, pills),
     showNow ? setL(h('span', { class: 'dl-now', 'aria-hidden': 'true' }), nowM) : null,
-  );
+  ].filter(Boolean));
 
   const nBlocks = items.filter((i) => i.kind === 'block').length, nTasks = items.length - nBlocks;
   $('#dl-summary').textContent = items.length
@@ -1889,7 +1890,7 @@ async function wikiShow(title, others, reqId = ++wikiRequest) {
     },
   }, '🧠 Save to Brain');
   box.classList.add('res-in'); // results fade up in turn after the loading shimmer
-  box.replaceChildren(
+  box.replaceChildren(...[
     h('div', { class: 'wiki-main' }, img,
       h('div', {},
         h('h4', {}, str(data.title, 200) || title),
@@ -1900,7 +1901,7 @@ async function wikiShow(title, others, reqId = ++wikiRequest) {
     others && others.length ? h('ul', { class: 'wiki-more' },
       h('li', { class: 'muted small' }, 'Other matches:'),
       ...others.map((t) => h('li', {}, h('button', { type: 'button', onclick: () => wikiShow(t, null).catch(() => toast("Couldn't load that article")) }, t)))) : null,
-  );
+  ].filter(Boolean));
   openLink.href = pageUrl;
   openLink.hidden = false;
 }

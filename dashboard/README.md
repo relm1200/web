@@ -232,7 +232,7 @@ The first time, the app asks to *allow folder access*. Claude's prompt says the 
 
 The theme button in the menu (✦ / ☾ / ☀; **Theme** on phones) cycles through three looks:
 
-- **Amber**: warm burnt orange (#FFF4E6, #FFD5B3, #FFB166, #FF8C00, #CC5500, #8B3A00) with a glowing orange center, glossy orange pill buttons, cream highlights, serif titles and Nebula-style multi-color shortcut tiles (Calendar in orange).
+- **Blaze**: deep navy panels with bright orange, orange light pouring in from the corners, glossy orange pill buttons, orange card titles, serif titles and Nebula-style multi-color shortcut tiles (Calendar in orange).
 - **Cherry**: rich dark reds (#2B010B, #540012, #8F001A, #D4193C, #FF6B7A, #FFE7EA) with glossy pill buttons, red light glowing in from the edges, multi-color shortcut tiles like Nebula (Calendar in cherry red), and serif titles.
 - **Liquid** (default): pastel liquid-marble background, deep navy glass cards, serif headings, a pink accent and a left-hand menu rail on desktop and landscape tablets.
 - **Console**: the original midnight-blue look with a top menu bar.

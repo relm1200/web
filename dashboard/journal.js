@@ -217,10 +217,11 @@ function renderJournal() {
   const shown = list.slice(0, JR.limit);
   const groups = [];
   for (const e of shown) { const k = jrDayKey(e.at); if (!groups.length || groups[groups.length - 1].k !== k) groups.push({ k, items: [] }); groups[groups.length - 1].items.push(e); }
-  stream.replaceChildren(...groups.map((g) => h('section', { class: 'jr-day' },
+  stream.replaceChildren(...[...groups.map((g) => h('section', { class: 'jr-day' },
     h('h3', { class: 'jr-day-h' }, jrDayLabel(g.k), h('span', { class: 'muted small' }, ` · ${g.items.length} entr${g.items.length === 1 ? 'y' : 'ies'}`)),
     h('ul', { class: 'jr-list' }, ...g.items.map(jrEntry)))),
-  list.length > shown.length ? h('button', { type: 'button', class: 'ghost jr-more', onclick: () => { JR.limit += 30; renderJournal(); } }, `Show older entries (${list.length - shown.length} more)`) : null);
+  list.length > shown.length ? h('button', { type: 'button', class: 'ghost jr-more', onclick: () => { JR.limit += 30; renderJournal(); } }, `Show older entries (${list.length - shown.length} more)`) : null,
+  ].filter(Boolean));
   if (JR.fresh) {
     const li = stream.querySelector(`.jr-entry[data-id="${CSS.escape(JR.fresh)}"]`);
     if (li && !matchMedia('(prefers-reduced-motion: reduce)').matches) li.animate([{ opacity: 0, transform: 'translateY(-14px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
