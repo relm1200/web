@@ -196,6 +196,29 @@ Chips under the bar show what was understood. Tap a chip to keep those words as 
 
 Nothing is moved or rescheduled silently. Everything a rule changes is listed in **What they did**, with **Undo**. The switches sync between devices; the activity list stays on each device.
 
+## Family members
+
+Keep track of everyone's appointments, not just yours.
+
+- **Add people** with the *Family members…* link (on the Homeschool page, or *Edit family…* in any task). Each gets a name, an emoji and a colour.
+- **Whose is it:** in a task or appointment, the **For** row picks one or more people. In the add bar, type **@name**: `@Mia dentist Tue 3pm`. Their coloured dot shows on Today, the calendar and the "Your day" strip.
+- **Filter by person:** the *Who* chips beside the Today filters and the calendar's Tasks / Appointments / Lessons switches show only one person's items. Click the chip again to see everyone.
+- Reminders still come to this dashboard only. Nothing is sent to anyone else.
+
+## Homeschool
+
+Lesson plans and records for your daughter (or several students) on their own page.
+
+1. **Add the student**, and link her to the family list so the person filter covers her lessons too.
+2. **Add subjects:** the days each is taught, the minutes per lesson, and the lesson list. Paste a table of contents, one lesson per line. Lessons spread over the school days on their own.
+3. **Or import her schedule:** *Import schedule* takes a downloaded **CSV** (Excel → Save As → CSV), a calendar **.ics** file, a **PDF** with text in it, or pasted text. You check every row (date, subject, lesson) before anything is added. Missing subjects are created for you.
+4. **Each day:** tick lessons on the week grid, the **School today** card on Today, or the calendar. A lesson finished early counts today.
+5. **Plans change:** *Missed a day?* marks the day absent and slides every unfinished lesson to that subject's next school day. In a lesson, **Extend +1 day** repeats it and **Skip** pulls the rest forward. A banner offers to move lessons left behind. Everything has Undo.
+6. **Records keep themselves:** a day with a finished lesson counts as present, and its minutes count as hours. Click a day's mark to set ✓ present, ½ half day, ✕ absent or 🌴 day off (lessons skip days off). Add books to the **reading list**. Set **targets** (days and hours) and the school-year dates under the student's ⚙ settings. Choose **Print record** (or save as PDF) for a date range, or **CSV**.
+7. **Kid view:** big, colourful lesson cards for the tablet. She taps a card when she's done. It stays on after a reload. A grown-up **holds** *Hold to exit* for a second to leave.
+
+The dashboard only counts against the targets you enter. Check your own state's homeschool rules for what to keep.
+
 ## Projects: work, home, personal and family
 
 **Projects** is for things bigger than a quick to-do. Each project has:

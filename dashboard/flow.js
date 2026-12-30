@@ -149,6 +149,7 @@ function renderTaskSlicers(shown) {
   box.replaceChildren(h('span', { class: 'slicers-label muted small' }, 'Filter'),
     ...TS_DEFS.map(([k, label, title]) => h('button', { type: 'button', class: 'slicer' + (TS[k] ? ' active' : ''), 'aria-pressed': String(TS[k]), title,
       onclick: () => { TS[k] = !TS[k]; flowSet(TS_KEY, TS); renderTasks(); } }, label, h('span', { class: 'count' }, String(count[k])))),
+    ...(typeof personChips === 'function' ? personChips(() => renderTasks()) : []),
     slicersOn() ? h('button', { type: 'button', class: 'link slicers-clear', onclick: () => { TS.high = TS.stuck = TS.est = false; flowSet(TS_KEY, TS); renderTasks(); } }, `Clear filters (${shown} shown)`) : '');
   renderStuckStrip();
   renderOverdueOffer();
@@ -220,14 +221,15 @@ function renderProjFilters() {
 
 /* ---------------- Calendar: the legend is the filter ---------------- */
 const CAL_KEY = 'secondbrain.calKinds';
-const CAL_KINDS = [['task', '✓ Tasks'], ['appt', '🩺 Appointments'], ['event', '🕑 Events'], ['class', '🎓 Classes']];
-const CK = Object.assign({ task: true, appt: true, event: true, class: true }, flowGet(CAL_KEY, {}));
+const CAL_KINDS = [['task', '✓ Tasks'], ['appt', '🩺 Appointments'], ['event', '🕑 Events'], ['class', '🎓 Classes'], ['lesson', '📚 Lessons']];
+const CK = Object.assign({ task: true, appt: true, event: true, class: true, lesson: true }, flowGet(CAL_KEY, {}));
 const calShow = (k) => CK[k] !== false;
 function renderCalKinds() {
   const box = $('#cal-kinds');
   if (!box) return;
   box.replaceChildren(...CAL_KINDS.map(([k, label]) => h('button', { type: 'button', class: 'cal-kind k-' + k + (calShow(k) ? ' active' : ''), 'aria-pressed': String(calShow(k)),
-    title: (calShow(k) ? 'Hide ' : 'Show ') + label.slice(2).toLowerCase(), onclick: () => { CK[k] = !calShow(k); flowSet(CAL_KEY, CK); renderCalKinds(); renderCalendar(); } }, label)));
+    title: (calShow(k) ? 'Hide ' : 'Show ') + label.slice(2).toLowerCase(), onclick: () => { CK[k] = !calShow(k); flowSet(CAL_KEY, CK); renderCalKinds(); renderCalendar(); } }, label)),
+    ...(typeof personChips === 'function' ? personChips(() => { renderCalKinds(); renderCalendar(); }) : []));
 }
 
 /* ---------------- Insights: what held you up ---------------- */
@@ -310,6 +312,16 @@ function parseExtras(text) {
   // Project: +Garage, +"Kitchen remodel", or "to project Garage"
   take('proj', /(?:^|\s)\+("[^"]{1,60}"|[^\s"]{1,60})(?=\s)/, (m) => { const p = findProject(m[1]); if (!p) { ex.projMiss = m[1].replace(/"/g, ''); return false; } ex.proj = p; });
   take('proj', /(?:^|\s)(?:to|in|for)\s+project\s+("[^"]{1,60}"|\S{1,60})(?=\s)/i, (m) => { const p = findProject(m[1]); if (!p) { ex.projMiss = m[1].replace(/"/g, ''); return false; } ex.proj = p; });
+  // For: @Mia, @Me (family.js), several allowed
+  if (!QE.ignore.has('for') && typeof findPerson === 'function') {
+    const re = /(?:^|\s)@([A-Za-z][\w'-]{0,30})(?=[\s,.!?])/;
+    for (let i = 0, m; i < 6 && (m = s.match(re)); i++) {
+      const who = findPerson(m[1]);
+      if (!who) { ex.forMiss = m[1]; s = s.replace(m[0], ' ' + m[1] + ' '); break; }
+      (ex.for = ex.for || []).includes(who.id) || ex.for.push(who.id);
+      s = s.replace(m[0], ' ');
+    }
+  }
   // Waiting: "waiting on Sam", "waiting for Dr Lee", "waiting Sam"
   take('wait', /(?:^|\s)[Ww]aiting(?:\s+(?:on|for))?\s+([A-Za-z][\w'.-]*)(?:\s+([A-Z][\w'-]*))?(?=[\s,.!?])/, (m) => { ex.wait = m[2] ? m[1] + ' ' + m[2] : m[1]; });
   const labels = {
@@ -319,16 +331,18 @@ function parseExtras(text) {
     repeat: ex.repeat && '↻ ' + (REPEAT_OPTIONS.find((o) => o[0] === ex.repeat) || ['', ex.repeat])[1],
     proj: ex.proj && '📋 ' + ex.proj.title,
     wait: ex.wait && '⏳ Waiting on ' + ex.wait,
+    for: ex.for && typeof personLabel === 'function' && 'For ' + ex.for.map(personLabel).join(', '),
   };
   for (const [k, label] of Object.entries(labels)) if (label) chips.push({ key: k, label });
   const rest = s.replace(/\s+/g, ' ').trim().replace(/^[\s,.;:–-]+|[\s,;:–-]+$/g, '') || String(text).trim();
-  return { rest, ex, chips, any: chips.length > 0, miss: ex.projMiss || '' };
+  return { rest, ex, chips, any: chips.length > 0, miss: ex.projMiss || '', missFor: ex.forMiss || '' };
 }
 function qeChips(x) {
   const out = x.chips.map((c) => h('button', { type: 'button', class: 'qe-chip', title: 'Tap to keep these words as plain text', 'aria-label': `${c.label}. Remove`,
     onmousedown: (e) => e.preventDefault(), // keep focus in the input
     onclick: () => { QE.ignore.add(c.key); renderCaptureHint(); $('#capture-input').focus(); } }, c.label, h('span', { 'aria-hidden': 'true' }, ' ✕')));
   if (x.miss) out.push(h('span', { class: 'qe-chip miss' }, `No open project “${x.miss}”`));
+  if (x.missFor) out.push(h('span', { class: 'qe-chip miss' }, `No family member “${x.missFor}”. Add them under Family`));
   return out;
 }
 function applyQuickFlag(item, who) { setFlag(item, { k: 'wait', who, follow: dateKey(addDays(new Date(), 3)) }); }

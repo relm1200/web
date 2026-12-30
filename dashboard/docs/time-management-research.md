@@ -196,3 +196,77 @@ here is built yet.** The questions at the end need Keith's answers first.
    *Settled (Dec 30, 2026):* both symbols and words, with chips showing what was understood.
 9. *(Still open from round 2)* Is the work side just you, or will other people's tasks be tracked too?
 
+
+---
+
+# Research round 4: family appointments and homeschool lesson plans (Dec 30, 2026)
+
+Keith's request: track appointments for family members, and track his daughter's homeschool lesson plans.
+
+## Evidence
+
+28. **One colour per person beats one colour per category** on a family calendar. The question people ask of a family calendar is "whose is this?", and a person colour answers it at a glance. Keep a neutral colour for whole-family events, and add initials past about five people. ([Callie, "How to color-code a family calendar"](https://callie.so/blog/color-code-family-calendar))
+29. **Family calendars filter by person and allow several people on one event** (the parent driving plus the child going), with reminders for the people on it. ([Cozi Calendar](https://cozi.com/calendar); [Mazí family calendar](https://meetmazi.com/family-calendar); [Agendas family calendar](https://agendasapp.com/tools/family-calendar))
+30. **Homeschool planners share one core loop:** children → subjects (days taught, minutes) → a list of lessons spread over school days → check off. Several planners let you paste a curriculum's table of contents as the lesson list. ([Homeschool Planner, Microsoft Store](https://apps.microsoft.com/detail/9nkn7prml590); [Eduscena](https://eduscena.com/blog/eduscena-for-the-traditional); [Rigamaroo](https://rigamaroohq.com))
+31. **Missed days shift lessons forward instead of losing them.** "Missed a day?" moves every unfinished lesson to that subject's next school day, in order. Some planners also offer per-lesson *Extend* (another day) and *Skip*. ([Homeschul](https://homeschul.com/homeschool-lesson-planner-with-attendance-tracking); [Eduscena](https://eduscena.com/blog/eduscena-for-the-traditional); [HomeEd Planner Pro "Panic Button"](https://play.google.com/store/apps/details?id=com.nimscraze.homeed_planner_pro))
+32. **Records build themselves from checked lessons:** a checked lesson marks a school day and adds its minutes, with present / half day / absent marks. ([Homeschool Planner](https://apps.microsoft.com/detail/9nkn7prml590); [Homeschul](https://homeschul.com/homeschool-lesson-planner-with-attendance-tracking))
+33. **What the law asks varies widely by US state.** Some states ask for nothing. Indiana asks for a daily attendance record (180 days recommended). New York asks for 900 hours (grades 1–6) or 990 hours (7–12), an IHIP and quarterly reports. Pennsylvania asks for a portfolio with a reading log by title and work samples. A sensible default anywhere is days or hours taught, subjects covered, a reading list and a few dated work samples. ([EveryHomeschool record-keeping guide](https://everyhomeschool.com/guides/homeschool-record-keeping-2026), citing 8 NYCRR §100.10, 24 P.S. §13-1327.1 and the IDOE help sheet; [PencilGo by-state table](https://pencilgo.com/homeschool-records/by-state); [Porchlight attendance table](https://porchlight.school/homeschool-attendance-requirements)) The dashboard must not claim to give legal advice. It should only count against targets Keith types in.
+34. **Child view:** some planners have a simple "kid mode" showing one child's day as big cards to check off, with a held button for the adult to leave. ([Homeschool Planner](https://apps.microsoft.com/detail/9nkn7prml590))
+
+## What the dashboard has now (gap check)
+
+- **Appointments** are tasks with an `appt` block: type (routine or medical), with whom (the provider), place, duration, travel, prep list and two reminders. **There is no "for whom" field.** The Family *area* exists, but it is an area, not a person: "Mom's dentist" and "daughter's check-up" look the same.
+- **People** exist only inside Projects (project people and step "who"). There is no shared family member list and no per-person colour.
+- **School** (school.js) imports a *dated* class calendar (classes, exams, due dates, breaks). That fits a school that publishes dates. Homeschool lessons are a *sequence* (Math lesson 1, 2, 3…) that the parent spreads over days and that slides when a day is missed, so the importer doesn't fit.
+- **Insights, the calendar, flags and quick entry** (round 3) could all be reused for both features.
+
+## Proposal
+
+**A. Family members (shared by everything).** A small list of people, each with a name, a colour from a theme-safe palette and an emoji or initial, edited once. "Me" is always first.
+- Appointments and tasks get a **For** field (one or more people). The calendar, the "Your day" strip and appointment chips show a person dot in that colour.
+- A **person filter** on the calendar and Today, beside the round 3 slicers.
+- Quick entry: "@Mia dentist Tue 3pm" sets For.
+- Reminders still come to this dashboard (one user). Nothing is sent to other people.
+
+**B. Homeschool page** (new page in the menu, own icon).
+- **Students** (your daughter; more can be added later) → **subjects** (name, colour, days taught, minutes per lesson) → **lessons** (a list; paste a table of contents, one per line).
+- **Plan:** lessons are spread over each subject's school days from a start date, skipping days off and breaks you mark.
+- **Today:** a "School today" card on the Today page and her lessons on the "Your day" strip. Check off with optional notes and score.
+- **Missed a day?** moves unfinished lessons to the next school day in order, with Undo. Per-lesson Extend and Skip.
+- **Records:** attendance (present / half / absent, set automatically when a lesson is checked), hours by subject, reading list by title, and a progress meter against days or hours targets you type. Printable, or save as PDF, by date range.
+- Uses the existing calendar, Insights (lessons done per week), flags (a lesson can wait on supplies) and sync.
+
+**Not proposed:** grades, GPA or transcripts unless asked; AI-written lesson plans; anything that claims to know a state's rules.
+
+## Open questions for Keith (round 4)
+
+18. Family members on appointments: a person colour dot plus a person filter (evidence 28–29), or only a "For" name with no colours?
+   *Settled (Dec 30, 2026):* a colour per person, a person filter and @Name in quick entry.
+19. Lesson plans: subject lesson lists spread over school days that slide when a day is missed (evidence 30–31), or simple dated lesson entries typed one by one?
+   *Settled (Dec 30, 2026):* subject lesson lists spread over school days, with Missed a day, Extend and Skip.
+20. Records: attendance and hours only, also a reading list and work samples, or no records? Which state, so the targets can be pre-filled for you to confirm?
+   *Settled (Dec 30, 2026):* attendance, hours and a reading list, with a printable record. No state named, so the day and hour targets are typed in by Keith.
+21. Where should homeschool live: its own page plus a "School today" card on Today, or only inside Calendar/Projects? Should there be a simple view your daughter can use on the tablet?
+   *Settled (Dec 30, 2026):* its own page, a School today card on Today, lessons on the calendar, and a kid view for the tablet.
+
+*Added during the build (Dec 30, 2026):* Keith can download his daughter's schedule, so the Homeschool page also **imports a schedule** (CSV, calendar .ics, PDF or pasted text). Every row is checked in a review step before it's added: dated rows keep their day and undated rows join the subject's lesson list.
+
+## Round 5: outside calendars (Google Calendar and iCalendar)
+
+Keith asked: "Is there a way to pull in Google calendar events and Icalendar file to pull in calendar feeds".
+
+### Evidence and constraints
+
+35. **Google Calendar API** offers read-only scopes (`calendar.readonly`, `calendar.events.readonly`), so the dashboard can list events without being able to change anything. Source: https://developers.google.com/workspace/calendar/api/auth
+36. **The dashboard already has Google sign-in** (the Entertainment tab's YouTube connection, an access token kept in memory only). The same client ID can ask for a calendar scope separately, so YouTube users aren't asked for calendar access unless they choose it.
+37. **iCalendar (RFC 5545)** is the common file format for calendar exports, and the dashboard already reads it for the class calendar and the homeschool importer (`scICS` in school.js). Source: https://www.rfc-editor.org/rfc/rfc5545
+38. **Feed links (webcal:// or https://…ics) can't be read directly from a web page**: most calendar servers don't allow cross-site reads, so a browser-only app would need a relay server. Adding a feed to Google Calendar ("From URL") and reading it through the API avoids that. Google refreshes those feeds on its own schedule, not instantly. Source: https://support.google.com/calendar/answer/37100
+
+### Open questions for Keith (round 5)
+
+22. Google Calendar: read-only sync, two-way sync, or a one-time import?
+   *Settled (Dec 30, 2026):* read-only sync. Sign in, choose calendars, events refresh on their own, and nothing is changed in Google.
+23. iCalendar: upload a .ics file, subscribe through Google, or subscribe to a feed link directly (Docker relay)?
+   *Settled (Dec 30, 2026):* upload a .ics file, with a review step.
+24. Outside events: show them as read-only items, or copy them into tasks?
+   *Settled (Dec 30, 2026):* show them as read-only items with a source badge, not copied. "Make a task" turns one into a task when wanted.

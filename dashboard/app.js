@@ -155,6 +155,45 @@ const AUTO_RULES = ['follow', 'unblock', 'close', 'overdue'];
 function normAuto(a) { return Object.fromEntries(AUTO_RULES.map((k) => [k, !(a && a[k] === false)])); }
 const flagParts = (x) => ({ ...((f) => (f ? { flag: f } : {}))(normFlag(x.flag)), ...((hl) => (hl.length ? { held: hl } : {}))(normHeld(x.held)) });
 
+/* Family members (family.js) and homeschool (homeschool.js). Colours are fixed hues that read on
+   every theme; "me" is the dashboard's owner and is never stored as a person. */
+const PERSON_COLORS = { blue: '#74a6ff', green: '#2fd08a', amber: '#ffbe3d', pink: '#f58bbf', violet: '#b48cff', teal: '#3cc9c0', coral: '#ff7b6b', slate: '#9aa7bd' };
+const PERSON_COLOR_KEYS = Object.keys(PERSON_COLORS);
+const HS_MARKS = { present: ['✓', 'Present'], half: ['½', 'Half day'], absent: ['✕', 'Absent'], off: ['🌴', 'Day off'] };
+const FOR_RE = /^(me|[\w-]{1,64})$/;
+function normHsItem(x, isDate) {
+  const s = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+  const id = typeof x.id === 'string' && x.id ? x.id.slice(0, 64) : uid();
+  const base = { id, t: x.t, createdAt: Number.isFinite(x.createdAt) ? x.createdAt : Date.now(), updatedAt: Number.isFinite(x.updatedAt) ? x.updatedAt : 0 };
+  const ref = (v) => (typeof v === 'string' && /^[\w-]{1,64}$/.test(v) ? v : '');
+  const col = (v) => (PERSON_COLORS[v] ? v : 'blue');
+  if (x.t === 'stu') {
+    if (!s(x.name, 40)) return null;
+    return { ...base, name: s(x.name, 40), emoji: s(x.emoji, 8), color: col(x.color), fam: ref(x.fam), goalDays: clampInt(x.goalDays, 0, 400, 180), goalHours: clampInt(x.goalHours, 0, 2000, 0),
+      from: isDate(x.from) ? x.from : '', to: isDate(x.to) ? x.to : '' };
+  }
+  if (x.t === 'sub') {
+    if (!s(x.name, 60) || !ref(x.stu)) return null;
+    const days = [...new Set((Array.isArray(x.days) ? x.days : []).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort();
+    return { ...base, stu: x.stu, name: s(x.name, 60), color: col(x.color), days: days.length ? days : [1, 2, 3, 4, 5], mins: clampInt(x.mins, 5, 600, 30),
+      start: isDate(x.start) ? x.start : '', order: clampInt(x.order, 0, 999, 0) };
+  }
+  if (x.t === 'les') {
+    if (!s(x.title, 160) || !ref(x.sub)) return null;
+    return { ...base, sub: x.sub, n: clampInt(x.n, 0, 99999, 0), title: s(x.title, 160), date: isDate(x.date) ? x.date : '', done: !!x.done,
+      doneAt: Number.isFinite(x.doneAt) ? x.doneAt : 0, skip: !!x.skip, mins: clampInt(x.mins, 0, 600, 0), note: s(x.note, 200), score: s(x.score, 20) };
+  }
+  if (x.t === 'day') {
+    if (!ref(x.stu) || !isDate(x.date) || !(x.mark in HS_MARKS)) return null;
+    return { ...base, stu: x.stu, date: x.date, mark: x.mark, note: s(x.note, 120) };
+  }
+  if (x.t === 'book') {
+    if (!ref(x.stu) || !s(x.title, 160)) return null;
+    return { ...base, stu: x.stu, title: s(x.title, 160), by: s(x.by, 80), date: isDate(x.date) ? x.date : '', sub: ref(x.sub) };
+  }
+  return null;
+}
+
 function normAppt(a) {
   if (!a || typeof a !== 'object') return null;
   const s = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
@@ -167,7 +206,7 @@ function normAppt(a) {
 }
 const REPEAT_VALUES = REPEAT_OPTIONS.map((o) => o[0]);
 // Synced data: lists merge item by item; these single objects merge as a whole.
-const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources', 'projects', 'mapnodes', 'yttopics', 'journal', 'school'];
+const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources', 'projects', 'mapnodes', 'yttopics', 'journal', 'school', 'family', 'hs'];
 // Mind maps (mindmap.js): which maps exist, and the colors your own bubbles can have
 const MAP_KINDS = ['all', 'research', 'tasks', 'projects'];
 const MAP_COLORS = ['pink', 'blue', 'green', 'amber', 'violet', 'teal'];
@@ -211,7 +250,7 @@ function defaults() {
   const today = dateKey();
   return {
     version: SCHEMA_VERSION,
-    tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [], mapnodes: [], yttopics: [], journal: [], school: [],
+    tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [], mapnodes: [], yttopics: [], journal: [], school: [], family: [], hs: [],
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
     settings: { theme: 'noir', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq(), dayHours: 8, auto: normAuto() },
@@ -244,6 +283,7 @@ function normalize(raw) {
     est: clampInt(x.est, 0, 2400, 0), // optional time estimate, in minutes
     ...((a) => (a ? { appt: a } : {}))(normAppt(x.appt)),
     ...flagParts(x),
+    ...((f) => (f.length ? { for: f } : {}))([...new Set((Array.isArray(x.for) ? x.for : []).filter((v) => typeof v === 'string' && FOR_RE.test(v)))].slice(0, 8)),
   });
   d.schedule = arr(raw.schedule, (x) => isDate(x.date) && /^\d{2}:\d{2}$/.test(x.time) && {
     id: id(x), date: x.date, time: x.time, label: str(x.label, 120), updatedAt: num(x.updatedAt, 0),
@@ -312,6 +352,11 @@ function normalize(raw) {
     title: str(x.title, 140).trim(), kind: SCHOOL_KINDS[x.kind] ? x.kind : 'event', place: str(x.place, 120), area: AREA_KEYS.includes(x.area) ? x.area : '',
     updatedAt: num(x.updatedAt, 0),
   }).slice(0, 3000);
+  d.family = arr(raw.family, (x) => str(x.name).trim() && {
+    id: id(x), name: str(x.name, 40).trim(), emoji: str(x.emoji, 8).trim(), color: PERSON_COLORS[x.color] ? x.color : 'blue',
+    createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0),
+  }).slice(0, 20);
+  d.hs = arr(raw.hs, (x) => normHsItem(x, isDate)).slice(0, 8000);
   d.yttopics = arr(raw.yttopics, (x) => str(x.name).trim() && {
     id: id(x), name: str(x.name, 40).trim(),
     terms: (Array.isArray(x.terms) ? x.terms : []).map((t) => str(t, 60).trim()).filter(Boolean).slice(0, 12),
@@ -518,7 +563,7 @@ function withUndo(msg, keys, fn, extra) {
 }
 
 /* ---------------- Views / navigation ---------------- */
-const VIEWS = ['today', 'calendar', 'projects', 'mindmap', 'brain', 'journal', 'insights', 'entertainment', 'clips', 'music', 'youtube', 'research', 'itlab', 'files'];
+const VIEWS = ['today', 'calendar', 'projects', 'homeschool', 'mindmap', 'brain', 'journal', 'insights', 'entertainment', 'clips', 'music', 'youtube', 'research', 'itlab', 'files'];
 function showView() {
   const name = location.hash.slice(1);
   const view = VIEWS.includes(name) ? name : 'today';
@@ -526,6 +571,7 @@ function showView() {
   // Watch & Play, Videos, Music and YouTube share the Entertainment menu item (ent.js)
   const navView = typeof ENT_GROUP !== 'undefined' && ENT_GROUP.includes(view) ? 'entertainment' : view;
   $$('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.view === navView));
+  if (view === 'homeschool' && typeof renderHomeschool === 'function') renderHomeschool();
   if (typeof animateView === 'function') animateView(view); // motion.js: cards rise in
 }
 
@@ -685,7 +731,7 @@ function renderTasks() {
   const today = dateKey();
   const rank = { high: 0, normal: 1, low: 2 };
   const inArea = (t) => !taskArea || t.area === taskArea;
-  const sliced = (t) => typeof taskSlicerOk !== 'function' || taskSlicerOk(t); // filter bar (flow.js)
+  const sliced = (t) => (typeof taskSlicerOk !== 'function' || taskSlicerOk(t)) && (typeof personOk !== 'function' || personOk(t)); // filter bar (flow.js), person (family.js)
   const items = scoped(state.tasks).filter((t) => inArea(t) && sliced(t) && taskMatches(t, taskFilter, today));
   if (taskFilter === 'done') items.sort((a, b) => b.doneAt - a.doneAt);
   else items.sort((a, b) => rank[a.priority] - rank[b.priority] || (a.due || '9999').localeCompare(b.due || '9999') || a.createdAt - b.createdAt);
@@ -700,6 +746,7 @@ function renderTasks() {
       }),
       h('span', { class: 'prio ' + t.priority, title: cap(t.priority) + ' priority' }),
       taskTitle(t),
+      typeof personDots === 'function' ? personDots(t) : null,
       !t.done && typeof flagBadge === 'function' ? flagBadge(t, 't:' + t.id) : null,
       areaTag(t.area),
       apptChip(t),
@@ -746,7 +793,7 @@ function fmtEst(m) {
 function estOptions() { return EST_VALUES.map((v) => h('option', { value: String(v) }, v ? fmtEst(v) : 'No estimate')); }
 
 /* ---------------- Tasks: create / edit ---------------- */
-function newTask({ text, due = '', time = '', priority = 'normal', remind, repeat = '', area = '', est = 0, appt = null }, settings = state.settings) {
+function newTask({ text, due = '', time = '', priority = 'normal', remind, repeat = '', area = '', est = 0, appt = null, for: who = [] }, settings = state.settings) {
   if ((time || repeat) && !due) due = dateKey(); // a time or a repeat with no date means today
   const t = {
     id: uid(), text: String(text).trim().slice(0, 200), due, time: due && TIME_RE.test(time) ? time : '',
@@ -758,6 +805,8 @@ function newTask({ text, due = '', time = '', priority = 'normal', remind, repea
   };
   const a = normAppt(appt);
   if (a) t.appt = a;
+  const f = (Array.isArray(who) ? who : []).filter((v) => typeof v === 'string' && FOR_RE.test(v)).slice(0, 8);
+  if (f.length) t.for = f;
   armReminder(t, settings);
   return t;
 }
@@ -909,6 +958,7 @@ function openTask(id, reschedule) {
   $('#te-est').value = String(t.est || 0);
   $('#te-skip').hidden = !(t.repeat && t.due && !t.done);
   if (typeof renderTeFlag === 'function') renderTeFlag(t);
+  if (typeof renderTeFor === 'function') renderTeFor(t);
   updateTaskHint();
   $('#task-dialog').showModal();
   (reschedule ? $('#te-due') : $('#te-text')).focus();
@@ -960,6 +1010,7 @@ function saveTaskFromDialog() {
   t.priority = PRIORITIES.includes($('#te-priority').value) ? $('#te-priority').value : 'normal';
   t.area = AREA_KEYS.includes($('#te-area').value) ? $('#te-area').value : '';
   t.est = clampInt(Number($('#te-est').value), 0, 2400, 0);
+  if (typeof readTeFor === 'function') { const f = readTeFor(); if (f.length) t.for = f; else delete t.for; } // family.js
   const remind = Number($('#te-remind').value);
   t.remind = REMIND_VALUES.includes(remind) ? remind : -1;
   if (teAppt) t.appt = normAppt(readApptFields()); else delete t.appt;
@@ -1293,7 +1344,7 @@ function daylineItems(day = dateKey()) {
     if (!t.appt) { items.push({ kind: 'task', label: t.text, time: t.time, start, end: start + 30, flagged: !!t.flag }); return; }
     const a = t.appt;
     if (a.travel) items.push({ kind: 'travel', label: 'Travel', time: minToTime(start - a.travel), start: start - a.travel, end: start });
-    items.push({ kind: 'appt', label: APPT_TYPES[a.type][0] + ' ' + t.text, time: t.time, start, end: start + a.dur, leave: a.travel ? start - a.travel : null, name: t.text });
+    items.push({ kind: 'appt', label: APPT_TYPES[a.type][0] + ' ' + (typeof personPrefix === 'function' ? personPrefix(t) : '') + t.text, time: t.time, start, end: start + a.dur, leave: a.travel ? start - a.travel : null, name: t.text });
   });
   scoped(state.school).filter((x) => x.date === day && x.time && x.kind !== 'break').forEach((x) => {
     const start = toMin(x.time), end = x.end ? Math.max(start + 15, toMin(x.end)) : start + 50;
@@ -1475,7 +1526,7 @@ function renderCaptureHint() {
   const p = parseQuick(x ? x.rest : text);
   let what = describeQuick(p);
   if (x && x.ex.proj) what = `Step in “${x.ex.proj.title}”${p.kind !== 'note' && (p.due || p.date) ? ' due ' + quickDayLabel(p.due || p.date) : ''}`;
-  else if (x && (x.ex.priority || x.ex.est || x.ex.repeat || x.ex.wait) && p.kind === 'event') what = `Task due ${quickDayLabel(p.date)} at ${formatTime(p.time)} · “${p.label}”`;
+  else if (x && (x.ex.priority || x.ex.est || x.ex.repeat || x.ex.wait || x.ex.for) && p.kind === 'event' && !apptKind(p.label)) what = `Task due ${quickDayLabel(p.date)} at ${formatTime(p.time)} · “${p.label}”`;
   else if (x && x.any && p.kind === 'note') what = 'Task · “' + (x.rest.charAt(0).toUpperCase() + x.rest.slice(1)) + '”';
   hint.replaceChildren('Adds as: ' + what, ...(x && typeof qeChips === 'function' ? qeChips(x) : []));
   hint.classList.add('on');
@@ -1605,14 +1656,15 @@ function renderCalendar() {
     const d = addDays(start, i);
     const key = dateKey(d);
     const show = (k) => typeof calShow !== 'function' || calShow(k); // legend slicer (flow.js)
-    const tasks = tasksOn(key).filter((t) => show(t.appt ? 'appt' : 'task'));
+    const tasks = tasksOn(key).filter((t) => show(t.appt ? 'appt' : 'task') && (typeof personOk !== 'function' || personOk(t)));
     const blocks = show('event') ? blocksOn(key) : [];
     const items = [
       ...tasks.map((t) => h('span', {
         class: `cal-item ${t.priority}${t.done ? ' done' : ''}`, draggable: 'true', title: t.text,
         onclick: (e) => { e.stopPropagation(); calSelected = key; renderCalendar(); openTask(t.id); },
         ondragstart: (e) => { e.dataTransfer.setData('text/plain', t.id); e.dataTransfer.effectAllowed = 'move'; },
-      }, t.text)),
+      }, typeof personDots === 'function' ? personDots(t, true) : null, t.text)),
+      ...(typeof hsCalItems === 'function' && show('lesson') ? hsCalItems(key) : []), // homeschool.js
       ...blocks.map((b) => h('span', { class: 'cal-item block', title: `${formatTime(b.time)} ${b.label}` }, `${formatTime(b.time)} ${b.label}`)),
       ...(show('class') ? scoped(state.school) : []).filter((x) => x.date === key).map((x) => h('span', { class: 'cal-item school ' + x.kind, title: (x.time ? formatTime(x.time) + ' ' : '') + x.title },
         SCHOOL_KINDS[x.kind][0] + ' ' + x.title)),
@@ -2641,6 +2693,8 @@ function renderBadges() {
 
 function renderAll() {
   renderHeader();
+  if (typeof renderHomeschool === 'function') renderHomeschool(); // homeschool.js
+  if (typeof renderKid === 'function') renderKid();
   renderScope();
   renderTop3();
   renderTasks();
@@ -2783,12 +2837,13 @@ function init() {
     const label = p && p.kind !== 'note' ? p.label : body.charAt(0).toUpperCase() + body.slice(1);
     const dayOf = (q) => (q && q.kind === 'event' ? q.date : q && q.kind === 'task' ? q.due : '');
     const ak = p && p.kind !== 'note' ? (kind === 'appt' ? apptKind(p.label) || 'routine' : p.kind === 'event' ? apptKind(p.label) : '') : (kind === 'appt' ? apptKind(text) || 'routine' : '');
-    const taskish = ex.priority || ex.est || ex.repeat || ex.wait || kind === 'task';
+    const taskish = ex.priority || ex.est || ex.repeat || ex.wait || ex.for || kind === 'task';
+    if (ex.for && !ex.area && ex.for.some((v) => v !== 'me')) ex.area = 'family'; // someone else's: a family item
     if (ex.proj && typeof addQuickStep === 'function') {
       addQuickStep(ex.proj, label, dayOf(p), ex);
     } else if (ak) {
       const due = dayOf(p);
-      const t = newTask({ text: label, due, time: p ? p.time || '' : '', remind: due ? 60 : -1, area: ex.area, est: ex.est, priority: ex.priority, repeat: ex.repeat,
+      const t = newTask({ text: label, due, time: p ? p.time || '' : '', remind: due ? 60 : -1, area: ex.area, est: ex.est, priority: ex.priority, repeat: ex.repeat, for: ex.for,
         appt: { type: ak, prep: ak === 'medical' ? APPT_MED_PREP.map((y) => ({ t: y })) : [] } });
       if (ex.wait && typeof applyQuickFlag === 'function') applyQuickFlag(t, ex.wait);
       state.tasks.push(t);
@@ -2800,7 +2855,7 @@ function init() {
       toast(`Added to ${quickDayLabel(p.date)} at ${formatTime(p.time)}`);
     } else if ((p && p.kind !== 'note') || taskish || (x && x.any)) {
       const due = dayOf(p);
-      const t = newTask({ text: label, due, time: p ? p.time || '' : '', area: ex.area, est: ex.est, priority: ex.priority, repeat: ex.repeat });
+      const t = newTask({ text: label, due, time: p ? p.time || '' : '', area: ex.area, est: ex.est, priority: ex.priority, repeat: ex.repeat, for: ex.for });
       if (ex.wait && typeof applyQuickFlag === 'function') applyQuickFlag(t, ex.wait);
       state.tasks.push(t);
       toast((t.due ? `Task added for ${quickDayLabel(t.due)}` : 'Task added') + (t.flag ? ` · ${FLAG_KINDS[t.flag.k][1].toLowerCase()}${t.flag.who ? ' ' + t.flag.who : ''}` : ''));

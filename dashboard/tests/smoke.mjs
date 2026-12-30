@@ -2135,6 +2135,137 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   });
 }
 
+// ---------------- Family members and homeschool (family.js, homeschool.js) ----------------
+{
+  await page.goto(pageUrl + '#today');
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+  // the model is checked on load: junk is dropped, limits hold
+  const nf = await page.evaluate(() => normalize({ family: [{ id: 'f', name: 'A'.repeat(80), color: 'nope' }, { name: '' }], tasks: [{ id: 'x', text: 'x', for: ['me', 'bad id!', 'f'] }],
+    hs: [{ id: 'h1', t: 'stu', name: 'Kid' }, { id: 'h2', t: 'sub', stu: 'h1', name: 'Math', days: [9, 1] }, { id: 'h3', t: 'weird' }] }));
+  assert.equal(nf.family.length, 1, 'nameless people are dropped');
+  assert.equal(nf.family[0].name.length, 40, 'names are capped');
+  assert.ok(await page.evaluate((c) => PERSON_COLOR_KEYS.includes(c), nf.family[0].color), 'unknown colours fall back');
+  assert.deepEqual(nf.tasks[0].for, ['me', 'f'], 'bad ids are dropped from For');
+  assert.equal(nf.hs.length, 2, 'unknown homeschool items are dropped');
+  assert.deepEqual(nf.hs[1].days, [1], 'bad weekdays are dropped');
+
+  // family dialog: add two people
+  await page.evaluate(() => openFamily());
+  for (const [e, n] of [['👧', 'Mia'], ['👵', 'Nana']]) { await page.fill('#fam-emoji', e); await page.fill('#fam-name', n); await page.press('#fam-name', 'Enter'); }
+  assert.equal(await page.locator('#fam-list .fam-row').count(), 2, 'two people listed');
+  await page.click('#fam-done');
+  const mia = await page.evaluate(() => state.family.find((p) => p.name === 'Mia').id);
+  assert.notEqual(await page.evaluate(() => state.family[0].color), await page.evaluate(() => state.family[1].color), 'each person gets a different colour');
+
+  // @Name in the add bar makes it theirs and shows a For chip
+  await page.fill('#capture-input', '@mi FamDentist tomorrow 3pm');
+  assert.match(await page.textContent('#capture-hint'), /For 👧 Mia/, 'For chip in the preview');
+  await page.press('#capture-input', 'Enter');
+  await page.fill('#capture-input', '@Zed FamNobody');
+  assert.match(await page.textContent('#capture-hint'), /No family member “Zed”/, 'unknown names are flagged');
+  await page.fill('#capture-input', '');
+  const fd = await page.evaluate(() => state.tasks.find((t) => t.text === 'FamDentist'));
+  assert.deepEqual(fd.for, [mia], 'quick entry sets For');
+  assert.equal(fd.area, 'family', 'someone else’s item lands in Family');
+  await page.evaluate(() => { state.tasks.push(newTask({ text: 'FamMine', due: dateKey() })); commit(); });
+
+  // the person filter on Today and dots on the rows
+  await page.evaluate(() => { setPersonFilter(state.family.find((p) => p.name === 'Mia').id); renderAll(); });
+  await page.click('#task-filters [data-filter="all"]');
+  const visible = await page.locator('#task-list').textContent();
+  assert.ok(!visible.includes('FamMine'), 'my own tasks hidden when filtering by Mia');
+  await page.evaluate(() => { setPersonFilter(personFilter); renderAll(); });
+  assert.equal(await page.evaluate(() => personOk(state.tasks.find((t) => t.text === 'FamMine'))), true, 'filter cleared');
+
+  // task editor For row round-trips
+  await page.evaluate(() => openTask(state.tasks.find((t) => t.text === 'FamMine').id));
+  await page.locator('#te-for .for-chip', { hasText: 'Nana' }).click();
+  await page.click('#task-edit-form button[type=submit]');
+  assert.deepEqual(await page.evaluate(() => state.tasks.find((t) => t.text === 'FamMine').for), [await page.evaluate(() => state.family.find((p) => p.name === 'Nana').id)], 'For saved from the editor');
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+
+  // homeschool: student, subject spread over school days only
+  await page.goto(pageUrl + '#homeschool');
+  assert.ok(await page.locator('.hs-setup').isVisible(), 'setup card first');
+  await page.selectOption('#hs-new-fam', mia);
+  await page.fill('#hs-new-name', 'Mia');
+  await page.click('.hs-setup-form button[type=submit]');
+  const plan = await page.evaluate(() => {
+    const stu = curStudent();
+    const sub = { id: 'hsm', t: 'sub', stu: stu.id, name: 'HsMath', color: 'blue', days: [2, 4], mins: 40, start: '', order: 0, createdAt: 1 };
+    state.hs.push(sub); addLessons(sub, ['L1', 'L2', 'L3', 'L4']); commit();
+    return lessonsOf('hsm').map((l) => l.date);
+  });
+  assert.ok(plan.every((d) => [2, 4].includes(new Date(d + 'T12:00').getDay())), 'lessons only on Tue/Thu');
+  assert.deepEqual([...plan].sort(), plan, 'in order');
+  // a day off is skipped by Missed a day; extend and skip shift the rest
+  const shifted = await page.evaluate(() => { const before = lessonsOf('hsm').map((l) => l.date); missedDay(curStudent().id, before[0]); return [before, lessonsOf('hsm').map((l) => l.date)]; });
+  assert.equal(shifted[1][0], shifted[0][1], 'missed day: everything slides one school day');
+  assert.equal(await page.evaluate(() => dayMark(curStudent().id, lessonsOf('hsm')[0].date)), '', 'new first day not marked');
+  await page.click('#undo-btn');
+  const afterUndo = await page.evaluate(() => lessonsOf('hsm').map((l) => l.date));
+  assert.deepEqual(afterUndo, shifted[0], 'Undo puts the plan back');
+  const ext = await page.evaluate(() => { const l = lessonsOf('hsm')[1]; const d = lessonsOf('hsm').map((x) => x.date); extendLesson(l); return [d, lessonsOf('hsm').map((x) => x.date)]; });
+  assert.equal(ext[1][1], ext[0][2], 'extend: the lesson takes the next school day');
+  const sk = await page.evaluate(() => { const d = lessonsOf('hsm').map((x) => x.date); skipLesson(lessonsOf('hsm')[1]); return [d, lessonsOf('hsm').map((x) => x.date), lessonsOf('hsm')[1].skip]; });
+  assert.ok(sk[2], 'skipped');
+  assert.equal(sk[1][2], sk[0][1], 'skip pulls later lessons back');
+
+  // checking a lesson counts the day and its minutes; early lessons count today
+  const rec = await page.evaluate(() => { const l = lessonsOf('hsm')[0]; checkLesson(l, true); const stu = curStudent(); const t = tally(stu, '2000-01-01', '2100-01-01'); return [l.date === dateKey(), dayMark(stu.id, dateKey()), t.hours, t.days]; });
+  assert.deepEqual(rec, [true, 'present', 40 / 60, 1], 'present, hours and days counted');
+  await page.evaluate(() => cycleMark(curStudent().id, dateKey()));
+  assert.equal(await page.evaluate(() => dayMark(curStudent().id, dateKey())), 'present', 'first click stores present');
+  await page.evaluate(() => cycleMark(curStudent().id, dateKey()));
+  assert.equal(await page.evaluate(() => tally(curStudent(), '2000-01-01', '2100-01-01').days), 0.5, 'half day counts ½');
+
+  // School today card on Today, lessons on the calendar (respecting the person filter)
+  await page.goto(pageUrl + '#today');
+  assert.ok(await page.locator('#hs-today-card').isVisible(), 'School today card shows');
+  assert.match(await page.textContent('#hs-today'), /Mia/);
+  const calDay = await page.evaluate(() => lessonsOf('hsm').find((l) => !l.done && !l.skip).date);
+  assert.ok(await page.evaluate((k) => hsCalItems(k).length, calDay) > 0, 'lessons on the calendar');
+  assert.equal(await page.evaluate((k) => { setPersonFilter(state.family.find((p) => p.name === 'Nana').id); const n = hsCalItems(k).length; setPersonFilter(personFilter); return n; }, calDay), 0, 'hidden for another person');
+
+  // import: CSV with dates, and pasted text with a date header
+  const csvRows = await page.evaluate(() => impFromCSV('Date,Course,Assignment,Minutes\n2027-02-01,Science,Seeds and roots,45\n2027-02-02,Reading,Chapter 2,\n,HsMath,Lesson 99,', ['HsMath']));
+  assert.equal(csvRows.length, 3, 'three CSV rows');
+  assert.deepEqual([csvRows[0].date, csvRows[0].subject, csvRows[0].title, csvRows[0].mins], ['2027-02-01', 'Science', 'Seeds and roots', 45], 'CSV columns guessed');
+  assert.equal(csvRows[2].date, '', 'undated row stays undated');
+  const txt = await page.evaluate(() => impFromLines(['Monday, February 8, 2027', 'Math: Lesson 12 Fractions', 'Reading - Chapter 3', 'Tue Feb 9 2027', 'Science: Leaves 30 min'], []));
+  assert.deepEqual(txt.map((r) => [r.date, r.subject]), [['2027-02-08', 'Math'], ['2027-02-08', 'Reading'], ['2027-02-09', 'Science']], 'a date line carries to the lines under it');
+  assert.equal(txt[2].mins, 30, 'minutes read from text');
+  await page.goto(pageUrl + '#homeschool');
+  await page.setInputFiles('#hs-file', { name: 'week.csv', mimeType: 'text/csv', buffer: Buffer.from('Date,Subject,Lesson\n2027-03-01,Art,Color wheel\n2027-03-03,Art,Shading\n') });
+  await page.waitForSelector('.hs-imp-row:not(.head)');
+  assert.equal(await page.locator('.hs-imp-row:not(.head)').count(), 2, 'review shows each row');
+  await page.click('#hs-form button[type=submit]');
+  const art = await page.evaluate(() => { const s = hsAll('sub').find((x) => x.name === 'Art'); return [s.days, lessonsOf(s.id).map((l) => l.date)]; });
+  assert.deepEqual(art, [[1, 3], ['2027-03-01', '2027-03-03']], 'new subject gets the file’s weekdays and dates');
+
+  // record: print view filled, CSV text built
+  await page.evaluate(() => { window.print = () => {}; printRecord(curStudent(), '2000-01-01', '2100-01-01'); });
+  assert.match(await page.textContent('#hs-print'), /homeschool record[\s\S]*Attendance and hours[\s\S]*Lesson log[\s\S]*L1/, 'printable record');
+  // reading list
+  await page.fill('.hs-book-form input[name=title]', 'HsBook');
+  await page.press('.hs-book-form input[name=title]', 'Enter');
+  assert.match(await page.textContent('.hs-books'), /HsBook/);
+
+  // kid view: big cards, survives a reload, hold to exit
+  await page.locator('#hs-tools button', { hasText: 'Kid view' }).click();
+  assert.ok(await page.locator('#kid-view').isVisible(), 'kid view open');
+  await page.reload();
+  assert.ok(await page.locator('#kid-view').isVisible(), 'kid view stays on after reload');
+  await page.locator('#kid-exit').click();
+  assert.ok(await page.locator('#kid-view').isVisible(), 'a tap does not exit');
+  await page.locator('#kid-exit').hover();
+  await page.mouse.down(); await page.waitForTimeout(1350); await page.mouse.up();
+  assert.ok(!(await page.locator('#kid-view').isVisible()), 'holding exits');
+  if (shots) await page.screenshot({ path: path.join(shots, 'homeschool.png') });
+
+  await page.evaluate(() => { state.hs = []; state.family = []; state.tasks = state.tasks.filter((t) => !/^Fam/.test(t.text)); localStorage.removeItem('secondbrain.person'); commit(); });
+}
+
 // ---------------- Phones (Samsung Galaxy sizes): phone layout from mobile.js ----------------
 for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 412, 915]]) {
   const pctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
