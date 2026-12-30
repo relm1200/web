@@ -1708,10 +1708,12 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   assert.equal(r1.school, 0, 'exam and due date became tasks');
   assert.deepEqual(r1.tasks.sort(), [['HIST 210 · Essay 1, draft', '2027-01-26', '10:00', 1440], ['HIST 210 · Final exam', '2027-02-23', '', 1440]]);
   // .ics with a weekly repeat, a skipped date and an all-day range
-  const ics = 'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART:20270111T140000\r\nDTEND:20270111T145000\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE;COUNT=6\r\nEXDATE:20270118T140000\r\nSUMMARY:MATH 150 Calculus\r\nLOCATION:Hall 3\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:20270301\r\nDTEND;VALUE=DATE:20270303\r\nSUMMARY:Reading days\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
+  const ics = 'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART:20270111T140000\r\nDTEND:20270111T145000\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE;COUNT=6\r\nEXDATE:20270118T140000\r\nSUMMARY:MATH 150 Calculus\r\nLOCATION:Hall 3\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:20270301\r\nDTEND;VALUE=DATE:20270303\r\nSUMMARY:Reading days\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nDTSTART:20270115T153000\r\nDTEND:20270115T163000\r\nSUMMARY:4-H Forestry talk\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nDTSTART:20270116T090000\r\nSUMMARY:Unit 3 quiz\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
   await page.setInputFiles('#school-file', { name: 'math.ics', mimeType: 'text/calendar', buffer: Buffer.from(ics) });
   await page.waitForSelector('#school-dialog[open]');
-  assert.match(await page.textContent('#school-summary'), /5 classes, 2 days with no class/);
+  assert.match(await page.textContent('#school-summary'), /5 classes, 1 school event, 1 exam, 2 days with no class/);
+  assert.match(await page.textContent('#school-summary'), /1 school event/, 'a one-off timed item imports as an event');
+  assert.match(await page.textContent('#school-summary'), /1 exam\b/, 'keywords still win over the time');
   await page.click('#school-add');
   const r2 = await page.evaluate(() => state.school.map((x) => x.date + ' ' + x.time + ' ' + x.kind));
   assert.ok(!r2.some((x) => x.startsWith('2027-01-18')), 'the skipped date stays out');
@@ -1736,8 +1738,8 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await page.locator('#school-imports button', { hasText: 'Remove all' }).first().click();
   assert.equal(await page.evaluate(() => state.school.length), 0);
   await page.click('#undo-btn');
-  assert.equal(await page.evaluate(() => state.school.length), 7);
-  await page.evaluate(() => { state.school = []; state.tasks = state.tasks.filter((t) => !/^HIST 210/.test(t.text)); calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1); calSelected = dateKey(); commit(); });
+  assert.equal(await page.evaluate(() => state.school.length), 8);
+  await page.evaluate(() => { state.school = []; state.tasks = state.tasks.filter((t) => !/^(HIST 210|Unit 3 quiz)/.test(t.text)); calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1); calSelected = dateKey(); commit(); });
 }
 
 // ---------------- Entertainment: one menu item, tabs, Videos kept on this device ----------------

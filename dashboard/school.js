@@ -157,8 +157,10 @@ function scICS(text) {
           if (first.allDay) {
             const days = Math.max(1, Math.min(14, Math.round(dur / 864e5) || 1));
             for (let i = 0; i < days; i++) { const r = scRow(dateKey(addDays(d, i)), '', '', ev.summary, ev.loc); if (r) out.push(r); }
-          } else { const e = new Date(d.getTime() + dur); const r = scRow(dateKey(d), hm(d), dur ? hm(e) : '', ev.summary, ev.loc); if (r) out.push(r); }
+          } else { const e = new Date(d.getTime() + dur); const r = scRow(dateKey(d), hm(d), dur ? hm(e) : '', ev.summary, ev.loc, kind); if (r) out.push(r); }
         };
+        // A timed item that repeats is a class; a one-off one (a talk, prom, graduation) is an event
+        const kind = first.allDay ? '' : scKind(ev.summary, !!ev.rrule);
         const rr = ev.rrule ? Object.fromEntries(ev.rrule.split(';').map((x) => x.split('='))) : null;
         if (rr && (rr.FREQ === 'WEEKLY' || rr.FREQ === 'DAILY')) {
           const until = rr.UNTIL ? when('', rr.UNTIL).d : addDays(first.d, 366);
