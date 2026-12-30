@@ -2,8 +2,8 @@
 
 Gathered 2026-12-22 at Keith's request, for review before any changes. **Nothing here is built yet.**
 Keith's guiding rule for every improvement: **aesthetics and look matter as much as practicality and
-functionality.** Each change has to fit the existing themes (Volcano default, Ember, Liquid, Console,
-Light), the custom icon set and the motion style, and must stay simple to use.
+functionality.** Each change has to fit the existing themes (Noir default, Volcano, Ember, Nebula,
+Blaze, Light), the custom icon set and the motion style, and must stay simple to use.
 
 ## Evidence (strongest first)
 
@@ -128,3 +128,65 @@ answers first.
 
 - **Class schedule** (new request): Keith's school calendars are *dated* (sessions, exams, holidays, due dates) rather than a weekly timetable. Built: import from CSV, .ics or PDF with a review step, exams and due dates as tasks reminded a day before, and Remove all per import. Files are read in the browser only.
 - **Entertainment tab** (new request, next): merge YouTube, Music and Watch & Play into one tab with the music player, a built-in video player for downloaded clips kept on the device, and YouTube via **Google sign-in** (Keith's choice). Open point: Google's API lists YouTube playlists and channels but not YouTube Music likes or uploads, and sign-in needs a Google Cloud client ID that Keith creates.
+
+---
+
+# Round 3 (Dec 30, 2026): workflow controls
+
+Asked for by Keith: better interactive workflow controls (slicers and filters, blocker and dependency
+flags, quick entry and automation), each placed where it is actually useful. **Assessment only: nothing
+here is built yet.** The questions at the end need Keith's answers first.
+
+## Evidence
+
+| # | Finding | Source | Strength | Implication |
+|---|---|---|---|---|
+| 22 | A filter removes items that miss a criterion; faceted navigation combines several filters. Facets are more powerful but cost more attention, and "a simple filter can often be easier to understand and faster to use." | Nielsen Norman Group, "Filters vs. Facets" (Whitenton) | Practice, widely cited | Give each page two to four filters chosen for that page, not one giant filter panel everywhere. |
+| 23 | Show the filters that are on, as removable chips, with a one-click "Clear all" and a result count. Keep the filters in place when someone leaves and comes back. Don't jump the page when a filter changes. | NN/g "Applying filters"; Carbon Design System; Baymard benchmark (20–28% of sites fail to show applied filters) | Practice, benchmarked | Every filter bar shows what's on and how to undo it; filters are remembered per device. |
+| 24 | **Blocked** (something stops work that could otherwise happen) is different from **waiting** (in a queue, or handed to someone). Mark a block *in place*, with a reason, an owner and a start date; blocked items still count as work in progress and keep ageing. A separate "Blocked" column hides where things stalled. | Kanban University Guide (2025) and glossary; Nave; AgileFever | Practice (standard Kanban) | Blocked is a flag on a task or step, not a status column. Show its age ("blocked 3 days") and who can clear it. |
+| 25 | **Blocker clustering:** keep the reason for each block after it clears, group them by cause and tally the days lost. The causes that cost most are the ones to fix. | Magennis & Leopold, InfoQ 2015; Kanban Maturity Model | Practice | A small "What held you up" tally in Insights, from blocker reasons. |
+| 26 | Quick entry works best as one line read "the way you'd say it", with each understood piece highlighted before saving and easy to undo when the parser guesses wrong (e.g. "monthly" in "monthly report"). Common tokens: dates, times, `p1`–`p4` priority, `#project`/`@label`, "every …" repeats. | Todoist Quick Add help | Practice (widely copied) | Extend our add bar with priority, area, estimate, repeat and project tokens, and show chips of what it understood before Enter. |
+| 27 | People misuse automation they over-trust and abandon automation that surprises them or raises false alarms. The fix is *calibrated* trust: show what the automation did and why, and let people turn it off. | Parasuraman & Riley 1997 (Human Factors); Lee & See 2004 | Strong | Automation stays visible, each rule has an on/off switch, every automatic change goes in an activity list with Undo, and nothing reshuffles silently. |
+
+## What the dashboard has now
+
+- **Filters:** ✅ Work/Personal/All switch everywhere · ✅ Today task chips (Today, Upcoming, All open, Done) · ✅ Projects: area, person and search · ✅ search on notes, journal, videos, songs, IT Lab · ✅ global search (Ctrl+K). ❌ no priority, blocked or "has time" filter on tasks · ❌ no status, priority or due-soon filter on Projects · ❌ no person or critical-path filter on the Timeline · ❌ no kind toggles on the Calendar · ❌ no date range on Insights · ❌ no "filters on" summary or Clear all anywhere.
+- **Blockers and dependencies:** ✅ project status Waiting and Blocked, with a "stuck" count · ✅ step links on the Timeline with push-along, critical path and order-clash flags. ❌ tasks can't be waiting or blocked · ❌ steps can't be flagged blocked with a reason · ❌ no age on blocks · ❌ finishing something doesn't tell you what it unblocked.
+- **Quick entry:** ✅ add bar Auto mode reads dates and times ("dentist Tue 4pm") · ✅ chat capture. ❌ no priority, area, estimate, repeat or project tokens · ❌ no preview of what was understood · ❌ no quick add straight into a project or a board column.
+- **Automation:** ✅ repeats, two reminders, new-day rollover, Gantt push-along, class exams to tasks. ❌ no follow-up reminder for waiting items · ❌ nothing unblocks dependants · ❌ no "all steps done, close the project?" · ❌ no record of automatic changes.
+
+## Proposal: what goes where
+
+**1. Filters and slicers (only where lists get long)**
+- *Today task list:* a slim row beside the existing chips with Priority, Blocked/Waiting and "Has time" toggles, plus counts. Applied filters as chips with Clear all.
+- *Projects (Board, People, Timeline, Workload):* add Status, Priority and Due (this week, this month, overdue) to the area, person and search controls that are already there. Timeline adds "Critical path only" and "Blocked only".
+- *Calendar:* the legend becomes the slicer: tap Tasks, Events, Appointments or Classes to show or hide them.
+- *Insights:* one date-range slicer (7, 30 or 90 days).
+- *Not added:* Journal, Mind Map, Entertainment and IT Lab already have search; more controls there would be clutter (evidence 11, 22).
+
+**2. Blocker and dependency flags**
+- *Tasks and project steps:* a **Waiting on** flag (who, and a follow-up date) and a **Blocked** flag (a reason, or "blocked by" another task or step). Flagged items get a small badge with their age, dim slightly and drop out of the "Next" suggestion on Today.
+- *Projects board:* cards show "2 blocked · 1 waiting". The Timeline outlines blocked bars and draws a dashed line from the blocker.
+- *Today:* a one-line "Stuck" strip (count and oldest age), shown only when something is stuck.
+- *Insights:* "What held you up": blocker reasons tallied by days lost (evidence 25).
+
+**3. Quick entry**
+- *Add bar:* new tokens, all optional: `!` or `!high` for priority, `#work` or `#personal` for area, `30m` or `2h` for an estimate, `every Monday` or `every month` to repeat, `+Garage` to add a step to that project, `waiting Sam` to set the flag. Chips show what was understood before Enter; tap one to undo it.
+- *Board columns and Timeline rows:* a small "+ add" line that creates a step right there.
+
+**4. Automation (built-in rules with switches, not silent)**
+- When a waiting item reaches its follow-up date, remind me.
+- When I finish a task or step, unblock what was waiting on it and tell me.
+- When every step of a project is done, offer to mark the project done.
+- Each morning, offer to move overdue tasks to today in one tap (an offer, never automatic).
+- Every automatic change goes in an "Automation activity" list with Undo. Each rule has an on/off switch in Settings.
+- *Not built:* silent auto-scheduling or reshuffling (evidence 27; the round 2 decision against the Motion style).
+
+## Open questions for Keith (round 3)
+
+14. Blocked and Waiting flags: on everyday tasks and project steps, or project steps only?
+15. Which areas first: filters, blocker flags, quick entry or automation? Or all together, as with the Gantt?
+16. Automation: the fixed set of switchable rules above, or a build-your-own "when X, do Y" rule maker?
+17. Quick-entry style: short symbols (`!high #work 30m`), plain words ("high priority, work, 30 minutes"), or both?
+9. *(Still open from round 2)* Is the work side just you, or will other people's tasks be tracked too?
+
