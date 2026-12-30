@@ -2266,6 +2266,75 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await page.evaluate(() => { state.hs = []; state.family = []; state.tasks = state.tasks.filter((t) => !/^Fam/.test(t.text)); localStorage.removeItem('secondbrain.person'); commit(); });
 }
 
+// ---------------- Google Calendar, read only (gcal.js), against a fake Google API ----------------
+{
+  await page.goto(pageUrl + '#calendar');
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+  const at = (n, hr, mi) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(hr, mi, 0, 0); return d; };
+  const dk = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  let seenAuth = '';
+  await page.route('https://www.googleapis.com/calendar/v3/**', (route) => {
+    seenAuth = route.request().headers().authorization || '';
+    const u = new URL(route.request().url());
+    if (u.pathname.endsWith('/calendarList')) return route.fulfill({ json: { items: [
+      { id: 'gc-me', summary: 'GcMine', backgroundColor: '#4986e7', primary: true },
+      { id: 'gc-school', summary: 'GcSchool', backgroundColor: '#16a765' },
+      { id: 'en.usa#holiday@group.v.calendar.google.com', summary: 'GcHolidays', backgroundColor: 'javascript:1' }] } });
+    const cal = decodeURIComponent(u.pathname.split('/calendars/')[1].split('/events')[0]);
+    assert.equal(u.searchParams.get('singleEvents'), 'true', 'repeats come expanded');
+    const items = cal === 'gc-me' ? [
+      { id: 'g1', summary: 'GcMeeting', start: { dateTime: at(0, 14, 0).toISOString() }, end: { dateTime: at(0, 15, 30).toISOString() }, description: '<script>x</script><b>Bring</b> notes', htmlLink: 'javascript:alert(1)' },
+      { id: 'g2', summary: 'GcGone', status: 'cancelled', start: { dateTime: at(0, 9, 0).toISOString() } }]
+      : [{ id: 'g3', summary: 'GcBreak', start: { date: dk(at(1, 0, 0)) }, end: { date: dk(at(4, 0, 0)) } }];
+    return route.fulfill({ json: { items } });
+  });
+  await page.evaluate(() => { state.family = [{ id: 'gf1', name: 'GcKid', emoji: '', color: 'pink', createdAt: 1 }]; commit(); GC.token = 'test-token'; GC.exp = Date.now() + 3e6; return gcalFetchAll(); });
+  assert.equal(seenAuth, 'Bearer test-token', 'token sent only as a header');
+  await page.click('#gcal-btn');
+  assert.match(await page.textContent('.gcal-status'), /Connected · last synced/, 'dialog shows the current state when opened');
+  assert.equal(await page.locator('.gcal-cal').count(), 3, 'calendars listed');
+  await page.click('#gcal-done');
+  const g = await page.evaluate(() => ({ cals: gcData.cals.map((c) => [c.name, c.on, c.color]), evs: gcData.events.map((e) => [e.title, e.date, e.endDate, e.time, e.end, e.note, e.link]) }));
+  assert.deepEqual(g.cals.find((c) => c[0] === 'GcHolidays').slice(1), [false, '#74a6ff'], 'holiday calendars start off; bad colours replaced');
+  assert.equal(g.evs.length, 2, 'cancelled events skipped');
+  const meet = g.evs.find((e) => e[0] === 'GcMeeting');
+  assert.deepEqual(meet.slice(3, 5), ['14:00', '15:30'], 'times in local time');
+  assert.ok(!/[<>]/.test(meet[5]), 'description is plain text');
+  assert.equal(meet[6], '', 'unsafe links dropped');
+  const brk = g.evs.find((e) => e[0] === 'GcBreak');
+  assert.equal(brk[2], dk(at(3, 0, 0)), 'all-day end date is inclusive');
+  // nothing is stored that could sign in again
+  assert.ok(!(await page.evaluate(() => localStorage.getItem('secondbrain.gcal'))).includes('test-token'), 'token not saved');
+
+  // on the calendar, the day panel and Today's strip, not copied into tasks
+  assert.equal(await page.evaluate(() => state.tasks.filter((t) => /^Gc/.test(t.text)).length), 0, 'not copied into tasks');
+  await page.evaluate(() => { calSelected = dateKey(); renderCalendar(); });
+  assert.ok(await page.evaluate(() => gcalCalItems(dateKey()).some((el) => el.classList.contains('gcal') && /GcMeeting/.test(el.textContent))), 'shown in the calendar grid');
+  assert.match(await page.textContent('#cal-gcal-list'), /GcMeeting[\s\S]*GcMine/, 'day panel with source badge');
+  assert.ok(await page.locator('#cal-kinds .cal-kind', { hasText: 'Google' }).isVisible(), 'Google chip once connected');
+  assert.ok(await page.evaluate(() => daylineItems().some((i) => i.kind === 'gcal' && /GcMeeting/.test(i.label))), 'on the Your day strip');
+  // whose calendar + person filter; work/personal side
+  await page.evaluate(() => { const c = gcData.cals.find((x) => x.name === 'GcSchool'); gcalSetCal(c, { who: 'gf1' }); setPersonFilter('gf1'); });
+  const kidDay = await page.evaluate(() => [gcEventsOn(dateKey(addDays(new Date(), 2))).map((e) => e.title), gcEventsOn(dateKey()).map((e) => e.title)]);
+  assert.deepEqual(kidDay, [['GcBreak'], []], 'person filter shows only that person’s calendars');
+  await page.evaluate(() => { setPersonFilter('gf1'); const c = gcData.cals.find((x) => x.name === 'GcMine'); gcalSetCal(c, { area: 'work' }); });
+  assert.equal(await page.evaluate(() => { const s = scope; scope = 'personal'; const n = gcEventsOn(dateKey()).length; scope = s; return n; }), 0, 'a work calendar hides on the Personal side');
+  // event details and Make a task (then it shows once, as the task)
+  await page.evaluate(() => openGcalEvent(gcData.events.find((e) => e.title === 'GcMeeting')));
+  assert.match(await page.textContent('#gcal-event'), /Read only/);
+  await page.locator('#gcal-event button', { hasText: 'Make a task' }).click();
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+  assert.equal(await page.evaluate(() => state.tasks.filter((t) => t.text === 'GcMeeting' && t.time === '14:00').length), 1, 'task made');
+  assert.equal(await page.evaluate(() => gcalCalItems(dateKey()).filter((el) => /GcMeeting/.test(el.textContent)).length), 0, 'event no longer shown twice');
+  // survives a reload from the copy on this device; Remove clears it
+  await page.reload();
+  assert.equal(await page.evaluate(() => [GC.token, gcData.events.length].join('|')), '|2', 'copy kept, token gone after reload');
+  await page.evaluate(() => gcalDisconnect(true));
+  assert.equal(await page.evaluate(() => localStorage.getItem('secondbrain.gcal')), null, 'removed from this device');
+  await page.unroute('https://www.googleapis.com/calendar/v3/**');
+  await page.evaluate(() => { state.tasks = state.tasks.filter((t) => !/^Gc/.test(t.text)); state.family = []; commit(); });
+}
+
 // ---------------- Phones (Samsung Galaxy sizes): phone layout from mobile.js ----------------
 for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 412, 915]]) {
   const pctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });

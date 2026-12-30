@@ -127,6 +127,23 @@ One menu item (**Media** on phones) with four tabs: **Watch & Play**, **Music**,
 - Play a playlist here, or open it in YouTube Music or YouTube. Private playlists and Liked videos open on YouTube.
 - Sign-in works from Docker at `http://localhost:8080`, or another `https://` address you add in Google Cloud. It doesn't work when `index.html` is opened from a folder.
 
+## Google Calendar (read only)
+
+Your Google calendars show on the dashboard's calendar, the day panel and Today's "Your day" strip. Nothing in Google is ever changed.
+
+**One-time setup** (uses the same Google Cloud project and client ID as the YouTube connection):
+1. In console.cloud.google.com, pick that project. Go to **APIs & Services → Library**, search **Google Calendar API** and click **Enable**.
+2. Go to **Google Auth Platform → Data access → Add or remove scopes**, tick `.../auth/calendar.readonly`, then **Update → Save**. While the app is in Testing mode, your account must be listed under **Audience → Test users**, the same as for YouTube.
+3. In the dashboard, go to **Calendar → Google Calendar → Connect Google Calendar** and allow *See your calendars*.
+
+**Using it**
+- Tick the calendars to show. Holiday calendars start switched off.
+- **Whose** links a calendar to a family member, so the person filter covers it, e.g. a school calendar to your daughter. The **side** links it to the Work / Personal switch.
+- Events show as read-only items with the calendar's colour and name. Click one for details, **Open in Google Calendar** or **Make a task**. Once you've made a task from an event, it shows only once, as the task.
+- **Keeping it current:** while you're signed in, events refresh every 15 minutes. Google sign-in lasts about an hour. After that the last copy keeps showing until you click **↻ Refresh now**.
+- **School or sports feeds:** add the feed link in Google Calendar (**Other calendars → + → From URL**). It then comes through here. Google refreshes those feeds on its own schedule.
+- **Privacy:** the sign-in token stays in memory only. Event names and times are kept on this device (not synced). **Remove from this device** deletes them.
+
 ## Class calendar import
 
 On **Calendar**, press **Import class calendar** and pick your school's calendar as a **CSV**, an **.ics** file (the "export" or "subscribe" file most school systems offer), or a **PDF**.

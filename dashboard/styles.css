@@ -4830,3 +4830,38 @@ body.kid-on { overflow: hidden; }
   .hs-imp-row input:nth-child(3), .hs-imp-row input:nth-child(4) { grid-column: 2; }
   .hs-imp-row.head { display: none; }
 }
+
+/* ============ Google Calendar, read only (gcal.js) ============ */
+.gcal-btn { gap: .45rem; }
+.gcal-btn .ic { width: 1.1em; height: 1.1em; }
+.gcal-btn-sub { font-size: .72rem; color: var(--muted); font-weight: 500; }
+.gcal-btn-sub:empty { display: none; }
+.gcal-btn.on .ic { color: var(--accent); }
+.cal-item.gcal { border-left-color: var(--pc, var(--accent)); background: color-mix(in srgb, var(--pc, var(--accent)) 14%, transparent); cursor: pointer; }
+.dl-item.gcal { border-style: dashed; border-color: color-mix(in srgb, var(--pc, var(--accent)) 80%, transparent); background: color-mix(in srgb, var(--pc, var(--accent)) 18%, transparent); }
+.gcal-list .gcal-row { --pc: var(--accent); }
+.timeline.gcal-list li.gcal-row::before { background: var(--pc); border-color: color-mix(in srgb, var(--pc) 60%, #fff); }
+.gcal-open { flex: 1; min-width: 0; text-align: left; justify-content: flex-start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 6px; }
+.gcal-badge { flex: none; max-width: 7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .68rem; padding: .1rem .45rem; border-radius: 999px; color: var(--muted); border: 1px solid color-mix(in srgb, var(--pc) 55%, var(--border)); }
+.gcal-dialog { width: min(640px, 95vw); }
+.gcal-dialog h3, .gcal-event h3 { display: flex; align-items: center; gap: .5rem; }
+.gcal-status { padding: .55rem .8rem; border-radius: var(--radius-sm); background: var(--glass); border: 1px solid var(--border); font-size: .88rem; }
+.gcal-status.err { border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); color: var(--danger); }
+.gcal-setup .row, .gcal-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: .6rem 0; }
+.gcal-setup .grow { flex: 1 1 16rem; min-width: 0; }
+.gcal-cal-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; max-height: 40vh; overflow: auto; }
+.gcal-cal { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .4rem .55rem; border-radius: var(--radius-sm); background: var(--glass); border: 1px solid var(--border); }
+.gcal-cal.off { opacity: .6; }
+.gcal-cal-name { flex: 1 1 12rem; min-width: 0; }
+.gcal-cal-name > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.gcal-cal select { font-size: .8rem; padding: .3rem .5rem; }
+.gcal-help { margin-top: .8rem; }
+.gcal-help summary { cursor: pointer; color: var(--muted); font-size: .88rem; }
+.gcal-help ol { margin: .5rem 0; padding-left: 1.3rem; line-height: 1.6; }
+.gcal-event { width: min(480px, 94vw); }
+.gcal-when { font-weight: 600; margin: .2rem 0; }
+.gcal-src { display: flex; align-items: center; gap: .35rem; }
+.gcal-note { white-space: pre-wrap; max-height: 12rem; overflow: auto; font-size: .88rem; color: var(--muted); }
+.btn-link { display: inline-flex; align-items: center; padding: .55rem 1.1rem; border-radius: 999px; text-decoration: none; color: var(--text); background: var(--glass-2); border: 1px solid transparent; }
+.btn-link:hover { background: var(--glass); border-color: var(--border-strong); }
+@media (max-width: 760px) { .gcal-btn-sub { display: none; } }

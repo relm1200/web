@@ -270,3 +270,5 @@ Keith asked: "Is there a way to pull in Google calendar events and Icalendar fil
    *Settled (Dec 30, 2026):* upload a .ics file, with a review step.
 24. Outside events: show them as read-only items, or copy them into tasks?
    *Settled (Dec 30, 2026):* show them as read-only items with a source badge, not copied. "Make a task" turns one into a task when wanted.
+
+*Built (Dec 30, 2026):* Google Calendar read-only sync (`gcal.js`): calendar choices, whose calendar and Work/Personal side per calendar, events on the calendar, the day panel and the Your day strip, event details with Make a task. A .ics file upload was already available through Calendar → Import class calendar.

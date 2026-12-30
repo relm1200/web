@@ -1350,6 +1350,7 @@ function daylineItems(day = dateKey()) {
     const start = toMin(x.time), end = x.end ? Math.max(start + 15, toMin(x.end)) : start + 50;
     items.push({ kind: 'class', label: SCHOOL_KINDS[x.kind][0] + ' ' + x.title, time: x.time, start, end });
   });
+  if (typeof gcalDayline === 'function') items.push(...gcalDayline(day)); // gcal.js: Google Calendar events
   items.sort((a, b) => a.start - b.start || (a.kind === 'block' ? -1 : 1));
   return items;
 }
@@ -1394,6 +1395,7 @@ function renderDayline() {
       h('span', { class: 'dl-label' }, it.label),
       h('span', { class: 'dl-time' }, formatTime(it.time)));
     setL(el, it.start);
+    if (it.color) el.style.setProperty('--pc', it.color);
     el.style.setProperty('--w', (((it.end - it.start) / span) * 100).toFixed(3));
     el.style.setProperty('--lane', it.lane);
     return el;
@@ -1407,9 +1409,9 @@ function renderDayline() {
     showNow ? setL(h('span', { class: 'dl-now', 'aria-hidden': 'true' }), nowM) : null,
   ].filter(Boolean));
 
-  const nBlocks = items.filter((i) => i.kind === 'block').length, nAppts = items.filter((i) => i.kind === 'appt').length, nTasks = items.filter((i) => i.kind === 'task').length;
+  const nBlocks = items.filter((i) => i.kind === 'block').length, nAppts = items.filter((i) => i.kind === 'appt').length, nTasks = items.filter((i) => i.kind === 'task').length, nG = items.filter((i) => i.kind === 'gcal').length;
   $('#dl-summary').textContent = items.length
-    ? [nBlocks && `${nBlocks} block${nBlocks === 1 ? '' : 's'}`, nAppts && `${nAppts} appointment${nAppts === 1 ? '' : 's'}`, nTasks && `${nTasks} timed task${nTasks === 1 ? '' : 's'}`].filter(Boolean).join(' · ')
+    ? [nBlocks && `${nBlocks} block${nBlocks === 1 ? '' : 's'}`, nAppts && `${nAppts} appointment${nAppts === 1 ? '' : 's'}`, nTasks && `${nTasks} timed task${nTasks === 1 ? '' : 's'}`, nG && `${nG} from Google`].filter(Boolean).join(' · ')
     : '';
   const cur = items.filter((i) => i.start <= nowM && i.end > nowM).pop();
   const next = items.find((i) => i.start > nowM && !i.flagged); // waiting or blocked tasks aren't suggested
@@ -1665,6 +1667,7 @@ function renderCalendar() {
         ondragstart: (e) => { e.dataTransfer.setData('text/plain', t.id); e.dataTransfer.effectAllowed = 'move'; },
       }, typeof personDots === 'function' ? personDots(t, true) : null, t.text)),
       ...(typeof hsCalItems === 'function' && show('lesson') ? hsCalItems(key) : []), // homeschool.js
+      ...(typeof gcalCalItems === 'function' && show('gcal') ? gcalCalItems(key) : []), // gcal.js
       ...blocks.map((b) => h('span', { class: 'cal-item block', title: `${formatTime(b.time)} ${b.label}` }, `${formatTime(b.time)} ${b.label}`)),
       ...(show('class') ? scoped(state.school) : []).filter((x) => x.date === key).map((x) => h('span', { class: 'cal-item school ' + x.kind, title: (x.time ? formatTime(x.time) + ' ' : '') + x.title },
         SCHOOL_KINDS[x.kind][0] + ' ' + x.title)),
@@ -1749,6 +1752,7 @@ function renderCalendarDay() {
   }, '📅'))));
   if (!unscheduled.length) ul.append(h('li', { class: 'empty' }, 'Every open task has a date. 👌'));
   if (typeof renderSchool === 'function') renderSchool();
+  if (typeof renderGcalDay === 'function') renderGcalDay(day); // gcal.js
 }
 
 /* ---------------- Inbox (on Today) ---------------- */

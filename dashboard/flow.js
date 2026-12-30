@@ -221,13 +221,13 @@ function renderProjFilters() {
 
 /* ---------------- Calendar: the legend is the filter ---------------- */
 const CAL_KEY = 'secondbrain.calKinds';
-const CAL_KINDS = [['task', '✓ Tasks'], ['appt', '🩺 Appointments'], ['event', '🕑 Events'], ['class', '🎓 Classes'], ['lesson', '📚 Lessons']];
-const CK = Object.assign({ task: true, appt: true, event: true, class: true, lesson: true }, flowGet(CAL_KEY, {}));
+const CAL_KINDS = [['task', '✓ Tasks'], ['appt', '🩺 Appointments'], ['event', '🕑 Events'], ['class', '🎓 Classes'], ['lesson', '📚 Lessons'], ['gcal', '📅 Google']];
+const CK = Object.assign({ task: true, appt: true, event: true, class: true, lesson: true, gcal: true }, flowGet(CAL_KEY, {}));
 const calShow = (k) => CK[k] !== false;
 function renderCalKinds() {
   const box = $('#cal-kinds');
   if (!box) return;
-  box.replaceChildren(...CAL_KINDS.map(([k, label]) => h('button', { type: 'button', class: 'cal-kind k-' + k + (calShow(k) ? ' active' : ''), 'aria-pressed': String(calShow(k)),
+  box.replaceChildren(...CAL_KINDS.filter(([k]) => k !== 'gcal' || (typeof gcData !== 'undefined' && gcData.cals.length)).map(([k, label]) => h('button', { type: 'button', class: 'cal-kind k-' + k + (calShow(k) ? ' active' : ''), 'aria-pressed': String(calShow(k)),
     title: (calShow(k) ? 'Hide ' : 'Show ') + label.slice(2).toLowerCase(), onclick: () => { CK[k] = !calShow(k); flowSet(CAL_KEY, CK); renderCalKinds(); renderCalendar(); } }, label)),
     ...(typeof personChips === 'function' ? personChips(() => { renderCalKinds(); renderCalendar(); }) : []));
 }
