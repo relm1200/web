@@ -61,7 +61,7 @@
 html, body { margin: 0; }
 body {
   min-height: 100vh;
-  font: 15px/1.55 "Inter", "SF Pro Display", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font: 15px/1.55 var(--sans);
   color: var(--text);
   background:
     radial-gradient(1100px 700px at 85% -10%, var(--glow-a), transparent 60%),
@@ -810,11 +810,11 @@ dialog::backdrop { background: rgba(2, 5, 14, .6); backdrop-filter: blur(6px); }
    Liquid skin (default): pastel liquid-marble backdrop, deep navy glass
    cards, serif display headings, a pink accent and soft pastel tiles.
    ===================================================================== */
-@font-face {
-  font-family: "DM Serif Display"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url("fonts/dm-serif-display-400.woff2") format("woff2");
-}
-:root { --viz-a: #3d7bff; --viz-b: #74a6ff; --viz-c: #e8f0ff; --serif: "DM Serif Display", Georgia, "Times New Roman", serif; }
+/* Type: Manrope (text), Outfit (headings), Geist Mono (clock, timer, numbers); all SIL OFL, bundled in fonts/ */
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("fonts/manrope-latin-wght.woff2") format("woff2"); }
+@font-face { font-family: "Outfit"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/outfit-latin-wght.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/geist-mono-latin-wght.woff2") format("woff2"); }
+:root { --viz-a: #3d7bff; --viz-b: #74a6ff; --viz-c: #e8f0ff; --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --serif: "Outfit", "Manrope", system-ui, sans-serif; --serif-title: "Outfit", "Manrope", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; }
 :root[data-skin="liquid"] {
   --bg0: #070a2a;
   --bg1: #0d1040;
@@ -1452,7 +1452,7 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
   --hud-pink: rgba(245, 139, 191, .9);
   --hud-blue: rgba(142, 197, 255, .75);
   --hud-line: rgba(142, 197, 255, .16);
-  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
   --radius: 18px;
 }
 /* Fine grid and scanlines over the backdrop */
@@ -1655,15 +1655,10 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
 :root[data-skin="liquid"] .t-research { background: linear-gradient(160deg, #bcdcf7 0%, #5f7fd6 55%, #33307f 100%); }
 :root[data-skin="liquid"] .t-itlab    { background: linear-gradient(160deg, #b6efe2 0%, #3a9fb5 55%, #1f3a7a 100%); }
 
-/* Modern type (Liquid): Sora, a geometric sans (SIL OFL, bundled in fonts/) */
-@font-face {
-  font-family: "Sora"; font-style: normal; font-weight: 100 800; font-display: swap;
-  src: url("fonts/sora-latin-wght.woff2") format("woff2");
-}
-:root[data-skin="liquid"] { --serif: "Sora", "Inter", system-ui, sans-serif; }
-:root[data-skin="liquid"] body { font-family: "Sora", "Inter", "SF Pro Display", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14.5px; }
-:root[data-skin="liquid"] .tile-name { font-family: "Sora", sans-serif; font-weight: 600; letter-spacing: -.01em; font-size: clamp(.98rem, 1.15vw, 1.12rem); }
-:root[data-skin="liquid"] .tile-sub { font-family: "Sora", sans-serif; font-weight: 600; font-size: .72rem; letter-spacing: .08em; }
+/* Liquid: Outfit for its names and headings */
+:root[data-skin="liquid"] body { font-size: 14.5px; }
+:root[data-skin="liquid"] .tile-name { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; font-size: clamp(.98rem, 1.15vw, 1.12rem); }
+:root[data-skin="liquid"] .tile-sub { font-family: var(--sans); font-weight: 600; font-size: .72rem; letter-spacing: .08em; }
 :root[data-skin="liquid"] h1 { font-weight: 200; letter-spacing: .08em; }
 :root[data-skin="liquid"] .view-head h2 { letter-spacing: .14em; }
 :root[data-skin="liquid"] .card-head h3,
@@ -1729,8 +1724,8 @@ a.btn { display: inline-flex; align-items: center; padding: .55rem 1.1rem; borde
   --shadow: 0 14px 34px rgba(0, 0, 0, .32);
   --focus: 0 0 0 2px #fff, 0 0 22px 4px rgba(242, 106, 31, .5);
   --radius: 24px; --radius-sm: 14px;
-  --serif: "Inter", "SF Pro Display", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --serif: "Outfit", "Manrope", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
   --viz-a: #f26a1f; --viz-b: #ff9a4d; --viz-c: #ffe1cc;
   color-scheme: dark;
 }
@@ -2319,8 +2314,8 @@ svg.ic.ttl { flex: none; width: 1.3em; height: 1.3em; stroke-width: 1.8; --ic-st
   --shadow: 0 14px 34px rgba(0, 0, 0, .32);
   --focus: 0 0 0 2px #fff, 0 0 22px 4px rgba(242, 177, 52, .5);
   --radius: 24px; --radius-sm: 14px;
-  --serif: "Inter", "SF Pro Display", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --serif: "Outfit", "Manrope", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
   --viz-a: #f2b134; --viz-b: #ffcc66; --viz-c: #fbebc6;
   color-scheme: dark;
 }
@@ -2698,7 +2693,7 @@ svg.ic.ttl { flex: none; width: 1.3em; height: 1.3em; stroke-width: 1.8; --ic-st
 :root[data-skin="volcano"] {
   --ink: #0f1a2b;
   --text: #f3efe4; --muted: #8b9cb3;
-  --serif-title: "DM Serif Display", Georgia, "Times New Roman", serif;
+  --serif-title: "Outfit", "Manrope", system-ui, sans-serif;
   --gold-line: rgba(242, 177, 52, .34);
 }
 :root[data-skin="volcano"] body { background: #0b1626; }
@@ -3833,7 +3828,7 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 :root[data-skin="cherry"] .card-head h3,
 :root[data-skin="cherry"] .card > h3 { font-weight: 600; letter-spacing: .12em; color: #ffd3d9; }
 :root[data-skin="cherry"] .ic.ttl { --ic-stroke: url(#ig-cherry); --ic-accent: var(--cherry-hot); }
-:root[data-skin="cherry"] h1, :root[data-skin="cherry"] .view-head h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; letter-spacing: -.01em; color: #fff3f5; text-shadow: 0 2px 18px rgba(212, 25, 60, .35); }
+:root[data-skin="cherry"] h1, :root[data-skin="cherry"] .view-head h2 { font-family: var(--serif-title); font-weight: 600; letter-spacing: -.02em; color: #fff3f5; text-shadow: 0 2px 18px rgba(212, 25, 60, .35); }
 :root[data-skin="cherry"] .topbar p { color: var(--accent-2); letter-spacing: .14em; }
 
 /* Side menu: the active page is a glossy red pill */
@@ -3975,7 +3970,7 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 :root[data-skin="blaze"] .card-head h3,
 :root[data-skin="blaze"] .card > h3 { font-weight: 600; letter-spacing: .12em; color: #ffb070; }
 :root[data-skin="blaze"] .ic.ttl { --ic-stroke: url(#ig-blaze); --ic-accent: var(--blaze-hot); }
-:root[data-skin="blaze"] h1, :root[data-skin="blaze"] .view-head h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; letter-spacing: -.01em; color: #ffffff; text-shadow: 0 2px 18px rgba(255, 122, 26, .35); }
+:root[data-skin="blaze"] h1, :root[data-skin="blaze"] .view-head h2 { font-family: var(--serif-title); font-weight: 600; letter-spacing: -.02em; color: #ffffff; text-shadow: 0 2px 18px rgba(255, 122, 26, .35); }
 :root[data-skin="blaze"] .topbar p { color: var(--accent-2); letter-spacing: .14em; }
 
 /* Side menu: the active page is a glossy orange pill */
@@ -4114,7 +4109,7 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 :root[data-skin="noir"] .card-head h3,
 :root[data-skin="noir"] .card > h3 { font-weight: 600; letter-spacing: .12em; color: #ffffff; }
 :root[data-skin="noir"] .ic.ttl { --ic-stroke: url(#ig-noir); --ic-accent: var(--noir-hot); }
-:root[data-skin="noir"] h1, :root[data-skin="noir"] .view-head h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; letter-spacing: -.01em; color: #ffffff; text-shadow: 0 2px 18px rgba(232, 67, 63, .35); }
+:root[data-skin="noir"] h1, :root[data-skin="noir"] .view-head h2 { font-family: var(--serif-title); font-weight: 600; letter-spacing: -.02em; color: #ffffff; text-shadow: 0 2px 18px rgba(232, 67, 63, .35); }
 :root[data-skin="noir"] .topbar p { color: var(--accent-2); letter-spacing: .14em; }
 
 /* Side menu: the active page is a glossy coral pill */
@@ -4935,3 +4930,8 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
   .cl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 }
 .cl-rename { width: 100%; padding: .25rem .45rem; font-weight: 600; }
+
+/* ---------- Type (Manrope + Outfit + Geist Mono), the same in every theme ---------- */
+h1, .view-head h2, :root[data-skin] h1, :root[data-skin] .view-head h2 { font-family: var(--serif-title); font-weight: 600; letter-spacing: -.02em; }
+button, input, select, textarea { font-family: inherit; }
+.clock, #clock, .timer-display, #timer-display { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }

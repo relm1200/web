@@ -2182,7 +2182,7 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'volcano', 'arrow key: Volcano');
   assert.equal(await pc.pg.getAttribute('html', 'data-rail'), '', 'Volcano uses the side rail');
   assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#0d1a2c', 'Volcano sets the browser bar color');
-  assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily.split(',')[0].replace(/"/g, '')), 'DM Serif Display', 'Volcano uses the serif title');
+  assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily.split(',')[0].replace(/"/g, '')), 'Outfit', 'headings use Outfit');
   await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'ember', 'arrow key: Ember');
   assert.equal(await pc.pg.getAttribute('html', 'data-rail'), '', 'Ember uses the side rail');

@@ -394,7 +394,7 @@ async function drawAppIcon() {
   const img = new Image();
   img.src = 'img/liquid-bg.jpg';
   await img.decode().catch(() => {});
-  try { await document.fonts.load('400 92px "DM Serif Display"'); } catch { /* fallback font */ }
+  try { await document.fonts.load('600 92px "Outfit"'); } catch { /* fallback font */ }
   const draw = (withPhoto) => {
     const c = document.createElement('canvas');
     c.width = c.height = 256;
@@ -409,7 +409,7 @@ async function drawAppIcon() {
     g.arc(128, 128, 78, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = '#ffffff';
-    g.font = '400 92px "DM Serif Display", Georgia, serif';
+    g.font = '600 92px "Outfit", system-ui, sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText('SB', 128, 136);
