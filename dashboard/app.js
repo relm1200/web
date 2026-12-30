@@ -1,5 +1,5 @@
 /*
- * Chadwick Core dashboard
+ * Chadwick Core 2 OS dashboard
  * Plain JavaScript, no dependencies. All data lives in this browser (localStorage)
  * and can be exported/imported as a JSON backup.
  *
@@ -412,7 +412,7 @@ function seed(s) {
   const now = Date.now();
   s.notes.push({
     id: 'seed-welcome', type: 'inbox', pinned: true, tags: ['start-here'], createdAt: now, updatedAt: 0,
-    title: 'Welcome to Chadwick Core',
+    title: 'Welcome to Chadwick Core 2 OS',
     body: [
       'How to use this dashboard:',
       '',
@@ -1221,7 +1221,7 @@ function showUpdateBar() {
   if ($('#update-bar')) return;
   const bar = h('div', { id: 'update-bar', class: 'update-bar', role: 'status' },
     h('span', { class: 'update-dot', 'aria-hidden': 'true' }),
-    h('span', { class: 'update-text' }, 'A new version of Chadwick Core is ready.'),
+    h('span', { class: 'update-text' }, 'A new version of Chadwick Core 2 OS is ready.'),
     h('button', { type: 'button', class: 'primary update-reload', onclick: () => location.reload() }, 'Reload'),
     h('button', { type: 'button', class: 'ghost icon-btn update-close', 'aria-label': 'Later', title: 'Later (it loads next time you open the dashboard)', onclick: () => bar.remove() }, '×'));
   document.body.append(bar);
@@ -1242,7 +1242,7 @@ function snooze(t, minutes) {
 function pendingAlerts() { return state.tasks.filter((t) => t.alert && !t.done); }
 function idleTitle() {
   const n = pendingAlerts().length;
-  return n ? `(${n}) Reminder · Chadwick Core` : 'Chadwick Core';
+  return n ? `(${n}) Reminder · Chadwick Core 2 OS` : 'Chadwick Core 2 OS';
 }
 
 function renderAlerts() {
@@ -2272,7 +2272,7 @@ async function encryptState(st, saltB64) {
 async function decryptState(text) {
   let blob;
   try { blob = JSON.parse(text); } catch { throw new SyncError('format', 'The sync file is damaged.'); }
-  if (!blob || blob.format !== 'secondbrain-sync') throw new SyncError('format', 'The sync file is not a Chadwick Core sync file.');
+  if (!blob || blob.format !== 'secondbrain-sync') throw new SyncError('format', 'The sync file is not a Chadwick Core 2 OS sync file.');
   const iter = Number.isInteger(blob.iter) && blob.iter >= 100000 && blob.iter <= 5000000 ? blob.iter : KDF_ITERATIONS;
   try {
     const key = await syncKey(blob.salt, iter);
@@ -2794,7 +2794,7 @@ async function importBackup(file) {
     renderAll();
     toast('Backup restored');
   } catch {
-    toast("That file isn't a Chadwick Core backup");
+    toast("That file isn't a Chadwick Core 2 OS backup");
   }
 }
 
@@ -3100,7 +3100,7 @@ function init() {
   $('#notif-enable').addEventListener('click', async () => {
     if (window.deskNotify && window.deskNotify.state !== 'unavailable') {
       const st = await window.deskNotify.request();
-      if (st === 'granted') { toast('Desktop alerts are on 🔔'); window.deskNotify.show('Chadwick Core\nReminders will appear like this.'); }
+      if (st === 'granted') { toast('Desktop alerts are on 🔔'); window.deskNotify.show('Chadwick Core 2 OS\nReminders will appear like this.'); }
       else toast('Desktop alerts not allowed. In-page reminders still work.');
       renderReminders();
       return;
@@ -3108,7 +3108,7 @@ function init() {
     try {
       const result = await Notification.requestPermission();
       if (result !== 'granted') toast('Desktop alerts not allowed. In-page reminders still work.');
-      else { toast('Desktop alerts are on 🔔'); showNotification('Chadwick Core', { body: 'Reminders will appear like this.', tag: 'secondbrain-test' }); }
+      else { toast('Desktop alerts are on 🔔'); showNotification('Chadwick Core 2 OS', { body: 'Reminders will appear like this.', tag: 'secondbrain-test' }); }
     } catch { toast('This browser can\u2019t show desktop alerts here. In-page reminders still work.'); }
     renderReminders();
   });

@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Chadwick Core">
+  <meta name="apple-mobile-web-app-title" content="Chadwick Core 2 OS">
   <link rel="manifest" href="manifest.webmanifest">
   <!-- Desktop app permissions (used only when installed as an app from the Claude desktop app) -->
   <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
@@ -16,11 +16,11 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://i.ytimg.com https://yt3.ggpht.com; frame-src https://accounts.google.com/gsi/ https://www.youtube-nocookie.com https://open.spotify.com; media-src 'self' blob:; connect-src 'self' https://accounts.google.com/gsi/ https://www.googleapis.com/youtube/ https://www.googleapis.com/calendar/ https://generativelanguage.googleapis.com https://en.wikipedia.org https://api.github.com https://gist.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Chadwick Core</title>
+  <title>Chadwick Core 2 OS</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<!-- Chadwick Core icon set: original line icons on a 24px grid. Lines use the theme's icon color;
+<!-- Chadwick Core 2 OS icon set: original line icons on a 24px grid. Lines use the theme's icon color;
      parts marked "a" (accent) and "af" (accent fill) take the theme's accent. -->
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
@@ -85,7 +85,7 @@
 <div class="app">
   <aside class="sidebar">
    <div class="rail-inner">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg class="ic"><use href="#i-core"/></svg></span><span>Chadwick Core</span></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg class="ic"><use href="#i-core"/></svg></span><span class="brand-name"><span class="brand-txt">Chadwick Core</span> <span class="brand-ver">2 OS</span></span></div>
     <nav class="nav" aria-label="Sections">
       <a href="#today" data-view="today"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-today"/></svg></span><span class="lbl">Today</span><span class="badge" id="badge-today"></span></a>
       <a href="#calendar" data-view="calendar"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span><span class="lbl">Calendar</span></a>
@@ -117,7 +117,7 @@
   <main id="main">
     <div class="m-appbar">
       <span class="brand-mark" aria-hidden="true"><svg class="ic"><use href="#i-core"/></svg></span>
-      <span class="m-brand">Chadwick Core</span>
+      <span class="m-brand"><span class="m-brand-txt">Chadwick Core</span> <span class="brand-ver">2 OS</span></span>
       <button type="button" class="m-search search-open" aria-label="Search everything"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
       <button type="button" class="m-ask" id="m-ask" aria-label="Ask (chat)"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Ask</span></button>
     </div>
@@ -1109,7 +1109,7 @@
       <ol class="sync-steps small">
         <li>Create a GitHub token: open
           <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">new fine-grained token ↗</a>,
-          name it &ldquo;Chadwick Core&rdquo;, pick an expiration, and under <em>Permissions → Account → Gists</em> choose <strong>Read and write</strong>.
+          name it &ldquo;Chadwick Core 2 OS&rdquo;, pick an expiration, and under <em>Permissions → Account → Gists</em> choose <strong>Read and write</strong>.
           Nothing else is needed. Generate it and copy it.</li>
         <li>Paste it below and choose a passphrase you&rsquo;ll remember. <strong>It can&rsquo;t be recovered.</strong></li>
         <li>On your other device, do the same with the <strong>same passphrase</strong> (the same token is fine).</li>

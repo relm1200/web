@@ -1,4 +1,4 @@
-/* Chat for Chadwick Core: ask about your day and let the assistant add or tick off things.
+/* Chat for Chadwick Core 2 OS: ask about your day and let the assistant add or tick off things.
    - Inside Claude the assistant is Claude (the page's "sample" capability; Claude asks you once).
    - Anywhere else it is Google Gemini, with your own API key kept on this device only.
    - The Notebooks tab keeps links to your Gemini notebooks (NotebookLM), saved as Research links
@@ -40,7 +40,7 @@ function chatContext() {
 }
 
 const SYSTEM = [
-  'You are the assistant built into Chadwick Core, the user\'s personal dashboard for tasks, Top 3 priorities, a day schedule, notes ("second brain") and projects.',
+  'You are the assistant built into Chadwick Core 2 OS, the user\'s personal dashboard for tasks, Top 3 priorities, a day schedule, notes ("second brain") and projects.',
   'Be brief, warm and practical. Use plain sentences or short lists, no headings, no tables.',
   'Answer from the dashboard data given below. When the user asks you to add, schedule, capture or finish something, call a tool; never claim a change you did not make with a tool.',
   'Dates are YYYY-MM-DD and times are 24-hour HH:MM. "Today" is the date in the data. To find something in a note\'s text, call search_notes.',
@@ -254,7 +254,7 @@ function notebookLinks() { return state.resources.filter((r) => r.category === '
 
 function dashboardSummaryText() {
   const c = chatContext();
-  const lines = [`Chadwick Core summary, ${c.now}`, '', 'Top 3:'];
+  const lines = [`Chadwick Core 2 OS summary, ${c.now}`, '', 'Top 3:'];
   c.top3.forEach((t) => lines.push(`  ${t.slot}. ${t.text || '(empty)'}${t.done ? ' (done)' : ''}`));
   lines.push('', 'Open tasks:');
   c.openTasks.forEach((t) => lines.push(`  - ${t.text}${t.due ? ` (due ${t.due}${t.time ? ' ' + t.time : ''})` : ''}${t.priority === 'high' ? ' [high]' : ''}`));

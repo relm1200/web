@@ -519,7 +519,7 @@ function printRecord(stu, from, to) {
     rows.length ? tbl(['Date', 'Subject', 'Lesson', 'Min', 'Score', 'Note'], rows.map((r) => [fmt(r.date), r.subject, r.lesson, r.minutes, r.score, r.note])) : h('p', {}, 'No finished lessons in this range.'),
     h('h2', {}, 'Reading list'),
     books.length ? tbl(['Title', 'Author', 'Finished'], books.map((b) => [b.title, b.by, b.date ? fmt(b.date) : 'reading'])) : h('p', {}, 'No books listed.'),
-    h('p', { class: 'hs-print-foot' }, 'Kept with Chadwick Core. Check your state\u2019s homeschool rules for what to keep and file.'));
+    h('p', { class: 'hs-print-foot' }, 'Kept with Chadwick Core 2 OS. Check your state\u2019s homeschool rules for what to keep and file.'));
   document.body.classList.add('hs-printing');
   const done = () => { document.body.classList.remove('hs-printing'); window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);

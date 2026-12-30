@@ -350,7 +350,7 @@ function step(dir, auto = false) {
 function setMediaSession(t) {
   if (!('mediaSession' in navigator)) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist || '', album: 'Chadwick Core' });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist || '', album: 'Chadwick Core 2 OS' });
     navigator.mediaSession.setActionHandler('play', () => resume());
     navigator.mediaSession.setActionHandler('pause', () => MP.audio.pause());
     navigator.mediaSession.setActionHandler('nexttrack', () => step(1));

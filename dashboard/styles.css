@@ -828,7 +828,7 @@ dialog::backdrop { background: rgba(2, 5, 14, .6); backdrop-filter: blur(6px); }
     box-shadow: var(--shadow);
   }
   :root[data-rail] .brand { padding: 0 .45rem .2rem; font-family: var(--serif); font-weight: 400; font-size: 1.25rem; letter-spacing: .01em; }
-  :root[data-rail] .brand > span:last-child { display: inline; }
+  :root[data-rail] .brand > span:last-child { display: inline-flex; }
   :root[data-rail] .nav { flex: 1; flex-direction: column; justify-content: flex-start; gap: .3rem; overflow-y: auto; scrollbar-width: none; }
   :root[data-rail] .nav a { flex-direction: row; gap: .7rem; padding: .7rem 1rem; font-size: .95rem; line-height: 1.3; }
   :root[data-rail] .nav .lbl { display: block; }
@@ -4865,3 +4865,17 @@ body.kid-on { overflow: hidden; }
 .btn-link { display: inline-flex; align-items: center; padding: .55rem 1.1rem; border-radius: 999px; text-decoration: none; color: var(--text); background: var(--glass-2); border: 1px solid transparent; }
 .btn-link:hover { background: var(--glass); border-color: var(--border-strong); }
 @media (max-width: 760px) { .gcal-btn-sub { display: none; } }
+
+/* ---- Name: "Chadwick Core" with a small "2 OS" badge in the theme's accent ---- */
+.brand { min-width: 0; }
+.brand-name { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: .45rem; row-gap: .15rem; min-width: 0; white-space: normal; }
+.brand-ver {
+  flex: none; display: inline-block; font-family: var(--mono, ui-monospace, monospace); font-size: .6rem; font-weight: 600;
+  letter-spacing: .08em; line-height: 1; padding: .22rem .45rem .2rem; border-radius: 999px; white-space: nowrap;
+  color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.brand-txt { white-space: nowrap; }
+.m-brand { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .2rem; min-width: 0; line-height: 1.1; }
+.m-brand .brand-ver { font-size: .55rem; padding: .18rem .4rem .16rem; }
+.m-brand-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

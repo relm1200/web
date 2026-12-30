@@ -1,4 +1,4 @@
-# Chadwick Core: personal dashboard
+# Chadwick Core 2 OS: personal dashboard
 
 A dark, game-console-style dashboard for time management and a personal knowledge base ("second brain"), plus
 entertainment, music, favorite YouTube channels and research tools. Plain HTML, CSS and
@@ -42,7 +42,7 @@ Every push to that branch updates the site; the tablet shows the **Reload** bar 
 
 ## Run it in Docker (optional)
 
-The dashboard folder includes `Dockerfile` and `compose.yaml`, which run Chadwick Core in a small web-server container at the same address every time. `.dockerignore` leaves the tests, build tools and notes out of the container.
+The dashboard folder includes `Dockerfile` and `compose.yaml`, which run Chadwick Core 2 OS in a small web-server container at the same address every time. `.dockerignore` leaves the tests, build tools and notes out of the container.
 
 1. Install **Docker Desktop** (free for personal use) and wait until it says *Engine running*.
 2. Open PowerShell in the `dashboard` folder. In Windows 11, right-click an empty area of the folder and choose **Open in Terminal**.
@@ -50,7 +50,7 @@ The dashboard folder includes `Dockerfile` and `compose.yaml`, which run Chadwic
 
 - **Bring your data:** browsers keep data separately for each address, so the new address starts empty. Use **⤓ Export** on your old copy and **⤒ Import** at localhost:8080, or connect **⇅ Sync**. The theme, Gemini key, music files and Armored Core build don't come across; set them again.
 - **Start with your PC:** in Docker Desktop, tick **Settings › General › Start Docker Desktop when you sign in**. The container restarts by itself after that.
-- **Update:** copy in the new files, then run `docker compose up -d --build` again. Your data stays in the browser, so updates don't touch it. An open dashboard notices the new version (when you return to the tab, or within the hour) and shows **A new version of Chadwick Core is ready · Reload**; click **Reload** to switch.
+- **Update:** copy in the new files, then run `docker compose up -d --build` again. Your data stays in the browser, so updates don't touch it. An open dashboard notices the new version (when you return to the tab, or within the hour) and shows **A new version of Chadwick Core 2 OS is ready · Reload**; click **Reload** to switch.
 - **Keep it patched:** the image uses `nginx:alpine-slim` and applies the latest Alpine security fixes when it's built. About once a month, or whenever a scan such as `docker scout cves dashboard-chadwick-core:latest` flags something, run `docker compose build --pull --no-cache` and then `docker compose up -d`.
 - **Stop:** `docker compose down`.
 - **Phone or tablet:** they can open `http://<this PC's IP>:8080` on home Wi-Fi while the PC is on. Offline mode only works on `localhost` or https addresses.
@@ -249,7 +249,7 @@ Show it as a **Board** (drag cards between status columns) or by **People** (eve
 
 ## Look
 
-The menu, the Today tiles, the card titles and the logo use Chadwick Core's own drawn icon set (line icons in `index.html`, not emoji), so they look the same on every device and take each theme's colors: an orange gradient in Ember, white and pink-violet in Liquid.
+The menu, the Today tiles, the card titles and the logo use Chadwick Core 2 OS's own drawn icon set (line icons in `index.html`, not emoji), so they look the same on every device and take each theme's colors: an orange gradient in Ember, white and pink-violet in Liquid.
 
 Click the theme button (◆) at the bottom of the sidebar, or **Theme** on a phone, to open the theme picker. Each theme has a small preview. Your choice applies right away and is saved on that device only, so your PC and tablet can each use a different theme.
 
@@ -330,9 +330,9 @@ All of it stops if your device is set to reduce motion.
 
 ## Mind Map
 
-**Mind Map** in the menu shows everything in Chadwick Core as a map. Choose which map to see:
+**Mind Map** in the menu shows everything in Chadwick Core 2 OS as a map. Choose which map to see:
 
-- **Everything:** one map with three branches from the Chadwick Core center: Research, Tasks & schedule, and Projects.
+- **Everything:** one map with three branches from the Chadwick Core 2 OS center: Research, Tasks & schedule, and Projects.
 - **Research:** your saved links, grouped by category, plus the resource notes from Brain.
 - **Tasks & schedule:** today's Top 3, open tasks by area (Work, Home, Personal, Family), and the next 7 days of your schedule.
 - **Projects:** each project by area, with its open steps and the people involved.
