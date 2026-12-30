@@ -90,7 +90,7 @@ How it works:
 - Changes **merge item by item**: edits to different tasks or notes on both devices are all kept,
   and deletions carry over. If the same item is edited on both devices, the newest edit wins. If two
   devices upload at the same moment, the one that lost re-uploads a few seconds later.
-- The theme (Liquid, Console or Light) stays per device. The token and passphrase are stored only on that device.
+- The theme stays per device. The token and passphrase are stored only on that device.
   Exported backups never include them.
 - To stop syncing on one device: Sync → *Turn off on this device*. To stop everywhere, also delete the
   token (and, if you like, the "Chadwick Core sync (encrypted)" Gist) on GitHub.
@@ -178,16 +178,14 @@ The menu, the Today tiles, the card titles and the logo use Chadwick Core's own 
 
 Click the theme button (◆) at the bottom of the sidebar, or **Theme** on a phone, to open the theme picker. Each theme has a small preview. Your choice applies right away and is saved on that device only, so your PC and tablet can each use a different theme.
 
-- **Volcano**: midnight-navy panels with thin gold outlines, gold and cream highlights with dark text on them, a serif page title, Today tiles in gold, cream and navy, and layered ridges with gold edges along the bottom of the page. Its base rules are made from Ember's by `tools/volcano-theme.py` (run it after changing Ember); the hand-written extras sit after the generated block in `styles.css`.
+- **Volcano**: midnight-navy panels with thin gold outlines, gold and cream highlights with dark text on them, a bold page title, Today tiles in gold, cream and navy, and layered ridges with gold edges along the bottom of the page. Its base rules are made from Ember's by `tools/volcano-theme.py` (run it after changing Ember); the hand-written extras sit after the generated block in `styles.css`.
 - **Ember:** near-black armor-plate panels with burnt-orange accents and glowing orange edges (the Today tiles have a lit rim, panels an orange top seam), plus green and red numbers. Started from the TP2OS dashboard look; the colors are now taken from an orange-and-black mech design. The menu is a side rail on wide screens. The Mind Map matches in all three views: a black display with an orange seam and lit rim, an armor-orange core, and branches in the mech's colors (Research burnt orange, Tasks steel white, Projects lit amber). The Projects board's columns and cards are armor plates with a status-colored rim under each column heading, and the calendar's days are armor plates too (today has a lit orange rim, weekends a deeper plate), and the music player, the now-playing bar and the YouTube page use Ember's charcoal and orange.
 - **Nebula:** black-navy with a large glowing blue swirl drifting slowly behind the page (original artwork in `img/nebula.svg`), frosted glass cards it glows through, multi-color Today tiles (blue Calendar, violet Brain, pink-purple Watch & Play, teal Music, red YouTube, amber Research, aqua IT Lab) that glow in their own color with a slow sheen of light sweeping across them, electric-blue accents and buttons, and warm orange highlights (the "now" line, badges, the busiest hour on Insights). The menu is a side rail on wide screens; phones use a lighter blur so scrolling stays smooth.
-- **Liquid:** navy and pink glass with a sci-fi HUD frame. It has a fine grid, corner brackets and pastel-to-purple tiles.
-- **Console:** midnight-blue glass, like a game console menu.
 - **Light:** bright and clean, for daytime.
 
 **Today tiles** are compact and share the full width of the page in every theme. On a PC or tablet they sit in one row as long as each tile can stay at least about 130 px wide (about 105 px on a tablet). Once more tiles are added than fit, they wrap into balanced rows, for example 6 + 5 rather than 10 + 1, with a shorter last row centered. `balanceHub` in `app.js` works out the column count. On a phone the tiles keep their own four-across grid.
 
-Noir is the default. A device still on an earlier default (Volcano, Ember, or Liquid before that) moves to Noir once. Anything you pick after that is kept. Moving parts stop if your device is set to reduce motion.
+Noir is the default. A device still on an earlier default (Volcano or Ember) moves to Noir once, and a device that was on a removed theme (Liquid, Cherry or Console) opens in Noir. Anything you pick after that is kept. Moving parts stop if your device is set to reduce motion.
 
 ## On your phone
 
@@ -294,13 +292,10 @@ The first time, the app asks to *allow folder access*. Claude's prompt says the 
 
 ## Themes
 
-The theme button in the menu (✦ / ☾ / ☀; **Theme** on phones) cycles through three looks:
+The six themes are Noir, Volcano, Ember, Nebula, Blaze and Light:
 
 - **Noir** (the default): flat, not glass. Solid black and charcoal cards with soft drop shadows, solid coral cards between them (Focus timer, calendar side panel, Insights hours), flat red sweeps in card corners and a glowing coral ring in the top-right corner. Shortcut tiles alternate coral and charcoal.
-- **Blaze**: deep navy panels with bright orange, orange light pouring in from the corners, glossy orange pill buttons, orange card titles, serif titles and Nebula-style multi-color shortcut tiles (Calendar in orange).
-- **Cherry**: rich dark reds (#2B010B, #540012, #8F001A, #D4193C, #FF6B7A, #FFE7EA) with glossy pill buttons, red light glowing in from the edges, multi-color shortcut tiles like Nebula (Calendar in cherry red), and serif titles.
-- **Liquid** (default): pastel liquid-marble background, deep navy glass cards, serif headings, a pink accent and a left-hand menu rail on desktop and landscape tablets.
-- **Console**: the original midnight-blue look with a top menu bar.
+- **Blaze**: deep navy panels with bright orange, orange light pouring in from the corners, glossy orange pill buttons, orange card titles, bold titles and Nebula-style multi-color shortcut tiles (Calendar in orange).
 - **Light**: a bright version for daytime.
 
 Fonts: **Manrope** for text, **Outfit** for headings and **Geist Mono** for the clock and timer, all under the SIL Open Font License (see `fonts/OFL-*.txt`) and bundled locally so they work offline. The background (`img/liquid-bg.jpg`) is generated for this project.

@@ -161,9 +161,8 @@ const scopeAreas = () => AREA_KEYS.filter((k) => inScope({ area: k }));
 const scopeArea = () => (scope === 'all' ? '' : scope); // area for new items added while a side is chosen
 const PROJECT_STATUS = { todo: 'Not started', doing: 'In progress', waiting: 'Waiting on someone', blocked: 'Blocked', done: 'Done' };
 const SINGLETONS = ['top3', 'focus', 'settings'];
-const THEMES = ['noir', 'volcano', 'ember', 'nebula', 'cherry', 'blaze', 'liquid', 'console', 'light'];
-// Ember became the default in v2 of the theme list. A device still on the old default (Liquid)
-// moves to Ember once; after that, whatever the person picks is kept.
+const THEMES = ['noir', 'volcano', 'ember', 'nebula', 'blaze', 'light'];
+// Version of the default-theme move below. Removed themes (Liquid, Cherry, Console) fall back to Noir in normalize().
 const SKIN_VERSION_KEY = 'secondbrain.skinv';
 const EQ_FREQS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 const clampDb = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.round(Math.max(-12, Math.min(12, n)) * 2) / 2 : 0; };
@@ -516,41 +515,38 @@ function renderHeader() {
 }
 
 // Skins live on data-skin (not data-theme: the Claude page sets data-theme on <html> itself).
-const THEME_NAMES = { liquid: 'Liquid', ember: 'Ember', volcano: 'Volcano', nebula: 'Nebula', cherry: 'Cherry', blaze: 'Blaze', noir: 'Noir', console: 'Console', light: 'Light' };
-const THEME_ICONS = { liquid: '✦', ember: '◆', volcano: '▲', nebula: '◉', cherry: '●', blaze: '✺', noir: '■', console: '☾', light: '☀' };
+const THEME_NAMES = { ember: 'Ember', volcano: 'Volcano', nebula: 'Nebula', blaze: 'Blaze', noir: 'Noir', light: 'Light' };
+const THEME_ICONS = { ember: '◆', volcano: '▲', nebula: '◉', blaze: '✺', noir: '■', light: '☀' };
 const THEME_INFO = {
-  volcano: 'Midnight navy with gold outlines, cream and lava orange, and a serif title.',
+  volcano: 'Midnight navy with gold outlines, cream and lava orange, and a bold title.',
   ember: 'Charcoal and orange, colors from an orange-and-black mech.',
   nebula: 'Black-navy with a glowing blue swirl, frosted glass cards and electric-blue accents.',
-  cherry: 'Rich dark reds with glossy pill buttons, red glows at the edges and a blush-pink highlight.',
   blaze: 'Deep navy and bright orange: orange light from the corners, glossy orange pills and orange titles.',
   noir: 'Flat black and coral: solid cards with soft shadows, red sweeps and a glowing coral ring. The default.',
-  liquid: 'Navy and pink glass with the sci-fi HUD frame.',
-  console: 'Midnight-blue glass, like a game console menu.',
   light: 'Bright and clean, for daytime.',
 };
 function migrateDefaultSkin() {
   try {
-    // Version 4: Noir is the default. A device still on an earlier default (Volcano, Ember, or
-    // Liquid from before version 2) moves to it once; any theme picked after that is kept.
+    // Version 4: Noir is the default. A device still on an earlier default (Volcano or Ember)
+    // moves to it once; any theme picked after that is kept.
     const v = localStorage.getItem(SKIN_VERSION_KEY);
     if (v === '4') return;
     const t = state.settings.theme;
-    if (t === 'volcano' || t === 'ember' || (!v && t === 'liquid')) { state.settings.theme = 'noir'; save(); }
+    if (t === 'volcano' || t === 'ember') { state.settings.theme = 'noir'; save(); }
     localStorage.setItem(SKIN_VERSION_KEY, '4');
   } catch { /* storage unavailable: keep the current theme */ }
 }
 function applyTheme() {
   const t = THEMES.includes(state.settings.theme) ? state.settings.theme : 'noir';
   document.documentElement.dataset.skin = t;
-  document.documentElement.toggleAttribute('data-rail', t === 'liquid' || t === 'ember' || t === 'volcano' || t === 'nebula' || t === 'cherry' || t === 'blaze' || t === 'noir'); // side rail layout
+  document.documentElement.toggleAttribute('data-rail', t !== 'light'); // side rail layout
   const btn = $('#theme-toggle');
   btn.textContent = THEME_ICONS[t];
   btn.title = `Theme: ${THEME_NAMES[t]}. Choose a theme`;
   btn.setAttribute('aria-label', btn.title);
   $$('#theme-options .theme-opt').forEach((o) => o.setAttribute('aria-checked', String(o.dataset.theme === t)));
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'console' ? '#071231' : t === 'ember' ? '#111215' : t === 'volcano' ? '#0d1a2c' : t === 'nebula' ? '#03060f' : t === 'cherry' ? '#2b010b' : t === 'blaze' ? '#0a0e2a' : t === 'noir' ? '#0e0e10' : '#0d1040';
+  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'ember' ? '#111215' : t === 'volcano' ? '#0d1a2c' : t === 'nebula' ? '#03060f' : t === 'blaze' ? '#0a0e2a' : t === 'noir' ? '#0e0e10' : '#0d1040';
 }
 
 // Theme picker: one card per theme with a small preview; choosing applies at once.

@@ -2149,8 +2149,8 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   await tab.pg.locator('#task-list li', { hasText: 'Buy milk' }).locator('button[aria-label="Delete task"]').click();
   await pc.pg.fill('#task-text', 'PC task');
   await pc.pg.click('#task-form button[type=submit]');
-  await pc.pg.click('#theme-toggle'); // theme picker: Liquid → Console on the PC only
-  await pc.pg.click('#theme-options [data-theme="console"]');
+  await pc.pg.click('#theme-toggle'); // theme picker: Noir → Blaze on the PC only
+  await pc.pg.click('#theme-options [data-theme="blaze"]');
   await pc.pg.click('#theme-dialog button[value="done"]');
   // Both devices may write at nearly the same moment (the PC's automatic sync is also running);
   // whichever write lost is re-uploaded on the next round.
@@ -2166,12 +2166,13 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
     const notes = await d.pg.evaluate(() => state.notes.map((n) => n.title));
     assert.ok(notes.includes('Tablet idea'), `${name} has tablet note`);
   }
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'console');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'blaze');
   assert.equal(await tab.pg.getAttribute('html', 'data-skin'), 'noir', 'theme stays per device (tablet keeps the default, Noir)');
   await pc.pg.click('#theme-toggle');
   assert.ok(await pc.pg.isVisible('#theme-dialog'), 'theme picker opens');
-  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 9);
-  assert.equal(await pc.pg.getAttribute('#theme-options [data-theme="console"]', 'aria-checked'), 'true', 'current theme is marked');
+  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 6, 'six themes (Liquid, Cherry and Console were removed)');
+  for (const gone of ['liquid', 'cherry', 'console']) assert.equal(await pc.pg.locator(`#theme-options [data-theme="${gone}"]`).count(), 0, `${gone} is not offered`);
+  assert.equal(await pc.pg.getAttribute('#theme-options [data-theme="blaze"]', 'aria-checked'), 'true', 'current theme is marked');
   await pc.pg.click('#theme-options [data-theme="light"]');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'picking Light applies it at once');
   await pc.pg.keyboard.press('ArrowRight'); // arrows move through the themes (Light wraps to Noir, the first)
@@ -2192,25 +2193,22 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#03060f', 'Nebula sets the browser bar color');
   assert.match(await pc.pg.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage), /nebula\.svg/, 'Nebula draws its glowing swirl');
   await pc.pg.keyboard.press('ArrowRight');
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'cherry', 'arrow key: Cherry');
-  assert.equal(await pc.pg.getAttribute('html', 'data-rail'), '', 'Cherry uses the side rail');
-  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#2b010b', 'Cherry sets the browser bar color');
-  assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#d4193c', 'Cherry red accent');
-  await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'blaze', 'arrow key: Blaze');
   assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#0a0e2a', 'Blaze sets the browser bar color');
   assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#ff7a1a', 'Blaze orange accent');
   await pc.pg.keyboard.press('ArrowRight');
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'arrow key: Liquid');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'arrow key: Blaze wraps to Light');
   await pc.pg.click('#theme-dialog button[value="done"]');
   assert.ok(!(await pc.pg.isVisible('#theme-dialog')), 'Done closes the picker');
   await pc.pg.reload();
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'a chosen theme is kept (no switch back to the default)');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'a chosen theme is kept (no switch back to the default)');
 
-  // A device still on an old default (Liquid with no skin version, Ember or Volcano) moves to Noir once
-  await pc.pg.evaluate(() => localStorage.removeItem('secondbrain.skinv'));
+  // A device saved on a removed theme opens in Noir
+  await pc.pg.evaluate(() => { const d = JSON.parse(localStorage.getItem('secondbrain.v1') || '{}'); d.settings = { ...(d.settings || {}), theme: 'cherry' }; localStorage.setItem('secondbrain.v1', JSON.stringify(d)); });
   await pc.pg.reload();
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'noir', 'old default Liquid moves to Noir');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'noir', 'a removed theme (Cherry) falls back to Noir');
+
+  // A device still on an old default (Ember or Volcano) moves to Noir once
   await pc.pg.click('#theme-toggle');
   await pc.pg.click('#theme-options [data-theme="ember"]');
   await pc.pg.click('#theme-dialog button[value="done"]');
@@ -2223,10 +2221,10 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   await pc.pg.reload();
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'noir', 'a device on the Volcano default (version 3) moves to Noir once');
   await pc.pg.click('#theme-toggle');
-  await pc.pg.click('#theme-options [data-theme="liquid"]');
+  await pc.pg.click('#theme-options [data-theme="blaze"]');
   await pc.pg.click('#theme-dialog button[value="done"]');
   await pc.pg.reload();
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'liquid', 'picking Liquid again is kept');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'blaze', 'picking Blaze again is kept');
 
   // Top 3 typed on the PC today survives the tablet's new-day reset
   await pc.pg.fill('.top3-text[data-i="0"]', 'Ship it');
