@@ -1975,6 +1975,166 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await page.evaluate(() => { state.journal = []; commit(); });
 }
 
+// ---------------- Workflow controls (flow.js): flags, filters, quick entry, automation ----------------
+{
+  await page.goto(pageUrl + '#today');
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+  await page.evaluate(() => {
+    localStorage.removeItem('secondbrain.taskSlicers');
+    const ago = (n) => Date.now() - n * 864e5;
+    state.tasks.push(newTask({ text: 'FlowCall', due: dateKey(), priority: 'high', est: 30 }));
+    const w = newTask({ text: 'FlowLease', due: dateKey() }); w.flag = { k: 'wait', who: 'Sam', since: ago(4), follow: dateKey(), why: 'Waiting for a reply' };
+    const o = newTask({ text: 'FlowOrder', due: dateKey(addDays(new Date(), -2)) }); o.id = 'flow-order';
+    const b = newTask({ text: 'FlowInstall', due: dateKey() }); b.flag = { k: 'block', by: 't:flow-order', since: ago(2), why: 'Parts or supplies' };
+    state.tasks.push(w, o, b);
+    state.projects.push(...normalize({ projects: [{ id: 'flowp', title: 'FlowGarage', status: 'doing', priority: 'high', area: 'home', createdAt: ago(9), updatedAt: ago(1),
+      steps: [{ id: 'fs1', text: 'FlowSort', done: false, start: dateKey(), due: dateKey() },
+        { id: 'fs2', text: 'FlowHaul', done: false, start: dateKey(), due: dateKey(addDays(new Date(), 2)), flag: { k: 'block', by: 's:flowp:fs1', since: ago(1) } }] }] }).projects);
+    state.settings.auto = normAuto();
+    commit();
+    localStorage.removeItem('secondbrain.overdueOffer');
+  });
+  // the model survives normalize and junk is dropped
+  const norm = await page.evaluate(() => normalize({ tasks: [{ id: 'n1', text: 'x', flag: { k: 'wait', who: 'A'.repeat(90), by: 'javascript:1', follow: 'soon' }, held: [{ k: 'nope' }, { k: 'block', from: 1, to: 5 }] }] }).tasks[0]);
+  assert.equal(norm.flag.who.length, 60, 'who is capped');
+  assert.equal(norm.flag.by, undefined, 'bad references are dropped');
+  assert.equal(norm.flag.follow, undefined, 'bad dates are dropped');
+  assert.equal(norm.held.length, 1, 'only valid history is kept');
+  assert.deepEqual(await page.evaluate(() => normalize({ settings: { auto: { close: false } } }).settings.auto), { follow: true, unblock: true, close: false, overdue: true }, 'rule switches default on');
+
+  // badges with age on the task rows, and the Stuck strip
+  const leaseRow = page.locator('#task-list li', { hasText: 'FlowLease' });
+  assert.match(await leaseRow.locator('.flag-badge.wait').textContent(), /Sam\s*4d/, 'waiting badge shows who and age');
+  assert.match(await page.textContent('#stuck-strip'), /Stuck:.*blocked.*waiting.*oldest/, 'stuck strip counts');
+  assert.match(await page.textContent('#stuck-strip'), /to follow up/, 'follow-up due is called out');
+  // the follow-up rule fires once on the day and logs it (it runs at load and every minute)
+  await page.evaluate(() => checkFollowUps());
+  assert.ok(await page.evaluate(() => autoLog.some((e) => /Follow up with Sam/.test(e.text))), 'follow-up reminder logged');
+  await page.evaluate(() => checkFollowUps());
+  assert.equal(await page.evaluate(() => autoLog.filter((e) => /Follow up with Sam/.test(e.text)).length), 1, 'only once a day');
+
+  // slicers: Waiting or blocked, with counts; remembered on this device; Clear
+  const stuckSlicer = page.locator('#task-slicers .slicer', { hasText: 'Waiting or blocked' });
+  await stuckSlicer.click();
+  assert.equal(await stuckSlicer.getAttribute('aria-pressed'), 'true');
+  let rows = await page.$$eval('#task-list li', (l) => l.map((x) => x.textContent));
+  assert.ok(rows.every((r) => /FlowLease|FlowInstall/.test(r)) && rows.length === 2, 'only flagged tasks shown');
+  assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('secondbrain.taskSlicers'))).stuck, true, 'kept on this device');
+  await page.click('#task-slicers .slicers-clear');
+  assert.equal(await page.locator('#task-slicers .slicer.active').count(), 0, 'Clear filters turns them all off');
+
+  // overdue offer moves with Undo and logs it
+  assert.match(await page.textContent('#overdue-offer'), /\d+ tasks? (is|are) overdue\. Move/);
+  const nOver = await page.evaluate(() => overdueTasks().length);
+  assert.ok(nOver >= 1, 'counts overdue tasks');
+  await page.click('#overdue-offer .primary');
+  assert.equal(await page.evaluate(() => state.tasks.find((t) => t.id === 'flow-order').due), await page.evaluate(() => dateKey()), 'moved to today');
+  assert.ok(await page.locator('#overdue-offer').isHidden(), 'offer goes away for today');
+  assert.ok(await page.evaluate((n) => autoLog[0].text === `Moved ${n} overdue task${n === 1 ? '' : 's'} to today` && autoLog[0].items.length === n, nOver), 'logged with undo copies');
+
+  // unblock: finishing the blocker clears the flag and keeps the history
+  await page.evaluate(() => completeTask(state.tasks.find((t) => t.id === 'flow-order'), true));
+  const inst = await page.evaluate(() => state.tasks.find((t) => t.text === 'FlowInstall'));
+  assert.equal(inst.flag, undefined, 'blocked task was unblocked');
+  assert.equal(inst.held[0].why, 'Parts or supplies', 'held history kept');
+  // ...and Undo in the Automation dialog puts it back
+  await page.click('#auto-btn');
+  assert.equal(await page.locator('#auto-rules input[role="switch"]').count(), 4, 'four rule switches');
+  await page.locator('#auto-log li', { hasText: 'Unblocked' }).locator('button').click();
+  assert.equal(await page.evaluate(() => state.tasks.find((t) => t.text === 'FlowInstall').flag.k), 'block', 'Undo restores the flag');
+  // switching a rule off is saved
+  await page.locator('#auto-rules li', { hasText: 'Overdue offer' }).locator('label').click();
+  assert.equal(await page.evaluate(() => state.settings.auto.overdue), false, 'rule switched off');
+  await page.locator('#auto-rules li', { hasText: 'Overdue offer' }).locator('label').click();
+  await page.click('#auto-done');
+
+  // the flag dialog from the task editor
+  await page.locator('#task-list li', { hasText: 'FlowCall' }).locator('.task-title, .title, button').first().click().catch(() => {});
+  await page.evaluate(() => openTask(state.tasks.find((t) => t.text === 'FlowCall').id));
+  await page.click('#te-flag');
+  assert.ok(await page.locator('#flag-dialog').isVisible(), 'flag dialog opens from the task editor');
+  await page.click('#flag-kind [data-k="block"]');
+  assert.ok(await page.locator('#flag-by-field').isVisible() && await page.locator('#flag-wait-fields').isHidden(), 'Blocked shows the blocked-by field');
+  await page.selectOption('#flag-by', { label: 'Task: FlowLease' });
+  await page.selectOption('#flag-why', 'Another task first');
+  await page.click('#flag-form button[type=submit]');
+  assert.match(await page.textContent('#te-flag-text'), /Blocked by “FlowLease”/, 'editor shows the flag');
+  await page.evaluate(() => $('#task-dialog').close());
+
+  // quick entry: symbols and words, with chips that undo a word
+  await page.fill('#capture-input', 'FlowPassport !high #personal 30m every Monday waiting on Dr Lee');
+  let hint = await page.textContent('#capture-hint');
+  for (const w of ['High priority', 'Personal', '30 m', 'Every week', 'Waiting on Dr Lee']) assert.ok(hint.includes(w), 'chip: ' + w);
+  await page.locator('#capture-hint .qe-chip', { hasText: '30 m' }).click();
+  assert.ok(!(await page.textContent('#capture-hint')).includes('⏱'), 'tapping a chip drops it');
+  await page.press('#capture-input', 'Enter');
+  const qt = await page.evaluate(() => state.tasks.find((t) => t.text.startsWith('FlowPassport')));
+  assert.equal(qt.priority, 'high'); assert.equal(qt.area, 'personal'); assert.equal(qt.repeat, 'weekly');
+  assert.equal(qt.est, 0, 'the dropped estimate stays plain text');
+  assert.match(qt.text, /30m/, '...and remains in the title');
+  assert.equal(new Date(qt.due + 'T12:00').getDay(), 1, 'every Monday starts on a Monday');
+  assert.equal(qt.flag.who, 'Dr Lee', 'waiting on sets the flag');
+  await page.fill('#capture-input', 'urgent FlowBins +flowgar tomorrow 1 hour');
+  hint = await page.textContent('#capture-hint');
+  assert.match(hint, /Step in “FlowGarage”/, 'project match previews');
+  await page.press('#capture-input', 'Enter');
+  const st = await page.evaluate(() => state.projects.find((p) => p.id === 'flowp').steps.slice(-1)[0]);
+  assert.equal(st.text, 'FlowBins'); assert.equal(st.est, 60); assert.equal(st.due, await page.evaluate(() => dateKey(addDays(new Date(), 1))));
+  await page.fill('#capture-input', 'FlowX +nosuchproject');
+  assert.match(await page.textContent('#capture-hint'), /No open project “nosuchproject”/, 'unknown project is shown, not guessed');
+  await page.fill('#capture-input', '');
+  // plain notes and events are unchanged
+  assert.equal(await page.evaluate(() => parseExtras('lunch with Ana 12:30').any), false, 'no extras in ordinary text');
+
+  // projects: Status / Priority / Due filters with applied chips, kept on this device
+  await page.goto(pageUrl + '#projects');
+  await page.evaluate(() => { PV.view = 'board'; renderProjects(); });
+  await page.selectOption('#proj-status', 'stuck');
+  assert.match(await page.textContent('#proj-applied'), /Stuck/, 'applied chip');
+  assert.ok(await page.evaluate(() => visibleProjects().every((p) => p.status === 'waiting' || p.status === 'blocked' || p.steps.some((s) => !s.done && s.flag))), 'only stuck projects');
+  assert.match(await page.locator('.proj-card', { hasText: 'FlowGarage' }).locator('.proj-flags').textContent(), /1 blocked/, 'card counts flagged steps');
+  assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('secondbrain.projFilters'))).status, 'stuck');
+  await page.selectOption('#proj-due', 'overdue');
+  assert.equal(await page.locator('.applied-chip').count(), 2);
+  await page.click('#proj-applied .link');
+  assert.ok(await page.locator('#proj-applied').isHidden(), 'Clear all');
+  // timeline: flagged bar outlined, blocked-by line, Only flagged
+  await page.evaluate(() => { PV.view = 'timeline'; renderProjects(); });
+  assert.ok(await page.locator('.tl-bar.flag-block').count() >= 1, 'blocked step bar marked');
+  await page.waitForSelector('.tl-link.blockline', { state: 'attached', timeout: 3000 }); // drawn on the next frame
+  await page.locator('.chip-btn', { hasText: 'Only flagged' }).click();
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.tl-label')].length) >= 1);
+  await page.locator('.chip-btn', { hasText: 'Only flagged' }).click();
+  // step flag from the project dialog, and finishing the blocker step unblocks it
+  await page.evaluate(() => { PV.view = 'board'; renderProjects(); openProject('flowp'); });
+  assert.ok(await page.locator('#project-dialog .pd-flag.on').count() >= 1, 'step row shows its flag');
+  await page.evaluate(() => $('#project-dialog').close());
+  await page.evaluate(() => toggleStep('flowp', 'fs1'));
+  assert.equal(await page.evaluate(() => state.projects.find((p) => p.id === 'flowp').steps.find((s) => s.id === 'fs2').flag), undefined, 'step unblocked');
+
+  // calendar: the legend hides a kind and is remembered
+  await page.goto(pageUrl + '#calendar');
+  await page.evaluate(() => { const d = new Date(); d.setDate(13); state.tasks.push(newTask({ text: 'FlowCalOnly', due: dateKey(d) })); commit(); }); // a quiet day, so the cell isn't full
+  assert.ok((await page.locator('#cal-grid').textContent()).includes('FlowCalOnly'));
+  await page.locator('#cal-kinds .cal-kind', { hasText: 'Tasks' }).click();
+  assert.ok(!(await page.locator('#cal-grid').textContent()).includes('FlowCalOnly'), 'tasks hidden');
+  assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('secondbrain.calKinds'))).task, false);
+  await page.locator('#cal-kinds .cal-kind', { hasText: 'Tasks' }).click();
+
+  // insights: what held you up
+  await page.goto(pageUrl + '#insights');
+  assert.match(await page.textContent('#ins-held'), /Parts or supplies|Waiting for a reply/, 'held-up causes listed');
+
+  // automation tool sits in the sidebar with its own icon
+  assert.equal(await page.locator('#auto-btn use').getAttribute('href'), '#i-auto');
+  if (shots) await page.screenshot({ path: path.join(shots, 'flow-insights.png') });
+  await page.evaluate(() => {
+    state.tasks = state.tasks.filter((t) => !/^Flow|^urgent/.test(t.text));
+    state.projects = state.projects.filter((p) => p.id !== 'flowp');
+    commit();
+  });
+}
+
 // ---------------- Phones (Samsung Galaxy sizes): phone layout from mobile.js ----------------
 for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 412, 915]]) {
   const pctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
@@ -2015,7 +2175,7 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await pp.locator('#nav-more').getAttribute('aria-expanded'), 'true');
   for (const v of ['projects', 'mindmap', 'research', 'itlab']) assert.equal(await pp.locator(`#m-pages a[href="#${v}"]`).count(), 1, name + ': More has ' + v);
   assert.equal(await pp.locator('#m-pages a[href="#entertainment"], #m-pages a[href="#music"]').count(), 0, name + ': Entertainment is in the bottom bar, not More');
-  assert.equal(await pp.locator('.m-tools button').count(), 4);
+  assert.equal(await pp.locator('.m-tools button').count(), 5, 'Sync, Theme, Automation, Export, Import');
   await pp.tap('#m-pages a[href="#itlab"]');
   await pp.waitForTimeout(200);
   assert.ok(await pp.isHidden('#m-sheet') && await pp.isVisible('#view-itlab'), name + ': sheet opens IT Lab and closes');

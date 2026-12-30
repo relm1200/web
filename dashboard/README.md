@@ -161,6 +161,41 @@ Under the date at the top of every page is a three-way switch: **All · Work · 
 - Reminders still pop up for everything, whichever side you're on. Search, Brain, Journal, Insights and media always show everything.
 - Keyboard: Tab to the switch, then use the arrow keys.
 
+## Waiting, blocked, filters and automation
+
+**Waiting and Blocked flags.** Any task or project step can be marked *Waiting on someone* (who, and a follow-up date) or *Blocked* (by another task or step). Use **Waiting on someone or blocked?** in the task editor, or the flag button on a step in the project editor.
+- A small badge shows on the item with how long it has been stuck (⏳ Sam 4d, ⛔ 2d). Click it to change or clear the flag.
+- Today shows a **Stuck** strip: how many are blocked or waiting, the oldest, and which need a follow-up today.
+- Flagged tasks are never suggested as "Next". Board cards count flagged steps. On the Timeline, flagged bars get a dashed outline, a dashed line runs from the blocking step, and **⚑ Only flagged** narrows the view.
+- Insights has **What held you up**: days lost to each reason in the chosen period.
+
+**Filters.**
+- Today's Tasks card: **! High**, **⚑ Waiting or blocked** and **⏱ Has estimate**, each with a count. **Clear filters** turns them off.
+- Projects: **Status** (including *Stuck*), **Priority** and **Due** (overdue, within a week, within a month, no date). What's on shows as chips with **Clear all**.
+- Calendar: the legend (Tasks, Appointments, Events, Classes) works as a show/hide filter.
+- Filters are remembered on each device.
+
+**Quick entry.** The add bar at the top understands extras, as symbols or words:
+
+| Type | Means |
+|---|---|
+| `!`, `!high`, `p1`, "urgent", "high priority" / `!low`, "low priority" | priority |
+| `#work`, `#home`, `#personal`, `#family`, "for work" | area |
+| `30m`, `2h`, "45 minutes", "an hour" | estimate (rounded to the nearest choice) |
+| "every Monday", "daily", "weekly", "every 2 weeks", "monthly", "yearly" | repeat |
+| `+Garage`, `+"Kitchen remodel"`, "to project Garage" | adds a step to that open project |
+| "waiting on Sam", "waiting for Dr Lee" | marks it waiting, with a follow-up in 3 days |
+
+Chips under the bar show what was understood. Tap a chip to keep those words as plain text.
+
+**Automation** (the cog-and-spark button in the sidebar, or More → Automation on a phone): four rules, each with an on/off switch.
+- Follow-up reminders on the follow-up date.
+- Unblock: finishing a task or step clears the flags of anything it was blocking.
+- An offer to mark a project done when its last step is finished.
+- A daily offer to move overdue tasks to today.
+
+Nothing is moved or rescheduled silently. Everything a rule changes is listed in **What they did**, with **Undo**. The switches sync between devices; the activity list stays on each device.
+
 ## Projects: work, home, personal and family
 
 **Projects** is for things bigger than a quick to-do. Each project has:

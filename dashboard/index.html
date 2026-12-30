@@ -57,6 +57,8 @@
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.6C10 5.1 7 4.6 3.5 5.1v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5v-13c-3.5-.5-6.5 0-8.5 1.5z"/><path d="M12 6.6v13"/><path class="a" d="M6.2 9.2h3M6.2 12.2h3M14.8 9.2h3"/></symbol>
   <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path class="af" d="M15.6 8.4l-2.2 5-5 2.2 2.2-5z"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><path class="a" d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/><path d="M3.5 12l8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V3.8"/><path d="M5.5 4.2h11.2l-2.4 4 2.4 4H5.5"/><path class="a" d="M9 8.2h3.2"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="11" cy="13" r="3"/><path d="M11 5.5v2M11 18.5v2M3.5 13h2M16.5 13h2M5.7 7.7l1.4 1.4M14.9 16.9l1.4 1.4M5.7 18.3l1.4-1.4"/><path class="a" d="M18.6 2.8l-2.1 3.6h2.6l-2.1 3.6"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M6 3.5v17M12 3.5v17M18 3.5v17"/><circle class="af" cx="6" cy="14" r="2.3"/><circle class="af" cx="12" cy="8.5" r="2.3"/><circle class="af" cx="18" cy="16" r="2.3"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5v-3.5H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path class="a" d="M12 7.2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></symbol>
   <symbol id="i-itlab" viewBox="0 0 24 24"><rect x="2.8" y="4" width="18.4" height="12.6" rx="2"/><path d="M8.5 20.5h7M12 16.6v3.9"/><path class="a" d="M6.6 8.2l2.6 2.1-2.6 2.1M11 12.6h4.6"/></symbol>
@@ -100,6 +102,7 @@
       <button class="tool search-open" type="button" title="Search everything (Ctrl+/)" aria-label="Search everything"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
       <button id="sync-btn" class="tool sync-btn" type="button" data-state="off" title="Sync between devices" aria-label="Sync between devices">⇅</button>
       <button id="theme-toggle" class="tool" type="button" title="Choose a theme" aria-label="Choose a theme" aria-haspopup="dialog">☀</button>
+      <button id="auto-btn" class="tool" type="button" title="Automation: rules and what they did" aria-label="Automation" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-auto"/></svg></button>
       <button id="export-btn" class="tool" type="button" title="Export backup" aria-label="Export backup">⤓</button>
       <button id="import-btn" class="tool" type="button" title="Import backup" aria-label="Import backup">⤒</button>
       <input type="file" id="import-file" accept="application/json,.json" hidden>
@@ -138,6 +141,7 @@
     <div class="mobile-tools">
       <button class="ghost" type="button" data-proxy="sync-btn">Sync</button>
       <button class="ghost" type="button" data-proxy="theme-toggle">Theme</button>
+      <button class="ghost" type="button" data-proxy="auto-btn">Automation</button>
       <button class="ghost" type="button" data-proxy="export-btn">Export</button>
       <button class="ghost" type="button" data-proxy="import-btn">Import</button>
     </div>
@@ -229,6 +233,7 @@
               <button type="button" data-filter="done">Done</button>
             </div>
           </div>
+          <div class="slicers" id="task-slicers" role="group" aria-label="Filter tasks"></div>
           <form id="task-form" class="inline-form" autocomplete="off">
             <div class="form-row">
             <input id="task-text" placeholder="Add a task…" required maxlength="200" aria-label="Task">
@@ -248,6 +253,8 @@
             <button class="primary" type="submit">Add</button>
             </div>
           </form>
+          <div id="overdue-offer" class="offer-strip" role="status" hidden></div>
+          <div id="stuck-strip" class="stuck-strip" hidden></div>
           <ul id="task-list" class="list"></ul>
           <button id="clear-done" class="link" type="button" hidden>Clear completed</button>
         </article>
@@ -341,6 +348,7 @@
       </div>
       <div class="grid">
         <article class="card span-8">
+          <div class="chips cal-kinds" id="cal-kinds" role="group" aria-label="Show on the calendar"></div>
           <div class="cal-week" id="cal-week" aria-hidden="true"></div>
           <div class="cal-grid" id="cal-grid"></div>
           <p class="muted small cal-hint">Click a day to plan it. Drag a task onto another day to move it, or tap a task to change its date.</p>
@@ -685,6 +693,11 @@
             </table>
             <p class="ins-note" id="ins-weekday-note"></p>
           </article>
+          <article class="card span-12 ins-held-card">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-flag"/></svg>What held you up</h3>
+            <ul class="ins-areas" id="ins-held"></ul>
+            <p class="ins-note" id="ins-held-note"></p>
+          </article>
         </div>
         <p class="muted small ins-foot">Tasks, events and notes come from your synced data, so clearing finished tasks also removes them here. Focus and Top 3 history is kept on this device for 60 days.</p>
       </div>
@@ -781,7 +794,11 @@
         <div class="chips" id="proj-areas" role="group" aria-label="Area"></div>
         <select id="proj-person" aria-label="Show projects for"></select>
         <input id="proj-search" type="search" placeholder="Search projects…" aria-label="Search projects" maxlength="100">
+        <select id="proj-status" aria-label="Status"></select>
+        <select id="proj-prio" aria-label="Priority"></select>
+        <select id="proj-due" aria-label="Due"></select>
       </div>
+      <div class="applied" id="proj-applied" aria-live="polite" hidden></div>
       <div id="proj-board" class="proj-board"></div>
       <div id="proj-people" class="proj-people" hidden></div>
       <div id="proj-timeline" class="proj-timeline" hidden></div>
@@ -936,6 +953,7 @@
       <div class="m-tools">
         <button type="button" class="ghost" data-m-proxy="sync-btn"><span aria-hidden="true">⇅</span> Sync</button>
         <button type="button" class="ghost" data-m-proxy="theme-toggle"><span aria-hidden="true">☀</span> Theme</button>
+        <button type="button" class="ghost" data-m-proxy="auto-btn"><svg class="ic" aria-hidden="true"><use href="#i-auto"/></svg> Automation</button>
         <button type="button" class="ghost" data-m-proxy="export-btn"><span aria-hidden="true">⤓</span> Export</button>
         <button type="button" class="ghost" data-m-proxy="import-btn"><span aria-hidden="true">⤒</span> Import</button>
       </div>
@@ -1006,6 +1024,9 @@
     <div class="row">
       <label class="grow">Repeat <select id="te-repeat" class="repeat-select"></select></label>
       <button id="te-skip" class="ghost skip-btn" type="button" hidden title="Move this task to its next date without completing it">Skip this one ↷</button>
+    </div>
+    <div class="te-flag-row">
+      <button id="te-flag" class="ghost te-flag" type="button"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg><span id="te-flag-text">Waiting on someone or blocked?</span></button>
     </div>
     <div class="te-appt">
       <label class="te-appt-toggle"><input type="checkbox" id="te-is-appt"> This is an appointment</label>
@@ -1135,6 +1156,48 @@
   </div>
 </dialog>
 
+<dialog id="flag-dialog" class="flag-dialog" aria-labelledby="flag-title">
+  <form id="flag-form" class="dialog-form" autocomplete="off">
+    <h3 id="flag-title">Waiting or blocked</h3>
+    <p id="flag-item" class="muted small flag-item"></p>
+    <div class="seg flag-kind" id="flag-kind" role="radiogroup" aria-label="Which">
+      <button type="button" role="radio" data-k="wait">⏳ Waiting on someone</button>
+      <button type="button" role="radio" data-k="block">⛔ Blocked</button>
+    </div>
+    <div class="row" id="flag-wait-fields">
+      <label class="grow">Who <input id="flag-who" maxlength="60" list="flag-people" placeholder="Sam, the bank…"></label>
+      <label class="grow">Follow up on <input type="date" id="flag-follow"></label>
+    </div>
+    <label id="flag-by-field">Blocked by <select id="flag-by"></select></label>
+    <div class="row">
+      <label class="grow">Why <select id="flag-why"></select></label>
+    </div>
+    <label>Note <input id="flag-note" maxlength="140" placeholder="What exactly it's waiting for"></label>
+    <datalist id="flag-people"></datalist>
+    <p class="muted small" id="flag-hint"></p>
+    <div class="dialog-actions">
+      <button id="flag-clear" class="ghost danger" type="button">Clear flag</button>
+      <span class="grow"></span>
+      <button id="flag-cancel" class="ghost" type="button">Cancel</button>
+      <button class="primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="auto-dialog" class="auto-dialog" aria-labelledby="auto-title">
+  <div class="dialog-form">
+    <h3 id="auto-title"><svg class="ic ttl" aria-hidden="true"><use href="#i-auto"/></svg>Automation</h3>
+    <p class="muted small">Small helpers that act for you. Each one can be switched off, and anything they change can be undone below.</p>
+    <ul class="auto-rules" id="auto-rules"></ul>
+    <h4 class="auto-sub">What they did</h4>
+    <ul class="auto-log" id="auto-log"></ul>
+    <div class="dialog-actions">
+      <span class="grow"></span>
+      <button id="auto-done" class="primary" type="button">Done</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-msg">
   <form method="dialog" class="dialog-form">
     <p id="confirm-msg"></p>
@@ -1169,6 +1232,7 @@
 <script src="ac6.js"></script>
 <script src="chat.js"></script>
 <script src="school.js"></script>
+<script src="flow.js"></script>
 <script src="ent.js"></script>
 <script src="mobile.js"></script>
 </body>

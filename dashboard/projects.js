@@ -9,9 +9,19 @@
 
 const STATUS_ORDER = ['todo', 'doing', 'waiting', 'blocked', 'done'];
 const STATUS_ICON = { todo: '○', doing: '▶', waiting: '⏳', blocked: '⛔', done: '✓' };
-const PV = { view: 'board', area: '', person: '', q: '', openId: null };
+const PV = { view: 'board', area: '', person: '', q: '', openId: null, status: '', prio: '', due: '' };
 const PVIEWS = ['board', 'people', 'timeline', 'workload'];
 try { const v = localStorage.getItem('secondbrain.pview'); PV.view = PVIEWS.includes(v) ? v : 'board'; } catch { /* default */ }
+// Filters are remembered on this device (flow.js draws them)
+const PF_KEY = 'secondbrain.projFilters';
+try {
+  const f = JSON.parse(localStorage.getItem(PF_KEY) || '{}');
+  if (f.status === 'stuck' || f.status in PROJECT_STATUS) PV.status = f.status;
+  if (PRIORITIES.includes(f.prio)) PV.prio = f.prio;
+  if (['overdue', 'week', 'month', 'none'].includes(f.due)) PV.due = f.due;
+} catch { /* defaults */ }
+function saveProjFilters() { try { localStorage.setItem(PF_KEY, JSON.stringify({ status: PV.status, prio: PV.prio, due: PV.due })); } catch { /* this visit only */ } }
+const stepFlags = (p) => p.steps.filter((s) => !s.done && s.flag);
 
 const getProject = (id) => state.projects.find((p) => p.id === id) || null;
 const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -34,12 +44,17 @@ function involves(p, name) {
 }
 function visibleProjects() {
   const q = PV.q.trim().toLowerCase();
+  const today = dateKey(), week = keyAddDays(today, 7), month = keyAddDays(today, 31);
   return scoped(state.projects).filter((p) => (!PV.area || p.area === PV.area)
     && (!PV.person || involves(p, PV.person))
+    && (!PV.status || (PV.status === 'stuck' ? p.status === 'waiting' || p.status === 'blocked' || stepFlags(p).length > 0 : p.status === PV.status))
+    && (!PV.prio || p.priority === PV.prio)
+    && (!PV.due || (PV.due === 'none' ? !p.due : !!p.due && p.status !== 'done' && (PV.due === 'overdue' ? p.due < today : p.due <= (PV.due === 'week' ? week : month))))
     && (!q || [p.title, p.goal, ...p.people.map((x) => x.name + ' ' + x.role), ...p.steps.map((s) => s.text + ' ' + s.who), ...p.notes.map((n) => n.text)]
       .join(' ').toLowerCase().includes(q)));
 }
-function nextStep(p) { return p.steps.find((s) => !s.done) || null; }
+function keyAddDays(k, n) { return dateKey(addDays(parseDateKey(k), n)); }
+function nextStep(p) { return p.steps.find((s) => !s.done && !s.flag) || p.steps.find((s) => !s.done) || null; }
 function dueChip(due, done) {
   if (!due) return null;
   const d = dueDay(due);
@@ -67,6 +82,7 @@ function projectCard(p) {
   total ? h('div', { class: 'proj-progress' },
     h('progress', { max: String(total), value: String(done), 'aria-label': `${done} of ${total} steps done` }),
     h('span', { class: 'meta' }, `${done}/${total}`)) : null,
+  p.status !== 'done' && typeof flagCountChip === 'function' ? flagCountChip(stepFlags(p)) : null,
   ns && p.status !== 'done' && h('p', { class: 'proj-next' }, h('span', { class: 'muted' }, 'Next: '), ns.text,
     ns.who ? h('span', { class: 'muted' }, ' · ' + ns.who) : null),
   last && h('p', { class: 'proj-last muted small' }, '📝 ' + last.text),
@@ -131,6 +147,7 @@ function stepRow(p, s, showProject) {
     h('button', { class: 'task-open grow', type: 'button', onclick: () => openProject(p.id) },
       h('span', { class: 'title' }, s.text),
       showProject ? h('span', { class: 'meta' }, p.title) : null),
+    !s.done && typeof flagBadge === 'function' ? flagBadge(s, `s:${p.id}:${s.id}`) : null,
     s.who && !showProject ? h('span', { class: 'meta' }, s.who) : null,
     dueChip(s.due, s.done));
 }
@@ -143,6 +160,8 @@ function renderProjectsToday() {
   for (const p of open) for (const s of p.steps) if (!s.done && s.due && s.due <= today) due.push({ p, s });
   due.sort((a, b) => a.s.due.localeCompare(b.s.due));
   const stuck = open.filter((p) => p.status === 'waiting' || p.status === 'blocked');
+  const dueCount = due.length;
+  for (const p of open) for (const s of stepFlags(p)) if (!due.some((d) => d.s === s)) due.push({ p, s }); // flagged steps show with their badge
   const dueProjects = open.filter((p) => p.due && p.due <= today && !stuck.includes(p));
   const card = $('#proj-today-card');
   card.hidden = !open.length;
@@ -163,7 +182,7 @@ function renderProjectsToday() {
   $('#proj-today').replaceChildren(...rows);
   if (!rows.length) $('#proj-today').append(h('li', { class: 'empty' }, `Nothing due or stuck. ${open.length} project${open.length === 1 ? '' : 's'} moving along.`));
   const badge = $('#badge-projects');
-  badge.textContent = due.length ? String(due.length) : '';
+  badge.textContent = dueCount ? String(dueCount) : '';
 }
 
 /* ---------------- Main render ---------------- */
@@ -178,6 +197,7 @@ function renderProjects() {
   if (PV.person && !names.some((n) => sameName(n, PV.person))) PV.person = '';
   sel.replaceChildren(h('option', { value: '' }, 'Everyone'), ...names.map((n) => h('option', { value: n }, n)));
   sel.value = PV.person;
+  if (typeof renderProjFilters === 'function') renderProjFilters();
   const list = visibleProjects();
   for (const v of PVIEWS) $('#proj-' + v).hidden = PV.view !== v;
   if (PV.view === 'board') renderBoard(list);
@@ -200,12 +220,18 @@ function toggleStep(pid, sid) {
   const p = getProject(pid);
   const s = p && p.steps.find((x) => x.id === sid);
   if (!s) return;
+  const before = undoSnapshot(['projects']);
   s.done = !s.done;
   s.doneAt = s.done ? Date.now() : 0;
   if (s.done && p.status === 'todo') p.status = 'doing'; // first step done: it's under way
+  if (s.done && s.flag && typeof clearFlag === 'function') clearFlag(s); // finished: no longer waiting
   commit();
   const { done, total } = progressOf(p);
-  if (s.done) toast(done === total && p.status !== 'done' ? 'All steps done! Mark the project Done when you\u2019re ready.' : 'Step done ✓');
+  if (!s.done) return;
+  const all = done === total && p.status !== 'done';
+  if (all && typeof autoOfferClose === 'function' && autoOfferClose(p, before)) { /* offer shown */ }
+  else toast(all ? 'All steps done! Mark the project Done when you\u2019re ready.' : 'Step done ✓');
+  if (typeof autoAfterDone === 'function') autoAfterDone(`s:${p.id}:${s.id}`);
 }
 function newProject() {
   const p = {
@@ -270,6 +296,7 @@ function renderDialog() {
       (v) => edit((q) => { const x = q.steps.find((y) => y.id === s.id); if (!x) return; if (v) x.after = v; else delete x.after; if (v) linkPush(q, v); }), 'Starts after'),
     h('button', { class: 'icon-btn pd-ms' + (s.ms ? ' on' : ''), type: 'button', 'aria-pressed': String(!!s.ms), title: s.ms ? 'Milestone (a key date). Click to make it a normal step' : 'Make this a milestone (a key date)', 'aria-label': 'Milestone',
       onclick: () => edit((q) => { const x = q.steps.find((y) => y.id === s.id); if (!x) return; if (x.ms) delete x.ms; else { x.ms = true; if (x.due) x.start = x.due; } }) }, '◆'),
+    typeof flagButton === 'function' ? flagButton(s, `s:${p.id}:${s.id}`) : null,
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Move step up', title: 'Move up', disabled: i === 0,
       onclick: () => edit((q) => { const j = q.steps.findIndex((y) => y.id === s.id); if (j > 0) q.steps.splice(j - 1, 0, ...q.steps.splice(j, 1)); }) }, '↑'),
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete step', onclick: () => withUndo('Step deleted', ['projects'], () => { const q = getProject(p.id); if (q) q.steps = q.steps.filter((y) => y.id !== s.id); }) }, '✕'))));

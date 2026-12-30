@@ -182,11 +182,17 @@ here is built yet.** The questions at the end need Keith's answers first.
 - Every automatic change goes in an "Automation activity" list with Undo. Each rule has an on/off switch in Settings.
 - *Not built:* silent auto-scheduling or reshuffling (evidence 27; the round 2 decision against the Motion style).
 
+*Built (Dec 30, 2026):* flags with age badges, the Stuck strip and the held-up tally; filters on Today, Projects, Timeline and Calendar; quick-entry extras with chips; the four automation rules with switches and an Undo list (`flow.js`).
+
 ## Open questions for Keith (round 3)
 
 14. Blocked and Waiting flags: on everyday tasks and project steps, or project steps only?
+   *Settled (Dec 30, 2026):* both tasks and project steps.
 15. Which areas first: filters, blocker flags, quick entry or automation? Or all together, as with the Gantt?
+   *Settled (Dec 30, 2026):* all four together.
 16. Automation: the fixed set of switchable rules above, or a build-your-own "when X, do Y" rule maker?
+   *Settled (Dec 30, 2026):* the fixed set of rules, each with an on/off switch and Undo.
 17. Quick-entry style: short symbols (`!high #work 30m`), plain words ("high priority, work, 30 minutes"), or both?
+   *Settled (Dec 30, 2026):* both symbols and words, with chips showing what was understood.
 9. *(Still open from round 2)* Is the work side just you, or will other people's tasks be tracked too?
 

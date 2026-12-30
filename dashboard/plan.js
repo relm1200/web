@@ -112,7 +112,8 @@ function renderTimeline(list) {
     h('div', { class: 'tl-tools' },
       h('button', { type: 'button', class: 'chip-btn' + (TL.crit ? ' active' : ''), 'aria-pressed': String(TL.crit), title: 'Highlight the chain of steps that sets each finish date', onclick: () => { TL.crit = !TL.crit; renderTimeline(visibleProjects()); } }, 'Critical path'),
       h('button', { type: 'button', class: 'chip-btn' + (TL.plan ? ' active' : ''), 'aria-pressed': String(TL.plan), title: 'Show the saved plan as faint bars behind the real ones', onclick: () => { TL.plan = !TL.plan; renderTimeline(visibleProjects()); } }, 'Show plan'),
-      h('button', { type: 'button', class: 'chip-btn', title: 'Remember today\u2019s dates as the plan, to see later drift', onclick: () => savePlan(list.filter((p) => p.status !== 'done')) }, 'Save plan')),
+      h('button', { type: 'button', class: 'chip-btn', title: 'Remember today\u2019s dates as the plan, to see later drift', onclick: () => savePlan(list.filter((p) => p.status !== 'done')) }, 'Save plan'),
+      h('button', { type: 'button', class: 'chip-btn' + (TL.flagged ? ' active' : ''), 'aria-pressed': String(!!TL.flagged), title: 'Show only projects with a waiting or blocked step', onclick: () => { TL.flagged = !TL.flagged; renderTimeline(visibleProjects()); } }, '⚑ Only flagged')),
     h('p', { class: 'muted small tl-hint' }, 'Drag a bar to move it, or an end to change its length. Steps linked after it move along. ◆ marks a milestone.'));
 
   const wide = TL.days > 28;
@@ -124,7 +125,7 @@ function renderTimeline(list) {
       wide ? null : h('i', {}, String(d.getDate())));
   }));
 
-  const projects = list.filter((p) => p.status !== 'done').sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+  const projects = list.filter((p) => p.status !== 'done' && (!TL.flagged || p.steps.some((s) => !s.done && s.flag))).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
   const rows = projects.map((p) => {
     const dated = p.steps.filter((s) => stepSpan(s)).sort((a, b) => stepSpan(a).start.localeCompare(stepSpan(b).start));
     const lanes = packLanes(dated);
@@ -146,7 +147,7 @@ function renderTimeline(list) {
       }
       track.append(tlBar(p, s, from, crit.has(s.id)));
     }
-    if (dated.some((s) => s.after)) { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'tl-links'); svg.setAttribute('aria-hidden', 'true'); svg.dataset.pid = p.id; track.append(svg); }
+    if (dated.some((s) => s.after || (s.flag && s.flag.by && s.flag.by.startsWith('s:' + p.id + ':')))) { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'tl-links'); svg.setAttribute('aria-hidden', 'true'); svg.dataset.pid = p.id; track.append(svg); }
     const undated = p.steps.length - dated.length;
     const drift = Math.max(0, ...p.steps.map(behindPlan));
     const broken = p.steps.filter((s) => linkBroken(p, s)).length;
@@ -201,6 +202,17 @@ function drawLinks() {
       path.setAttribute('marker-end', `url(#tl-arr-${p.id})`);
       svg.append(path);
     }
+    for (const s of p.steps) { // a step blocked by another step: dashed line from the blocker
+      const m = !s.done && s.flag && s.flag.by && s.flag.by.match(/^s:([\w-]+):([\w-]+)$/);
+      const a = m && m[1] === p.id && bars.get(m[2]), b = bars.get(s.id);
+      if (!a || !b) continue;
+      const x1 = a.offsetLeft + a.offsetWidth / 2, y1 = a.offsetTop + a.offsetHeight, x2 = b.offsetLeft + 6, y2 = b.offsetTop + b.offsetHeight / 2;
+      const path = document.createElementNS(SVGNS, 'path');
+      path.setAttribute('d', `M${x1} ${y1}V${y2}H${x2 - 2}`);
+      path.setAttribute('class', 'tl-link blockline');
+      path.setAttribute('marker-end', `url(#tl-arr-${p.id})`);
+      svg.append(path);
+    }
   }
 }
 
@@ -210,7 +222,7 @@ function tlBar(p, s, from, critical) {
   const n = daysBetween(sp.start, sp.end) + 1;
   const wait = s.after && p.steps.find((x) => x.id === s.after), drift = behindPlan(s);
   const label = `${s.ms ? 'Milestone ' : ''}${s.text}: ${shortDay(sp.start)}${n > 1 ? ' – ' + shortDay(sp.end) : ''}${s.who ? ', ' + s.who : ''}${s.done ? ', done' : ''}${wait ? ', after ' + wait.text : ''}${drift > 0 ? `, ${drift} days behind plan` : drift < 0 ? `, ${-drift} days ahead of plan` : ''}${critical ? ', on the critical path' : ''}. Arrow keys move it, Shift with arrows changes its length.`;
-  const bar = h('button', { type: 'button', class: 'tl-bar' + (s.done ? ' done' : '') + (!s.done && s.due && s.due < dateKey() ? ' late' : '') + (s.ms ? ' ms' : '') + (critical ? ' crit' : '') + (linkBroken(p, s) ? ' clash' : ''), 'aria-label': label, title: label.split('. ')[0], dataset: { sid: s.id } },
+  const bar = h('button', { type: 'button', class: 'tl-bar' + (s.done ? ' done' : '') + (!s.done && s.due && s.due < dateKey() ? ' late' : '') + (s.ms ? ' ms' : '') + (critical ? ' crit' : '') + (linkBroken(p, s) ? ' clash' : '') + (!s.done && s.flag ? ' flag-' + s.flag.k : ''), 'aria-label': (!s.done && s.flag ? `${FLAG_KINDS[s.flag.k][1]}${s.flag.who ? ' ' + s.flag.who : ''}. ` : '') + label, title: label.split('. ')[0], dataset: { sid: s.id } },
     h('span', { class: 'tl-h l', 'aria-hidden': 'true' }),
     s.who ? avatar(s.who, ' tl-av') : null,
     h('span', { class: 'tl-txt' }, s.text),

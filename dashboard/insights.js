@@ -90,6 +90,7 @@ function renderInsights() {
   renderInsHours(s);
   renderInsAreas(s);
   renderInsWeekdays(s, curK);
+  if (typeof renderHeldUp === 'function') renderHeldUp(n); // flow.js
   // Charts draw themselves when the page opens or the range or chart changes (not on every save)
   if (insAnimate && !$('#view-insights').hidden && !(typeof REDUCED !== 'undefined' && REDUCED.matches)) {
     insAnimate = false;

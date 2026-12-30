@@ -128,6 +128,33 @@ const APPT_MED_PREP = ['Insurance card and ID', 'List of current medicines', 'Qu
 const APPT_DURS = [15, 30, 45, 60, 90, 120, 180, 240];
 const APPT_TRAVEL = [0, 10, 15, 20, 30, 45, 60, 90];
 function apptKind(text) { return APPT_MED_RE.test(text) ? 'medical' : APPT_ROUTINE_RE.test(text) ? 'routine' : ''; }
+/* Workflow flags (flow.js): a task or project step can be Waiting on someone or Blocked.
+   `by` points at what it waits for: "t:<task id>" or "s:<project id>:<step id>". Cleared flags are
+   kept briefly in `held`, for the "What held you up" tally in Insights. */
+const FLAG_KINDS = { wait: ['⏳', 'Waiting on'], block: ['⛔', 'Blocked'] };
+const FLAG_WHY = ['Waiting for a reply', 'Need information', 'Another task first', 'Parts or supplies', 'Money or approval', 'No time yet', 'Other'];
+const FLAG_REF_RE = /^(t:[\w-]{1,64}|s:[\w-]{1,64}:[\w-]{1,64})$/;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+function normFlag(f) {
+  if (!f || typeof f !== 'object' || !(f.k in FLAG_KINDS)) return null;
+  const s = (v, n) => (typeof v === 'string' ? v.slice(0, n).trim() : '');
+  const out = { k: f.k, since: Number.isFinite(f.since) && f.since > 0 ? f.since : Date.now() };
+  if (s(f.who, 60)) out.who = s(f.who, 60);
+  if (s(f.note, 140)) out.note = s(f.note, 140);
+  if (FLAG_WHY.includes(f.why)) out.why = f.why;
+  if (typeof f.by === 'string' && FLAG_REF_RE.test(f.by)) out.by = f.by;
+  if (DAY_RE.test(f.follow || '')) out.follow = f.follow;
+  if (DAY_RE.test(f.nudged || '')) out.nudged = f.nudged;
+  return out;
+}
+function normHeld(a) {
+  return (Array.isArray(a) ? a : []).filter((x) => x && x.k in FLAG_KINDS && Number.isFinite(x.from) && Number.isFinite(x.to) && x.to >= x.from)
+    .map((x) => ({ k: x.k, from: x.from, to: x.to, ...(FLAG_WHY.includes(x.why) ? { why: x.why } : {}) })).slice(-8);
+}
+const AUTO_RULES = ['follow', 'unblock', 'close', 'overdue'];
+function normAuto(a) { return Object.fromEntries(AUTO_RULES.map((k) => [k, !(a && a[k] === false)])); }
+const flagParts = (x) => ({ ...((f) => (f ? { flag: f } : {}))(normFlag(x.flag)), ...((hl) => (hl.length ? { held: hl } : {}))(normHeld(x.held)) });
+
 function normAppt(a) {
   if (!a || typeof a !== 'object') return null;
   const s = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
@@ -187,7 +214,7 @@ function defaults() {
     tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [], mapnodes: [], yttopics: [], journal: [], school: [],
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
-    settings: { theme: 'noir', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq(), dayHours: 8 },
+    settings: { theme: 'noir', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq(), dayHours: 8, auto: normAuto() },
     deleted: {},
     stamps: { top3: 0, focus: 0, settings: 0 },
   };
@@ -216,6 +243,7 @@ function normalize(raw) {
     area: AREA_KEYS.includes(x.area) ? x.area : '',
     est: clampInt(x.est, 0, 2400, 0), // optional time estimate, in minutes
     ...((a) => (a ? { appt: a } : {}))(normAppt(x.appt)),
+    ...flagParts(x),
   });
   d.schedule = arr(raw.schedule, (x) => isDate(x.date) && /^\d{2}:\d{2}$/.test(x.time) && {
     id: id(x), date: x.date, time: x.time, label: str(x.label, 120), updatedAt: num(x.updatedAt, 0),
@@ -261,6 +289,7 @@ function normalize(raw) {
       ...(typeof st.after === 'string' && /^[\w-]{1,64}$/.test(st.after) && st.after !== st.id ? { after: st.after } : {}), // waits for this step to finish
       ...(st.ms ? { ms: true } : {}), // milestone: a key date, not a stretch of work
       ...(isDate(st.bs) && isDate(st.be) && st.be >= st.bs ? { bs: st.bs, be: st.be } : {}), // the saved plan, to compare against
+      ...flagParts(st), // Waiting or Blocked (flow.js)
     }).slice(0, 100),
     notes: arr(x.notes, (n) => str(n.text).trim() && { id: id(n), at: num(n.at, Date.now()), text: str(n.text, 1000) }).slice(0, 150),
     createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0), doneAt: num(x.doneAt, 0),
@@ -307,6 +336,7 @@ function normalize(raw) {
     d.settings.remindSound = s.remindSound !== false;
     d.settings.eq = normEq(s.eq);
     d.settings.dayHours = clampInt(s.dayHours, 1, 16, 8);
+    d.settings.auto = normAuto(s.auto); // automation rule switches (flow.js)
   }
   if (raw.deleted && typeof raw.deleted === 'object') {
     for (const [k, v] of Object.entries(raw.deleted)) if (typeof k === 'string' && k.length <= 64 && Number.isFinite(v)) d.deleted[k] = v;
@@ -655,7 +685,8 @@ function renderTasks() {
   const today = dateKey();
   const rank = { high: 0, normal: 1, low: 2 };
   const inArea = (t) => !taskArea || t.area === taskArea;
-  const items = scoped(state.tasks).filter((t) => inArea(t) && taskMatches(t, taskFilter, today));
+  const sliced = (t) => typeof taskSlicerOk !== 'function' || taskSlicerOk(t); // filter bar (flow.js)
+  const items = scoped(state.tasks).filter((t) => inArea(t) && sliced(t) && taskMatches(t, taskFilter, today));
   if (taskFilter === 'done') items.sort((a, b) => b.doneAt - a.doneAt);
   else items.sort((a, b) => rank[a.priority] - rank[b.priority] || (a.due || '9999').localeCompare(b.due || '9999') || a.createdAt - b.createdAt);
 
@@ -669,6 +700,7 @@ function renderTasks() {
       }),
       h('span', { class: 'prio ' + t.priority, title: cap(t.priority) + ' priority' }),
       taskTitle(t),
+      !t.done && typeof flagBadge === 'function' ? flagBadge(t, 't:' + t.id) : null,
       areaTag(t.area),
       apptChip(t),
       due && h('span', { class: 'meta ' + due.cls }, due.text),
@@ -678,15 +710,16 @@ function renderTasks() {
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete task', onclick: () => withUndo('Task deleted', ['tasks'], () => { state.tasks = state.tasks.filter((x) => x !== t); }) }, '✕'),
     );
   }));
+  if (typeof renderTaskSlicers === 'function') renderTaskSlicers(items.length);
   if (!items.length) {
-    const msg = { today: 'Nothing due today. Add a task or enjoy the space.', upcoming: 'No upcoming tasks with a due date.', all: 'No open tasks. 🎉', done: 'No completed tasks yet.' }[taskFilter];
+    const msg = typeof slicersOn === 'function' && slicersOn() ? 'No tasks match the filters. Clear them to see everything.' : ({ today: 'Nothing due today. Add a task or enjoy the space.', upcoming: 'No upcoming tasks with a due date.', all: 'No open tasks. 🎉', done: 'No completed tasks yet.' })[taskFilter];
     list.append(h('li', { class: 'empty' }, msg));
   }
   animateTaskList(list, items);
 
   $$('#task-filters button').forEach((b) => {
     const f = b.dataset.filter;
-    const n = scoped(state.tasks).filter((t) => inArea(t) && taskMatches(t, f, today)).length;
+    const n = scoped(state.tasks).filter((t) => inArea(t) && sliced(t) && taskMatches(t, f, today)).length;
     b.classList.toggle('active', f === taskFilter);
     b.replaceChildren(b.dataset.label, ' ', h('span', { class: 'count' }, n));
   });
@@ -821,6 +854,7 @@ function completeTask(t, done = true) {
   if (done) {
     const msg = next ? `Done ✓  Next: ${parseDateKey(next).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}` : 'Nice! Task done ✓';
     if (undoSnap) showUndo(msg, undoSnap); else toast(msg);
+    if (typeof autoAfterDone === 'function') autoAfterDone('t:' + t.id);
   }
 }
 /* Move a repeating task to its next date without completing it. */
@@ -874,6 +908,7 @@ function openTask(id, reschedule) {
   $('#te-repeat').value = t.repeat || '';
   $('#te-est').value = String(t.est || 0);
   $('#te-skip').hidden = !(t.repeat && t.due && !t.done);
+  if (typeof renderTeFlag === 'function') renderTeFlag(t);
   updateTaskHint();
   $('#task-dialog').showModal();
   (reschedule ? $('#te-due') : $('#te-text')).focus();
@@ -1255,7 +1290,7 @@ function daylineItems(day = dateKey()) {
   });
   scoped(state.tasks).filter((t) => !t.done && t.due === day && t.time).forEach((t) => {
     const start = toMin(t.time);
-    if (!t.appt) { items.push({ kind: 'task', label: t.text, time: t.time, start, end: start + 30 }); return; }
+    if (!t.appt) { items.push({ kind: 'task', label: t.text, time: t.time, start, end: start + 30, flagged: !!t.flag }); return; }
     const a = t.appt;
     if (a.travel) items.push({ kind: 'travel', label: 'Travel', time: minToTime(start - a.travel), start: start - a.travel, end: start });
     items.push({ kind: 'appt', label: APPT_TYPES[a.type][0] + ' ' + t.text, time: t.time, start, end: start + a.dur, leave: a.travel ? start - a.travel : null, name: t.text });
@@ -1326,7 +1361,7 @@ function renderDayline() {
     ? [nBlocks && `${nBlocks} block${nBlocks === 1 ? '' : 's'}`, nAppts && `${nAppts} appointment${nAppts === 1 ? '' : 's'}`, nTasks && `${nTasks} timed task${nTasks === 1 ? '' : 's'}`].filter(Boolean).join(' · ')
     : '';
   const cur = items.filter((i) => i.start <= nowM && i.end > nowM).pop();
-  const next = items.find((i) => i.start > nowM);
+  const next = items.find((i) => i.start > nowM && !i.flagged); // waiting or blocked tasks aren't suggested
   const parts = [];
   if (cur) parts.push(`Now: ${cur.label}`);
   const nextAppt = items.find((i) => i.kind === 'appt' && i.leave != null && i.start > nowM);
@@ -1432,9 +1467,19 @@ function describeQuick(p) {
 function renderCaptureHint() {
   const hint = $('#capture-hint');
   const text = $('#capture-input').value.trim();
-  const on = $('#capture-kind').value === 'auto' && !!text;
-  hint.textContent = on ? 'Adds as: ' + describeQuick(parseQuick(text)) : '';
-  hint.classList.toggle('on', on);
+  const kind = $('#capture-kind').value;
+  if (!text && typeof qeReset === 'function') qeReset();
+  const x = text && kind !== 'note' && typeof parseExtras === 'function' ? parseExtras(text) : null;
+  const on = !!text && (kind === 'auto' || !!(x && x.any));
+  if (!on) { hint.replaceChildren(); hint.classList.remove('on', 'has-chips'); return; }
+  const p = parseQuick(x ? x.rest : text);
+  let what = describeQuick(p);
+  if (x && x.ex.proj) what = `Step in “${x.ex.proj.title}”${p.kind !== 'note' && (p.due || p.date) ? ' due ' + quickDayLabel(p.due || p.date) : ''}`;
+  else if (x && (x.ex.priority || x.ex.est || x.ex.repeat || x.ex.wait) && p.kind === 'event') what = `Task due ${quickDayLabel(p.date)} at ${formatTime(p.time)} · “${p.label}”`;
+  else if (x && x.any && p.kind === 'note') what = 'Task · “' + (x.rest.charAt(0).toUpperCase() + x.rest.slice(1)) + '”';
+  hint.replaceChildren('Adds as: ' + what, ...(x && typeof qeChips === 'function' ? qeChips(x) : []));
+  hint.classList.add('on');
+  hint.classList.toggle('has-chips', !!(x && x.chips.length));
 }
 function formatTime(hhmm) {
   const [hh, mm] = hhmm.split(':').map(Number);
@@ -1559,8 +1604,9 @@ function renderCalendar() {
   for (let i = 0; i < 42; i++) {
     const d = addDays(start, i);
     const key = dateKey(d);
-    const tasks = tasksOn(key);
-    const blocks = blocksOn(key);
+    const show = (k) => typeof calShow !== 'function' || calShow(k); // legend slicer (flow.js)
+    const tasks = tasksOn(key).filter((t) => show(t.appt ? 'appt' : 'task'));
+    const blocks = show('event') ? blocksOn(key) : [];
     const items = [
       ...tasks.map((t) => h('span', {
         class: `cal-item ${t.priority}${t.done ? ' done' : ''}`, draggable: 'true', title: t.text,
@@ -1568,9 +1614,9 @@ function renderCalendar() {
         ondragstart: (e) => { e.dataTransfer.setData('text/plain', t.id); e.dataTransfer.effectAllowed = 'move'; },
       }, t.text)),
       ...blocks.map((b) => h('span', { class: 'cal-item block', title: `${formatTime(b.time)} ${b.label}` }, `${formatTime(b.time)} ${b.label}`)),
-      ...scoped(state.school).filter((x) => x.date === key).map((x) => h('span', { class: 'cal-item school ' + x.kind, title: (x.time ? formatTime(x.time) + ' ' : '') + x.title },
+      ...(show('class') ? scoped(state.school) : []).filter((x) => x.date === key).map((x) => h('span', { class: 'cal-item school ' + x.kind, title: (x.time ? formatTime(x.time) + ' ' : '') + x.title },
         SCHOOL_KINDS[x.kind][0] + ' ' + x.title)),
-      ...(ghosts.get(key) || []).map((t) => h('span', {
+      ...(show('task') ? ghosts.get(key) || [] : []).map((t) => h('span', {
         class: `cal-item ghost ${t.priority}`, title: `${t.text} (${repeatLabel(t).toLowerCase()})`,
         onclick: (e) => { e.stopPropagation(); openTask(t.id); },
       }, '↻ ' + t.text)),
@@ -2729,30 +2775,42 @@ function init() {
     const text = input.value.trim();
     if (!text) return;
     const kind = $('#capture-kind').value;
-    const p = kind === 'auto' || kind === 'appt' ? parseQuick(text) : null;
+    // Extras first (flow.js): "!high #work 30m every Monday +Garage waiting on Sam"
+    const x = kind !== 'note' && typeof parseExtras === 'function' ? parseExtras(text) : null;
+    const ex = x ? x.ex : {};
+    const body = x ? x.rest : text;
+    const p = kind === 'auto' || kind === 'appt' || (x && x.any) ? parseQuick(body) : null;
+    const label = p && p.kind !== 'note' ? p.label : body.charAt(0).toUpperCase() + body.slice(1);
+    const dayOf = (q) => (q && q.kind === 'event' ? q.date : q && q.kind === 'task' ? q.due : '');
     const ak = p && p.kind !== 'note' ? (kind === 'appt' ? apptKind(p.label) || 'routine' : p.kind === 'event' ? apptKind(p.label) : '') : (kind === 'appt' ? apptKind(text) || 'routine' : '');
-    if (ak) {
-      const due = p && p.kind === 'event' ? p.date : p && p.kind === 'task' ? p.due : '';
-      const t = newTask({ text: p && p.kind !== 'note' ? p.label : text, due, time: p ? p.time || '' : '', remind: due ? 60 : -1,
-        appt: { type: ak, prep: ak === 'medical' ? APPT_MED_PREP.map((x) => ({ t: x })) : [] } });
+    const taskish = ex.priority || ex.est || ex.repeat || ex.wait || kind === 'task';
+    if (ex.proj && typeof addQuickStep === 'function') {
+      addQuickStep(ex.proj, label, dayOf(p), ex);
+    } else if (ak) {
+      const due = dayOf(p);
+      const t = newTask({ text: label, due, time: p ? p.time || '' : '', remind: due ? 60 : -1, area: ex.area, est: ex.est, priority: ex.priority, repeat: ex.repeat,
+        appt: { type: ak, prep: ak === 'medical' ? APPT_MED_PREP.map((y) => ({ t: y })) : [] } });
+      if (ex.wait && typeof applyQuickFlag === 'function') applyQuickFlag(t, ex.wait);
       state.tasks.push(t);
       const clash = apptClashes(t);
       toast((due ? `Appointment added for ${quickDayLabel(due)}${t.time ? ' at ' + formatTime(t.time) : ''}` : 'Appointment added. Open it to set the date') + (clash.length ? `. Heads up: it overlaps ${clash[0]}` : ''));
-    } else if (p && p.kind === 'event') {
-      state.schedule.push({ id: uid(), date: p.date, time: p.time, label: p.label, ...(scopeArea() ? { area: scopeArea() } : {}) });
+    } else if (p && p.kind === 'event' && !taskish) {
+      const area = ex.area || scopeArea();
+      state.schedule.push({ id: uid(), date: p.date, time: p.time, label: p.label, ...(area ? { area } : {}) });
       toast(`Added to ${quickDayLabel(p.date)} at ${formatTime(p.time)}`);
-    } else if (p && p.kind === 'task') {
-      state.tasks.push(newTask({ text: p.label, due: p.due, time: p.time }));
-      toast(p.due ? `Task added for ${quickDayLabel(p.due)}` : 'Task added');
-    } else if (kind === 'task') {
-      state.tasks.push(newTask({ text }));
-      toast('Task added');
+    } else if ((p && p.kind !== 'note') || taskish || (x && x.any)) {
+      const due = dayOf(p);
+      const t = newTask({ text: label, due, time: p ? p.time || '' : '', area: ex.area, est: ex.est, priority: ex.priority, repeat: ex.repeat });
+      if (ex.wait && typeof applyQuickFlag === 'function') applyQuickFlag(t, ex.wait);
+      state.tasks.push(t);
+      toast((t.due ? `Task added for ${quickDayLabel(t.due)}` : 'Task added') + (t.flag ? ` · ${FLAG_KINDS[t.flag.k][1].toLowerCase()}${t.flag.who ? ' ' + t.flag.who : ''}` : ''));
     } else {
       const now = Date.now();
       state.notes.push({ id: uid(), title: text.slice(0, 140), body: text.length > 140 ? text : '', tags: [], type: 'inbox', pinned: false, createdAt: now, updatedAt: now });
       toast('Captured to Inbox');
     }
     input.value = '';
+    if (typeof qeReset === 'function') qeReset();
     renderCaptureHint();
     commit();
   });
