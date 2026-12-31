@@ -206,7 +206,7 @@ function normAppt(a) {
 }
 const REPEAT_VALUES = REPEAT_OPTIONS.map((o) => o[0]);
 // Synced data: lists merge item by item; these single objects merge as a whole.
-const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources', 'projects', 'mapnodes', 'yttopics', 'journal', 'school', 'family', 'hs'];
+const COLLECTIONS = ['tasks', 'schedule', 'notes', 'watch', 'music', 'channels', 'videos', 'resources', 'projects', 'mapnodes', 'yttopics', 'journal', 'school', 'family', 'hs', 'books', 'shelves'];
 // Mind maps (mindmap.js): which maps exist, and the colors your own bubbles can have
 const MAP_KINDS = ['all', 'research', 'tasks', 'projects'];
 const MAP_COLORS = ['pink', 'blue', 'green', 'amber', 'violet', 'teal'];
@@ -250,7 +250,7 @@ function defaults() {
   const today = dateKey();
   return {
     version: SCHEMA_VERSION,
-    tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [], mapnodes: [], yttopics: [], journal: [], school: [], family: [], hs: [],
+    tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [], mapnodes: [], yttopics: [], journal: [], school: [], family: [], hs: [], books: [], shelves: [],
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
     settings: { theme: 'noir', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq(), dayHours: 8, auto: normAuto() },
@@ -357,6 +357,15 @@ function normalize(raw) {
     createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0),
   }).slice(0, 20);
   d.hs = arr(raw.hs, (x) => normHsItem(x, isDate)).slice(0, 8000);
+  // Library (library.js): reading status, page and collections per book; the files stay on disk
+  d.shelves = arr(raw.shelves, (x) => str(x.name).trim() && { id: id(x), name: str(x.name, 40).trim(), createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0) }).slice(0, 60);
+  const shelfIds = new Set(d.shelves.map((s) => s.id));
+  d.books = arr(raw.books, (x) => typeof x.id === 'string' && /^(pdf|gb)-[\w-]{2,48}$/.test(x.id) && {
+    id: x.id, src: x.id.startsWith('gb-') ? 'gb' : 'pdf', path: str(x.path, 400), title: str(x.title, 200), author: str(x.author, 120),
+    status: ['want', 'reading', 'done'].includes(x.status) ? x.status : '', page: Math.max(0, Math.round(num(x.page, 0))), pages: Math.max(0, Math.round(num(x.pages, 0))),
+    opened: num(x.opened, 0), shelves: (Array.isArray(x.shelves) ? x.shelves : []).filter((s) => shelfIds.has(s)).slice(0, 20),
+    createdAt: num(x.createdAt, Date.now()), updatedAt: num(x.updatedAt, 0),
+  }).slice(0, 5000);
   d.yttopics = arr(raw.yttopics, (x) => str(x.name).trim() && {
     id: id(x), name: str(x.name, 40).trim(),
     terms: (Array.isArray(x.terms) ? x.terms : []).map((t) => str(t, 60).trim()).filter(Boolean).slice(0, 12),
@@ -563,7 +572,7 @@ function withUndo(msg, keys, fn, extra) {
 }
 
 /* ---------------- Views / navigation ---------------- */
-const VIEWS = ['today', 'calendar', 'projects', 'homeschool', 'mindmap', 'brain', 'journal', 'insights', 'entertainment', 'clips', 'music', 'youtube', 'research', 'itlab', 'files'];
+const VIEWS = ['today', 'calendar', 'projects', 'homeschool', 'library', 'mindmap', 'brain', 'journal', 'insights', 'entertainment', 'clips', 'music', 'youtube', 'research', 'itlab', 'files'];
 function showView() {
   const name = location.hash.slice(1);
   const view = VIEWS.includes(name) ? name : 'today';
@@ -572,6 +581,7 @@ function showView() {
   const navView = typeof ENT_GROUP !== 'undefined' && ENT_GROUP.includes(view) ? 'entertainment' : view;
   $$('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.view === navView));
   if (view === 'homeschool' && typeof renderHomeschool === 'function') renderHomeschool();
+  if (view === 'library' && typeof renderLibrary === 'function') renderLibrary();
   if (typeof animateView === 'function') animateView(view); // motion.js: cards rise in
 }
 
@@ -2698,6 +2708,7 @@ function renderBadges() {
 function renderAll() {
   renderHeader();
   if (typeof renderHomeschool === 'function') renderHomeschool(); // homeschool.js
+  if (typeof renderLibrary === 'function') renderLibrary(); // library.js
   if (typeof renderKid === 'function') renderKid();
   renderScope();
   renderTop3();

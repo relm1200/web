@@ -14,7 +14,7 @@
   <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://i.ytimg.com https://yt3.ggpht.com; frame-src https://accounts.google.com/gsi/ https://www.youtube-nocookie.com https://open.spotify.com; media-src 'self' blob:; connect-src 'self' https://accounts.google.com/gsi/ https://www.googleapis.com/youtube/ https://www.googleapis.com/calendar/ https://generativelanguage.googleapis.com https://en.wikipedia.org https://api.github.com https://gist.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data: https://books.google.com https://books.googleusercontent.com https://upload.wikimedia.org https://i.ytimg.com https://yt3.ggpht.com; frame-src https://accounts.google.com/gsi/ https://www.youtube-nocookie.com https://open.spotify.com; media-src 'self' blob:; connect-src 'self' https://accounts.google.com/gsi/ https://www.googleapis.com/youtube/ https://www.googleapis.com/calendar/ https://www.googleapis.com/books/ https://generativelanguage.googleapis.com https://en.wikipedia.org https://api.github.com https://gist.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Chadwick Core 2 OS</title>
   <link rel="stylesheet" href="styles.css">
@@ -58,6 +58,8 @@
   <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path class="af" d="M15.6 8.4l-2.2 5-5 2.2 2.2-5z"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><path class="a" d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/><path d="M3.5 12l8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/></symbol>
   <symbol id="i-school2" viewBox="0 0 24 24"><path d="M4 6.5c2.6-1.3 5.3-1.3 8 0v13c-2.7-1.3-5.4-1.3-8 0z"/><path d="M12 6.5c2.7-1.3 5.4-1.3 8 0v13c-2.6-1.3-5.3-1.3-8 0"/><path class="a" d="M16.2 2.6c.9.4 1.3 1.2 1 2.1M15.6 4.4c-1.1-.5-2.3.1-2.3 1.4 0 1.2.9 2.4 2 2.4s2-1.2 2-2.4c0-1.3-1.2-1.9-2.3-1.4"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M4.5 4.5h3v15h-3zM8.5 6.5h3v13h-3z"/><path class="a" d="m13.3 7.4 2.9-.8 3.6 12.6-2.9.8z"/><path d="M3 19.5h18"/></symbol>
+  <symbol id="i-gbook" viewBox="0 0 24 24"><path d="M6 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v15H7.5A1.5 1.5 0 0 1 6 18.5z"/><path d="M6 18.5A1.5 1.5 0 0 1 7.5 17H18"/><path class="a" d="M14.5 9.2a2.6 2.6 0 1 1-.8-1.9M14.5 9.2h-2.2"/></symbol>
   <symbol id="i-family" viewBox="0 0 24 24"><circle cx="8" cy="7.5" r="2.6"/><path d="M3.5 19.5v-1.8a4.5 4.5 0 0 1 9 0v1.8"/><circle class="a" cx="16.5" cy="10" r="2"/><path class="a" d="M13.6 19.5v-1a2.9 2.9 0 0 1 5.8 0v1"/></symbol>
   <symbol id="i-gsync" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path class="a" d="M15.6 13.2a3.7 3.7 0 0 0-6.6.6M8.4 16.3a3.7 3.7 0 0 0 6.6-.6"/><path class="a" d="M15.8 11.6v1.8H14M8.2 17.9v-1.8H10"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V3.8"/><path d="M5.5 4.2h11.2l-2.4 4 2.4 4H5.5"/><path class="a" d="M9 8.2h3.2"/></symbol>
@@ -91,6 +93,7 @@
       <a href="#calendar" data-view="calendar"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span><span class="lbl">Calendar</span></a>
       <a href="#projects" data-view="projects"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-projects"/></svg></span><span class="lbl">Projects</span><span class="badge" id="badge-projects"></span></a>
       <a href="#homeschool" data-view="homeschool"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-school2"/></svg></span><span class="lbl" data-short="School">Homeschool</span></a>
+      <a href="#library" data-view="library"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-library"/></svg></span><span class="lbl" data-short="Books">Library</span></a>
       <a href="#mindmap" data-view="mindmap"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-mindmap"/></svg></span><span class="lbl">Mind Map</span></a>
       <a href="#brain" data-view="brain"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-brain"/></svg></span><span class="lbl">Brain</span><span class="badge" id="badge-brain"></span></a>
       <a href="#journal" data-view="journal"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-journal"/></svg></span><span class="lbl">Journal</span></a>
@@ -295,6 +298,13 @@
           <p class="muted small week-note">Goals per day: 5 tasks, 120 focus minutes and all of your Top 3. Focus and Top 3 history is kept on this device.</p>
         </article>
 
+        <article class="card span-12 lib-today-card" id="lib-today-card" hidden>
+          <div class="card-head">
+            <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-library"/></svg>Continue reading</h3>
+            <button type="button" class="link" id="lib-today-open">Open Library</button>
+          </div>
+          <div class="lib-today" id="lib-today"></div>
+        </article>
         <article class="card span-12 hs-today-card" id="hs-today-card" hidden>
           <div class="card-head">
             <h3><svg class="ic ttl" aria-hidden="true"><use href="#i-school2"/></svg>School today</h3>
@@ -877,6 +887,24 @@
       <input type="file" id="hs-file" accept=".csv,.txt,.tsv,.ics,.pdf,text/csv,text/plain,text/calendar,application/pdf" hidden>
     </section>
 
+    <section class="view" id="view-library" data-view="library" aria-labelledby="h-lib" hidden>
+      <div class="view-head">
+        <h2 id="h-lib">Library</h2>
+        <div class="row lib-tools" id="lib-tools"></div>
+      </div>
+      <div id="lib-root"></div>
+      <details class="lib-help">
+        <summary>Library help: folders, Google Books and privacy</summary>
+        <ul>
+          <li><strong>PDF folder:</strong> in Chrome or Edge, <em>Choose PDF folder</em> and pick the folder with your books (subfolders are included). It's remembered in this browser; after a restart, click <em>Open</em> once to let the dashboard read it again. Other browsers pick the folder for one visit.</li>
+          <li><strong>Google Books:</strong> uses the Google client ID you set up for YouTube. In Google Cloud, turn on <em>Books API</em> (APIs &amp; Services → Library) and add the <code>…/auth/books</code> scope under Data access. Google only offers this one permission for Books, which includes changing shelves; the dashboard only reads them. Bought books open in Google Play Books.</li>
+          <li><strong>Privacy:</strong> files are read, never copied, uploaded or changed. Covers and the Google list are kept on this device. Status, page and collections are part of your dashboard data, so backups and sync include them.</li>
+        </ul>
+        <div class="row"><button type="button" class="ghost" id="lib-forget">Stop using this folder</button><button type="button" class="ghost" id="lib-gb-forget">Remove Google Books list</button></div>
+      </details>
+      <input type="file" id="lib-files" accept=".pdf,application/pdf" multiple webkitdirectory hidden>
+    </section>
+
     <section class="view" id="view-journal" data-view="journal" aria-labelledby="h-journal" hidden>
       <div class="view-head">
         <h2 id="h-journal">Journal</h2>
@@ -1202,6 +1230,30 @@
   <form id="hs-form" class="dialog-form" autocomplete="off"></form>
 </dialog>
 
+<dialog id="lib-dialog" class="lib-dialog" aria-label="Book details">
+  <div id="lib-dialog-body"></div>
+  <div class="row dialog-actions"><button type="button" class="ghost" id="lib-dialog-done">Done</button></div>
+</dialog>
+<dialog id="lib-reader" class="lib-reader" aria-labelledby="lib-rd-title">
+  <div class="lib-rd-bar">
+    <button type="button" class="ghost lib-rd-x" id="lib-rd-close" aria-label="Close the book">✕</button>
+    <h3 id="lib-rd-title" class="lib-rd-title"></h3>
+    <div class="lib-rd-nav">
+      <button type="button" class="ghost" id="lib-rd-prev" aria-label="Previous page">‹</button>
+      <label class="lib-rd-pg"><span class="sr-only">Page</span><input type="number" id="lib-rd-page" min="1" value="1" inputmode="numeric"></label>
+      <span class="muted small" id="lib-rd-of"></span>
+      <button type="button" class="ghost" id="lib-rd-next" aria-label="Next page">›</button>
+    </div>
+    <div class="lib-rd-zoom">
+      <button type="button" class="ghost" id="lib-rd-zout" aria-label="Zoom out">−</button>
+      <button type="button" class="ghost" id="lib-rd-fit" title="Fit the page">Fit</button>
+      <button type="button" class="ghost" id="lib-rd-zin" aria-label="Zoom in">+</button>
+    </div>
+  </div>
+  <div class="lib-rd-fill" id="lib-rd-fill" aria-hidden="true"></div>
+  <div class="lib-rd-stage" id="lib-rd-stage"><canvas id="lib-rd-canvas" aria-label="Book page"></canvas></div>
+  <div class="lib-rd-foot"><span class="muted small" id="lib-rd-status" aria-live="polite"></span><button type="button" class="primary" id="lib-rd-finish" hidden>Mark finished</button></div>
+</dialog>
 <dialog id="gcal-dialog" class="gcal-dialog" aria-labelledby="gcal-title">
   <div class="dialog-form">
     <h3 id="gcal-title"><svg class="ic ttl" aria-hidden="true"><use href="#i-gsync"/></svg>Google Calendar</h3>
@@ -1298,6 +1350,7 @@
 <script src="homeschool.js"></script>
 <script src="ent.js"></script>
 <script src="gcal.js"></script>
+  <script src="library.js"></script>
 <script src="mobile.js"></script>
 </body>
 </html>

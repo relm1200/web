@@ -2337,6 +2337,69 @@ for (const [name, width, height] of [['tablet-portrait', 820, 1180], ['tablet-la
   await page.evaluate(() => { state.tasks = state.tasks.filter((t) => !/^Gc/.test(t.text)); state.family = []; commit(); });
 }
 
+// ---------------- Library (library.js): PDF folder, reader, Google Books, collections ----------------
+{
+  const mk = await browser.newPage();
+  await mk.setContent('<style>body{margin:0}.p{break-after:page}.p:last-child{break-after:auto}</style>' + [1, 2, 3, 4].map((n) => `<div class="p"><h1>LibBook page ${n}</h1></div>`).join(''));
+  const pdf64 = (await mk.pdf({ format: 'A6' })).toString('base64');
+  await mk.close();
+  await page.route('https://www.googleapis.com/books/v1/**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname.endsWith('/bookshelves')) return r.fulfill({ json: { items: [{ id: 3, title: 'Reading now', volumeCount: 1 }, { id: 9, title: 'Browsing history', volumeCount: 1 }] } });
+    if (u.pathname.includes('/bookshelves/9/')) return r.fulfill({ json: { items: [{ id: 'skipme99', volumeInfo: { title: 'LibSkipped' } }] } });
+    return r.fulfill({ json: { items: [{ id: 'gbvol123', volumeInfo: { title: 'LibGoogle', authors: ['A. Writer'], imageLinks: { thumbnail: 'javascript:alert(1)' }, infoLink: 'https://evil.example/x' } }] } });
+  });
+  await page.goto(pageUrl + '#library');
+  assert.ok(await page.locator('#lib-root .lib-empty').isVisible(), 'empty state first');
+  await page.evaluate((b64) => {
+    const bin = atob(b64), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    const f = (n) => new File([a], n, { type: 'application/pdf', lastModified: 1700000000000 });
+    const dir = (name, t) => ({ kind: 'directory', name, async *entries() { for (const [k, v] of Object.entries(t)) yield [k, v instanceof File ? { kind: 'file', name: k, getFile: async () => v } : dir(k, v)]; }, queryPermission: async () => 'granted', requestPermission: async () => 'granted' });
+    window.showDirectoryPicker = async () => dir('Books', { 'LibAlpha_Book.pdf': f('LibAlpha_Book.pdf'), 'note.txt': new File(['x'], 'note.txt'), Math: { 'LibBeta.pdf': f('LibBeta.pdf') } });
+  }, pdf64);
+  await page.click('#lib-tools button.primary');
+  await page.waitForFunction(() => LIB.files.length === 2 && !LIB.scanning);
+  assert.deepEqual(await page.evaluate(() => libItems().map((x) => x.title + '|' + (x.folder || '')).sort()), ['LibAlpha Book|', 'LibBeta|Math'], 'PDFs found in subfolders, other files skipped');
+  await page.waitForFunction(() => LIB.covers.size >= 2, null, { timeout: 15000 });
+  // reader: opens, turns pages, remembers the page and status
+  await page.locator('.lib-open', { hasText: 'LibAlpha Book' }).first().click();
+  await page.waitForFunction(() => LIB.rd && LIB.rd.pages === 4);
+  await page.click('#lib-rd-next'); await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => LIB.rd.page === 3);
+  await page.keyboard.press('End'); await page.waitForFunction(() => LIB.rd.page === 4);
+  await page.keyboard.press('Home'); await page.waitForFunction(() => LIB.rd.page === 1);
+  await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await page.waitForFunction(() => LIB.rd.page === 3);
+  await page.click('#lib-rd-close');
+  const alpha = await page.evaluate(() => { const b = state.books.find((x) => x.title === 'LibAlpha Book'); return [b.page, b.pages, b.status, b.path]; });
+  assert.deepEqual(alpha, [3, 4, 'reading', 'LibAlpha_Book.pdf'], 'page, pages and status saved');
+  // Google Books: skipped shelves, unsafe links and images dropped, token never stored
+  await page.evaluate(() => { GB.token = 'lib-test-token'; GB.exp = Date.now() + 3e6; return gbFetch(); });
+  const gb = await page.evaluate(() => gbData.vols.map((v) => [v.title, v.shelf, v.thumb, v.link].join('|')));
+  assert.deepEqual(gb, ['LibGoogle|3||'], 'Google list cleaned');
+  assert.ok(!(await page.evaluate(() => localStorage.getItem('secondbrain.gbooks') || '')).includes('lib-test-token'), 'Google token not saved');
+  assert.equal(await page.evaluate(() => libStatusOf(libItems().find((x) => x.title === 'LibGoogle'))), 'reading', 'Reading now shelf counts as reading');
+  // search, status filter, collections
+  await page.fill('.lib-search', 'beta');
+  await page.waitForFunction(() => libFiltered().length === 1);
+  await page.fill('.lib-search', '');
+  await page.evaluate(() => { window.prompt = () => 'LibShelf'; });
+  await page.click('.lib-new-shelf');
+  await page.locator('.lib-book', { hasText: 'LibBeta' }).first().locator('.lib-more').click();
+  await page.locator('#lib-dialog .lib-check', { hasText: 'LibShelf' }).click();
+  await page.locator('#lib-dialog .chips button', { hasText: 'Finished' }).click();
+  await page.click('#lib-dialog-done');
+  assert.deepEqual(await page.evaluate(() => { LIB.shelf = state.shelves[0].id; const r = libFiltered().map((x) => x.title + ':' + libStatusOf(x)); LIB.shelf = ''; return r; }), ['LibBeta:done'], 'collection and status');
+  // Today: Continue reading card
+  await page.goto(pageUrl + '#today');
+  await page.waitForFunction(() => !$('#lib-today-card').hidden);
+  assert.match(await page.textContent('#lib-today'), /LibAlpha Book[\s\S]*3 of 4/, 'Continue reading on Today');
+  // normalize drops junk; collections that no longer exist are removed from books
+  const n = await page.evaluate(() => { const d = normalize({ books: [{ id: '<x>' }, { id: 'pdf-abc-1', status: 'bogus', shelves: ['nope'], page: -4 }], shelves: [{ id: 's1', name: '' }] }); return [d.books.length, d.books[0].status, d.books[0].shelves.length, d.books[0].page, d.shelves.length]; });
+  assert.deepEqual(n, [1, '', 0, 0, 0], 'library data normalized');
+  await page.unroute('https://www.googleapis.com/books/v1/**');
+  await page.evaluate(async () => { GB.token = ''; gbData = { at: 0, shelves: [], vols: [] }; ytaLs.del(GB_KEY); state.books = []; state.shelves = []; delete window.showDirectoryPicker; await libIdbDel('kv', 'folder'); LIB.dir = null; LIB.files = []; LIB.folderName = ''; commit(); });
+}
+
 // ---------------- Phones (Samsung Galaxy sizes): phone layout from mobile.js ----------------
 for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 412, 915]]) {
   const pctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });

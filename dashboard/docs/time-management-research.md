@@ -272,3 +272,26 @@ Keith asked: "Is there a way to pull in Google calendar events and Icalendar fil
    *Settled (Dec 30, 2026):* show them as read-only items with a source badge, not copied. "Make a task" turns one into a task when wanted.
 
 *Built (Dec 30, 2026):* Google Calendar read-only sync (`gcal.js`): calendar choices, whose calendar and Work/Personal side per calendar, events on the calendar, the day panel and the Your day strip, event details with Make a task. A .ics file upload was already available through Calendar → Import class calendar.
+
+## Round 6: a Library for PDF books and Google Books
+
+Keith asked: "Is it possible to create a page to view my pdf books collection or Google books".
+
+### Evidence and constraints
+
+39. **File System Access API**: `showDirectoryPicker()` lets a page read a folder the person picks (Chromium browsers, secure contexts such as localhost). The folder handle can be kept in IndexedDB; on a later visit the page asks again with `requestPermission()`, and Chrome 122+ can offer "Allow on every visit". It isn't available in cross-origin frames, so the Claude link falls back to `<input type="file" webkitdirectory>` for one visit. Source: https://developer.chrome.com/blog/persistent-permissions-for-the-file-system-access-api
+40. **Google Books API**: `mylibrary/bookshelves` and `mylibrary/bookshelves/{id}/volumes` list a person's shelves and books. It needs the `https://www.googleapis.com/auth/books` scope; there is no read-only scope. Purchased books can't be downloaded as files, only opened in Google Play Books. Source: https://developers.google.com/books/docs/v1/reference/mylibrary/bookshelves/volumes/list
+41. **pdf.js** is already bundled (for the PDF class-schedule import), so the reader and covers need no new library.
+
+### Open questions for Keith (round 6)
+
+25. Sources: a PDF folder, Google Books, or both?
+   *Settled (Dec 31, 2026):* both.
+26. Reading: a reader inside the dashboard, or open books in another app?
+   *Settled (Dec 31, 2026):* a reader inside the dashboard that remembers the page.
+27. Extras: progress and status; search, sort and collections?
+   *Settled (Dec 31, 2026):* both.
+28. Placement: its own page, a Today card, or both?
+   *Settled (Dec 31, 2026):* its own Library page, plus a Continue reading card on Today.
+
+*Built (Dec 31, 2026):* the Library (`library.js`): PDF folder with covers, an in-page reader that saves the page, Google Books shelves, status, search, sort, collections and Continue reading on Today.

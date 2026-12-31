@@ -365,6 +365,23 @@ Inside Claude, the dashboard can be installed as an app on a Mac, Windows or Lin
 
 The first time, the app asks to *allow folder access*. Claude's prompt says the app could run programs and change files, because that's what the permission covers in general. This dashboard only reads folders you add, opens files you click, and never deletes, moves or changes files or runs programs. In a browser, on a tablet or on the GitHub Pages copy, the Files section stays hidden.
 
+## Library (PDF books and Google Books)
+
+Open **Library** in the menu. Books from your PDF folder and your Google Books shelves show as one bookshelf.
+
+- **PDF folder:** click **Choose PDF folder** and pick the folder with your books (subfolders are included). The dashboard reads the files where they are: nothing is copied, uploaded or changed. Chrome and Edge remember the folder; after a browser restart, click the folder button once to allow it again (Chrome can offer *Allow on every visit*). Other browsers, and the Claude link, pick the folder for one visit.
+- **Covers** come from each book's first page and are kept on this device.
+- **Reader:** click a book to read it inside the dashboard. Use ‹ ›, the arrow keys, Page Up/Down or the space bar to turn pages, Home/End to jump, and + − Fit to zoom. You can also tap the right or left side of the page. The page you're on is saved, so **Continue reading** on Today and the Library brings you back to it.
+- **Status and collections:** ⋯ on a book sets Not started, To read, Reading or Finished, and adds it to your own collections. Search finds titles, authors and folder names. Sort by recently read, title, newest or progress.
+- **Google Books:** click **Connect Google Books**. It uses the same Google client ID as YouTube. One-time setup in console.cloud.google.com, in the same project:
+  1. **APIs & Services → Library**: search **Books API** and click **Enable**.
+  2. **Google Auth Platform → Data access → Add or remove scopes**: add `https://www.googleapis.com/auth/books` and save.
+  3. Your account must still be listed under **Audience → Test users**.
+
+  Google only offers one permission for Books, and it includes changing shelves; the dashboard only reads them. Shelves map to status (Reading now → Reading, To read → To read, Have read → Finished). Google books open in Google Play Books. The sign-in stays in memory only; the book list is kept on this device.
+
+Status, page and collections are saved with the rest of your dashboard data, so backups and sync include them. Your files and covers are not.
+
 ## Themes
 
 The six themes are Noir, Volcano, Ember, Nebula, Blaze and Light:
