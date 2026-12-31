@@ -5246,3 +5246,310 @@ body.kid-on { overflow: hidden; }
 
 :root[data-skin="dusk"] .card.today-focus .ring { --text: #f4d6b0; --muted: rgba(244, 214, 176, .72); color: #f4d6b0; }
 :root[data-skin="dusk"] .card.today-focus .timer-display { color: #f4d6b0; }
+
+/* =====================================================================
+   Flame theme: warm charcoal panels with flame-orange light, solid orange
+   cards with dark text and amber highlights; flat like Noir.
+   ===================================================================== */
+:root[data-skin="flame"] {
+  --bg0: #0f0c0a; --bg1: #14100e; --bg2: #5a2a10;
+  --glass: rgba(40, 32, 28, .38); --glass-2: rgba(255, 160, 77, .07); --glass-strong: rgba(18, 14, 12, .92);
+  --border: rgba(255, 255, 255, .12); --border-strong: rgba(255, 255, 255, .26);
+  --text: #f4f4f5; --muted: #a1a1aa;
+  --accent: #ff7a1a; --accent-2: #ffa04d; --accent-soft: rgba(255, 122, 26, .2);
+  --flame-hot: #ffd2a8;
+  --flame-grad: linear-gradient(180deg, #ffa04d 0%, #ff7a1a 45%, #d9520b 100%);
+  --ember-grad: var(--flame-grad);
+  --on-white: #14100e; --ring-inner: #14100e; --ring-2: #ffd2a8; --ring-3: #ffd2a8;
+  --ok: #4fd08a; --warn: #ffbe3d; --danger: #ffa04d;
+  --shadow: 0 20px 50px rgba(0, 0, 0, .55);
+  --focus: 0 0 0 2px #ffd2a8, 0 0 24px 4px rgba(255, 122, 26, .6);
+  --radius: 24px; --radius-sm: 14px;
+  --viz-a: #ff7a1a; --viz-b: #ffa04d; --viz-c: #ffd2a8;
+  color-scheme: dark;
+}
+/* Backdrop: deep wine with red lights glowing in from the edges, breathing slowly */
+:root[data-skin="flame"] body { background: var(--bg0); }
+:root[data-skin="flame"] body::before {
+  inset: -6%;
+  background:
+    radial-gradient(45% 40% at 100% 0%, rgba(255, 122, 26, .30), transparent 72%),
+    radial-gradient(40% 35% at 0% 100%, rgba(255, 122, 26, .18), transparent 72%),
+    linear-gradient(160deg, #1c1714 0%, #120f0d 55%, #090706 100%);
+  opacity: 1;
+  animation: flameGlow 14s ease-in-out infinite alternate;
+}
+:root[data-skin="flame"] body::after { opacity: .06; }
+@keyframes flameGlow { from { filter: brightness(.88) saturate(105%); } to { filter: brightness(1.1) saturate(120%); } }
+
+/* Glass panels with a faint top sheen */
+:root[data-skin="flame"] .card,
+:root[data-skin="flame"] .sidebar,
+:root[data-skin="flame"] .capture,
+:root[data-skin="flame"] dialog {
+  background: linear-gradient(172deg, rgba(32, 32, 36, .94) 0%, rgba(24, 24, 27, .94) 48%, rgba(70, 22, 22, .92) 82%, rgba(150, 40, 37, .9) 118%);
+  border-color: rgba(255, 255, 255, .13);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .12);
+  backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
+}
+:root[data-skin="flame"] dialog { background: linear-gradient(175deg, #221c19 0%, #171210 70%, #3a1c0e 100%); }
+:root[data-skin="flame"] .card::before { background: linear-gradient(180deg, rgba(255, 255, 255, .07), transparent 30%); }
+:root[data-skin="flame"] .card-head h3,
+:root[data-skin="flame"] .card > h3 { font-weight: 600; letter-spacing: .12em; color: #ffffff; }
+:root[data-skin="flame"] .ic.ttl { --ic-stroke: url(#ig-flame); --ic-accent: var(--flame-hot); }
+:root[data-skin="flame"] h1, :root[data-skin="flame"] .view-head h2 { font-family: var(--serif-title); font-weight: 600; letter-spacing: -.02em; color: #ffffff; text-shadow: 0 2px 18px rgba(255, 122, 26, .35); }
+:root[data-skin="flame"] .topbar p { color: var(--accent-2); letter-spacing: .14em; }
+
+/* Side menu: the active page is a glossy coral pill */
+:root[data-skin="flame"] .sidebar { background: linear-gradient(180deg, #201a17 0%, #171210 55%, #3a1c0e 85%, #6b2f0e 100%); }
+:root[data-skin="flame"] .nav a { color: #d4d4d8; }
+:root[data-skin="flame"] .nav a:hover { background: rgba(255, 160, 77, .09); color: #fff; }
+:root[data-skin="flame"] .nav a.active { background: var(--flame-grad); color: #fff; box-shadow: 0 8px 24px rgba(255, 122, 26, .45), inset 0 1px 0 rgba(255, 210, 168, .45), inset 0 -2px 6px rgba(18, 14, 12, .35); }
+:root[data-skin="flame"] .nav a.active::after { display: none; }
+:root[data-skin="flame"] .nav a .ico { --ic-stroke: url(#ig-flame); --ic-accent: var(--flame-hot); }
+:root[data-skin="flame"] .nav a.active .ico { --ic-stroke: #fff; --ic-accent: #ffd2a8; }
+:root[data-skin="flame"] .badge { background: #ffd2a8; color: #5a2a10; }
+:root[data-skin="flame"] .nav a.active .badge { background: #14100e; color: #ffd2a8; }
+:root[data-skin="flame"] .brand-mark { background: var(--flame-grad); box-shadow: 0 0 18px rgba(255, 122, 26, .55); }
+@media (min-width: 1101px) { :root[data-skin="flame"] .sidebar-foot { border-top-color: rgba(255, 255, 255, .1); } }
+@media (max-width: 760px) { :root[data-skin="flame"] .sidebar { background: rgba(14, 11, 9, .95); } }
+
+/* Buttons: glossy pills like candy */
+:root[data-skin="flame"] .primary,
+:root[data-skin="flame"] .primary:hover { background: var(--flame-grad); color: #fff; border-color: transparent; box-shadow: 0 6px 18px rgba(255, 122, 26, .45), inset 0 1px 0 rgba(255, 210, 168, .5), inset 0 -3px 8px rgba(18, 14, 12, .3); }
+:root[data-skin="flame"] .primary:hover { filter: brightness(1.08); }
+:root[data-skin="flame"] .seg, :root[data-skin="flame"] .chips button { background: rgba(18, 14, 12, .6); border-color: rgba(255, 255, 255, .13); }
+:root[data-skin="flame"] .seg button.active,
+:root[data-skin="flame"] .chips button.active { background: var(--flame-grad); color: #fff; border-color: transparent; box-shadow: 0 4px 14px rgba(255, 122, 26, .45), inset 0 1px 0 rgba(255, 210, 168, .4); }
+:root[data-skin="flame"] input, :root[data-skin="flame"] select, :root[data-skin="flame"] textarea { background: rgba(12, 9, 8, .6); border-color: rgba(255, 255, 255, .15); color: var(--text); }
+
+/* Flame tiles (same as Nebula's): each shortcut keeps its own color (glassy gradients that glow in that color),
+   with a slow sheen of light sweeping across them one after another */
+:root[data-skin="flame"] .tile { --tc: 61, 130, 255; border: 1px solid rgba(255, 255, 255, .16); color: #fff; backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: 0 12px 30px rgba(var(--tc), .28), 0 0 0 1px rgba(var(--tc), .25), inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -14px 24px -14px rgba(0, 0, 0, .45); }
+:root[data-skin="flame"] .tile.t-cal      { --tc: 255, 122, 26;   background: linear-gradient(140deg, #ffb066 0%, #ff7a1a 50%, #6b2f0e 100%); }
+:root[data-skin="flame"] .tile.t-brain    { --tc: 120, 90, 255;  background: linear-gradient(140deg, #8f73ff 0%, #5a4dff 50%, #2a1f9e 100%); }
+:root[data-skin="flame"] .tile.t-ent      { --tc: 220, 70, 200;  background: linear-gradient(140deg, #ff5e8a 0%, #b03cff 55%, #4b1fa8 100%); }
+:root[data-skin="flame"] .tile.t-music    { --tc: 24, 200, 200;  background: linear-gradient(140deg, #18e0b4 0%, #12a1e6 55%, #1546b8 100%); }
+:root[data-skin="flame"] .tile.t-yt       { --tc: 255, 120, 150; background: linear-gradient(140deg, #ffb3c0 0%, #f2566f 45%, #a3173a 100%); }
+:root[data-skin="flame"] .tile.t-research { --tc: 255, 150, 40;  background: linear-gradient(140deg, #ffcf4a 0%, #ff8a2b 55%, #c2410c 100%); }
+:root[data-skin="flame"] .tile.t-itlab    { --tc: 60, 210, 220;  background: linear-gradient(140deg, #5ef0d6 0%, #1fa6c9 55%, #14457f 100%); }
+:root[data-skin="flame"] .tile::after { display: block; background: linear-gradient(155deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, 0) 40%), radial-gradient(120% 90% at 100% 100%, rgba(0, 0, 20, .35), transparent 60%); }
+:root[data-skin="flame"] .tile::before {
+  content: ""; position: absolute; inset: -40% auto -40% -60%; width: 45%; pointer-events: none; z-index: 1;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .28), transparent);
+  transform: translateX(0) skewX(-18deg); animation: nebulaSheen 9s ease-in-out infinite;
+}
+:root[data-skin="flame"] .hub .tile:nth-child(2)::before { animation-delay: .35s; }
+:root[data-skin="flame"] .hub .tile:nth-child(3)::before { animation-delay: .7s; }
+:root[data-skin="flame"] .hub .tile:nth-child(4)::before { animation-delay: 1.05s; }
+:root[data-skin="flame"] .hub .tile:nth-child(5)::before { animation-delay: 1.4s; }
+:root[data-skin="flame"] .hub .tile:nth-child(6)::before { animation-delay: 1.75s; }
+:root[data-skin="flame"] .hub .tile:nth-child(7)::before { animation-delay: 2.1s; }
+:root[data-skin="flame"] .tile .tile-ico, :root[data-skin="flame"] .tile.t-cal .tile-ico { --ic-stroke: #fff; --ic-accent: rgba(255, 255, 255, .55); filter: drop-shadow(0 3px 8px rgba(0, 0, 20, .35)); }
+:root[data-skin="flame"] .tile .tile-sub, :root[data-skin="flame"] .tile.t-cal .tile-sub { color: rgba(255, 255, 255, .85); }
+:root[data-skin="flame"] .tile:hover,
+:root[data-skin="flame"] .tile:focus-visible { border-color: rgba(255, 255, 255, .4); box-shadow: 0 16px 38px rgba(var(--tc), .45), 0 0 28px rgba(var(--tc), .5), 0 0 0 1px rgba(var(--tc), .6), inset 0 1px 0 rgba(255, 255, 255, .45); }
+@media (hover: none) { :root[data-skin="flame"] .tile:hover { box-shadow: 0 12px 30px rgba(var(--tc), .28), 0 0 0 1px rgba(var(--tc), .25), inset 0 1px 0 rgba(255, 255, 255, .35); } }
+
+/* Today: timeline, Top 3, calendar day, rings */
+:root[data-skin="flame"] .dl-track { background: rgba(12, 9, 8, .5); border-color: rgba(255, 255, 255, .09); }
+:root[data-skin="flame"] .dl-item { background: linear-gradient(180deg, rgba(255, 122, 26, .34), rgba(255, 122, 26, .14)); border-color: rgba(255, 160, 77, .38); }
+:root[data-skin="flame"] .dl-item.task { background: rgba(255, 255, 255, .03); border-color: rgba(255, 255, 255, .25); }
+:root[data-skin="flame"] .dl-item.now { background: var(--flame-grad); box-shadow: 0 0 0 1px rgba(255, 160, 77, .6), 0 8px 26px rgba(255, 122, 26, .55); }
+:root[data-skin="flame"] .dl-now { background: #ffd2a8; box-shadow: 0 0 12px rgba(255, 160, 77, .9); }
+:root[data-skin="flame"] .top3 li:not(.done)::before { background: var(--flame-grad); color: #fff; box-shadow: 0 0 14px rgba(255, 122, 26, .55), inset 0 1px 0 rgba(255, 210, 168, .45); }
+:root[data-skin="flame"] .cal-day.today .num { background: var(--flame-grad); color: #fff; box-shadow: 0 0 14px rgba(255, 122, 26, .6); }
+:root[data-skin="flame"] .dring-fill { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ring-c) 65%, transparent)); }
+:root[data-skin="flame"] .dring-dial { background: radial-gradient(circle, rgba(255, 122, 26, .16), transparent 68%); border-radius: 50%; }
+
+/* Insights and odds and ends */
+:root[data-skin="flame"] .ins-bar.peak { fill: #ffd2a8; filter: drop-shadow(0 0 7px rgba(255, 160, 77, .7)); }
+:root[data-skin="flame"] .ins-line { stroke-width: 2.6; filter: drop-shadow(0 0 8px rgba(255, 122, 26, .7)); }
+:root[data-skin="flame"] .chat-fab { background: var(--flame-grad); color: #fff; border-color: transparent; box-shadow: 0 10px 28px rgba(255, 122, 26, .5), inset 0 1px 0 rgba(255, 210, 168, .45); }
+:root[data-skin="flame"] .mm-node.k-root rect { fill: #ff7a1a; stroke: #ffa04d; }
+:root[data-skin="flame"] .mm-node.k-root text { fill: #fff; }
+:root[data-skin="flame"] .day-sky { --ridge-back: #5a2a10; --ridge-front: #14100e; --ridge-line: #ffa04d; }
+:root[data-skin="flame"] .np-dock { background: rgba(16, 16, 18, .86); border-color: rgba(255, 255, 255, .16); }
+:root[data-skin="flame"] .today-focus.running .run-border { background: conic-gradient(from var(--run-ang), transparent 0 48%, #d9520b 62%, #ffa04d 74%, #ffd2a8 84%, transparent 96%); }
+
+/* Theme picker preview */
+.sw-flame { background: radial-gradient(60% 60% at 100% 0%, rgba(255, 122, 26, .55), transparent 70%), linear-gradient(160deg, #221c19, #090706); }
+.sw-flame .sw-rail { background: linear-gradient(180deg, #201a17 55%, #6b2f0e); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.sw-flame .sw-card { background: linear-gradient(180deg, #2a2320 40%, #6b2f0e); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.sw-flame .sw-card:nth-child(2) { background: linear-gradient(180deg, #2a2a2e 0%, #ff7a1a 100%); }
+.sw-flame .sw-pill { background: #ff7a1a; }
+
+/* Phones: lighter blur so scrolling stays smooth */
+@media (max-width: 760px) {
+  :root[data-skin="flame"] .card,
+  :root[data-skin="flame"] .sidebar,
+  :root[data-skin="flame"] .capture { backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%); }
+}
+/* Flame, flat like Noir: solid warm-charcoal surfaces and soft drop shadows. Charcoal and flame orange
+   stay separate, as alternating solid cards and flat orange sweeps, with a glowing amber ring in the corner. */
+:root[data-skin="flame"] { --flame-orange: #ff7a1a; --flame-card: #221c19; --flame-card-2: #2e2522; --accent: #ff7a1a; --accent-2: #ffa04d; }
+:root[data-skin="flame"] body::before {
+  inset: 0; animation: none; filter: none;
+  background:
+    radial-gradient(circle at calc(100% + 40px) -40px, transparent 0 130px, var(--flame-orange) 131px 175px, transparent 176px),
+    radial-gradient(circle at calc(100% + 40px) -40px, rgba(255, 140, 50, .5) 0, rgba(255, 140, 50, .2) 210px, transparent 420px),
+    radial-gradient(circle at -60px calc(100% + 60px), rgba(255, 122, 26, .3) 0, transparent 380px),
+    #120f0d;
+}
+@media (max-width: 760px) { :root[data-skin="flame"] body::before { background: radial-gradient(circle at calc(100% + 30px) -30px, transparent 0 80px, var(--flame-orange) 81px 108px, transparent 109px), radial-gradient(circle at calc(100% + 30px) -30px, rgba(255, 140, 50, .45) 0, transparent 260px), #120f0d; } }
+:root[data-skin="flame"] .card,
+:root[data-skin="flame"] .sidebar,
+:root[data-skin="flame"] .capture,
+:root[data-skin="flame"] dialog {
+  background: var(--flame-card); border-color: rgba(255, 255, 255, .05);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, .6), 0 2px 0 rgba(255, 255, 255, .03) inset;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+:root[data-skin="flame"] .card::before { display: none; }
+:root[data-skin="flame"] .sidebar { background: #16110f; }
+:root[data-skin="flame"] dialog { background: var(--flame-card); }
+/* Flat red sweeps in the corner of the top and bottom Today cards, like the image */
+:root[data-skin="flame"] .card.today-top3 { background: radial-gradient(ellipse 30% 46% at 104% 108%, var(--flame-orange) 0 60%, transparent 60.5%), var(--flame-card); }
+:root[data-skin="flame"] .card.week-card { background: radial-gradient(ellipse 30% 140% at 104% -24%, var(--flame-orange) 0 60%, transparent 60.5%), var(--flame-card); }
+/* Solid coral cards between the black ones */
+:root[data-skin="flame"] .card.today-focus,
+:root[data-skin="flame"] .card.cal-side,
+:root[data-skin="flame"] .card.ins-hours-card {
+  background: var(--flame-orange); border-color: transparent; color: #fff;
+  --muted: rgba(255, 255, 255, .82); --border: rgba(0, 0, 0, .18); --accent: #171210; --accent-2: #fff; --accent-soft: rgba(0, 0, 0, .16);
+  box-shadow: 0 24px 46px rgba(0, 0, 0, .55), 0 10px 30px rgba(255, 122, 26, .25);
+}
+:root[data-skin="flame"] .card.today-focus .card-head h3, :root[data-skin="flame"] .card.cal-side h3, :root[data-skin="flame"] .card.ins-hours-card h3 { color: #fff; }
+:root[data-skin="flame"] .card.today-focus .ic.ttl, :root[data-skin="flame"] .card.cal-side .ic.ttl, :root[data-skin="flame"] .card.ins-hours-card .ic.ttl { --ic-stroke: #fff; --ic-accent: #171210; }
+:root[data-skin="flame"] .card.today-focus input, :root[data-skin="flame"] .card.cal-side input, :root[data-skin="flame"] .card.cal-side select, :root[data-skin="flame"] .card.cal-side textarea { background: rgba(0, 0, 0, .22); border-color: rgba(0, 0, 0, .15); color: #fff; }
+:root[data-skin="flame"] .card.today-focus .seg, :root[data-skin="flame"] .card.cal-side .chips button { background: rgba(0, 0, 0, .2); border-color: transparent; }
+:root[data-skin="flame"] .card.today-focus .primary, :root[data-skin="flame"] .card.cal-side .primary,
+:root[data-skin="flame"] .card.today-focus .seg button.active { background: #171210; color: #fff; box-shadow: 0 6px 14px rgba(0, 0, 0, .35); }
+:root[data-skin="flame"] .card.today-focus .run-border { display: none; }
+:root[data-skin="flame"] .card.today-focus button:not(.primary):not(.active), :root[data-skin="flame"] .card.cal-side button:not(.primary):not(.active),
+:root[data-skin="flame"] .card.today-focus .ghost, :root[data-skin="flame"] .card.cal-side .ghost { color: #fff !important; }
+/* Flat buttons, menu and pills */
+:root[data-skin="flame"] .primary,
+:root[data-skin="flame"] .primary:hover,
+:root[data-skin="flame"] .nav a.active,
+:root[data-skin="flame"] .seg button.active,
+:root[data-skin="flame"] .chips button.active,
+:root[data-skin="flame"] .chat-fab,
+:root[data-skin="flame"] .top3 li:not(.done)::before,
+:root[data-skin="flame"] .cal-day.today .num,
+:root[data-skin="flame"] .dl-item.now,
+:root[data-skin="flame"] .brand-mark { background: var(--flame-orange); filter: none; box-shadow: 0 8px 18px rgba(0, 0, 0, .4); }
+:root[data-skin="flame"] .primary:hover { background: #ff8f3a; }
+:root[data-skin="flame"] .seg, :root[data-skin="flame"] .chips button, :root[data-skin="flame"] input, :root[data-skin="flame"] select, :root[data-skin="flame"] textarea { background: #171210; border-color: rgba(255, 255, 255, .07); }
+:root[data-skin="flame"] h1, :root[data-skin="flame"] .view-head h2 { text-shadow: none; }
+/* Shortcut tiles: flat, alternating coral and charcoal */
+:root[data-skin="flame"] .tile, :root[data-skin="flame"] .tile.t-cal { background: var(--flame-card-2); border: 1px solid rgba(255, 255, 255, .05); color: #fff; box-shadow: 0 14px 28px rgba(0, 0, 0, .5); backdrop-filter: none; -webkit-backdrop-filter: none; }
+:root[data-skin="flame"] .hub .tile:nth-child(odd) { background: var(--flame-orange); border-color: transparent; }
+:root[data-skin="flame"] .hub .tile:nth-child(even) { background: var(--flame-card-2); }
+:root[data-skin="flame"] .tile::before, :root[data-skin="flame"] .tile::after { display: none; }
+:root[data-skin="flame"] .tile .tile-ico, :root[data-skin="flame"] .tile.t-cal .tile-ico { --ic-stroke: #fff; --ic-accent: var(--flame-orange); filter: none; }
+:root[data-skin="flame"] .hub .tile:nth-child(odd) .tile-ico { --ic-accent: #171210; }
+:root[data-skin="flame"] .tile .tile-sub { color: rgba(255, 255, 255, .8); }
+:root[data-skin="flame"] .tile:hover, :root[data-skin="flame"] .tile:focus-visible { transform: translateY(-2px); box-shadow: 0 20px 34px rgba(0, 0, 0, .55); border-color: rgba(255, 255, 255, .18); }
+:root[data-skin="flame"] .dring-fill { filter: none; }
+:root[data-skin="flame"] .dring-dial { background: none; }
+.sw-flame { background: radial-gradient(circle at 105% -10%, transparent 0 28%, #ff7a1a 29% 36%, transparent 37%), #120f0d; }
+.sw-flame .sw-rail { background: #16110f; box-shadow: none; }
+.sw-flame .sw-card { background: #221c19; box-shadow: 0 4px 8px rgba(0, 0, 0, .5); }
+.sw-flame .sw-card:nth-child(2) { background: #ff7a1a; }
+.sw-flame .sw-pill { background: #ff7a1a; }
+/* Flame: dark text on flame orange (white on #ff7a1a is too faint to read) */
+:root[data-skin="flame"] .card.today-focus, :root[data-skin="flame"] .card.cal-side, :root[data-skin="flame"] .card.ins-hours-card { color: #1a0f08; --text: #1a0f08; --muted: rgba(26, 15, 8, .74); --accent-2: #1a0f08; }
+:root[data-skin="flame"] .card.today-focus .card-head h3, :root[data-skin="flame"] .card.cal-side h3, :root[data-skin="flame"] .card.ins-hours-card h3 { color: #1a0f08; }
+:root[data-skin="flame"] .card.today-focus .ic.ttl, :root[data-skin="flame"] .card.cal-side .ic.ttl, :root[data-skin="flame"] .card.ins-hours-card .ic.ttl { --ic-stroke: #1a0f08; --ic-accent: #ffd2a8; }
+:root[data-skin="flame"] .card.today-focus .primary, :root[data-skin="flame"] .card.cal-side .primary, :root[data-skin="flame"] .card.today-focus .seg button.active { background: #1a0f08; color: #ffd2a8; }
+:root[data-skin="flame"] .card.today-focus input, :root[data-skin="flame"] .card.cal-side input, :root[data-skin="flame"] .card.cal-side select, :root[data-skin="flame"] .card.cal-side textarea { color: #1a0f08; background: rgba(255, 255, 255, .28); }
+:root[data-skin="flame"] .card.today-focus button:not(.primary):not(.active), :root[data-skin="flame"] .card.cal-side button:not(.primary):not(.active),
+:root[data-skin="flame"] .card.today-focus .ghost, :root[data-skin="flame"] .card.cal-side .ghost { color: #1a0f08 !important; }
+:root[data-skin="flame"] .primary, :root[data-skin="flame"] .primary:hover, :root[data-skin="flame"] .nav a.active, :root[data-skin="flame"] .seg button.active,
+:root[data-skin="flame"] .chips button.active, :root[data-skin="flame"] .chat-fab, :root[data-skin="flame"] .dl-item.now { color: #1a0f08; }
+:root[data-skin="flame"] .nav a.active .ico { --ic-stroke: #1a0f08; --ic-accent: #ffd2a8; }
+:root[data-skin="flame"] .nav a.active .badge { background: #1a0f08; color: #ffd2a8; }
+:root[data-skin="flame"] .cal-day.today .num { color: #1a0f08; }
+:root[data-skin="flame"] .hub .tile:nth-child(odd) { color: #1a0f08; }
+:root[data-skin="flame"] .hub .tile:nth-child(odd) .tile-ico { --ic-stroke: #1a0f08; --ic-accent: #ffd2a8; }
+:root[data-skin="flame"] .hub .tile:nth-child(odd) .tile-sub { color: rgba(26, 15, 8, .78); }
+:root[data-skin="flame"] .badge { background: #ffd2a8; color: #1a0f08; }
+:root[data-skin="flame"] .brand-ver { color: #ffd2a8; border-color: rgba(255, 210, 168, .5); background: rgba(255, 210, 168, .1); }
+
+:root[data-skin="flame"] .card.today-focus .ring { --text: #ffd2a8; --muted: rgba(255, 210, 168, .72); color: #ffd2a8; }
+:root[data-skin="flame"] .card.today-focus .timer-display { color: #ffd2a8; }
+
+/* =====================================================================
+   Puffed cards (Theme → Card style). Any theme: matte raised slabs lit from
+   the top-left, puffed buttons and tiles, text boxes pressed into the card.
+   Solid colors only: glass themes turn opaque while it is on.
+   ===================================================================== */
+:root { --puff-hi: #26262a; --puff-lo: #17171a; --puff-well: #0b0b0d;
+  --puff-rim: rgba(255, 255, 255, .09); --puff-lip: rgba(0, 0, 0, .45); --puff-drop: rgba(0, 0, 0, .45); --puff-far: rgba(0, 0, 0, .32); --puff-sheen: rgba(255, 255, 255, .055); }
+:root[data-skin="dusk"]    { --puff-hi: #24304f; --puff-lo: #18213c; --puff-well: #0a1126; }
+:root[data-skin="flame"]   { --puff-hi: #2a2320; --puff-lo: #191412; --puff-well: #0f0c0b; }
+:root[data-skin="blaze"]   { --puff-hi: #1f2a5e; --puff-lo: #141b45; --puff-well: #080c24; }
+:root[data-skin="nebula"]  { --puff-hi: #15224d; --puff-lo: #0b1331; --puff-well: #050a1c; }
+:root[data-skin="volcano"] { --puff-hi: #1c3150; --puff-lo: #12223b; --puff-well: #0a1626; }
+:root[data-skin="ember"]   { --puff-hi: #27282d; --puff-lo: #18191d; --puff-well: #0e0f12; }
+:root[data-skin="light"]   { --puff-hi: #ffffff; --puff-lo: #edf1f9; --puff-well: #e4e9f4;
+  --puff-rim: rgba(255, 255, 255, 1); --puff-lip: rgba(30, 50, 100, .07); --puff-drop: rgba(30, 50, 100, .12); --puff-far: rgba(30, 50, 100, .08); --puff-sheen: rgba(255, 255, 255, .7); }
+
+/* The face: special cards keep their own colors (sweeps, solid accent cards) and still get the puff shadows */
+:root[data-puff] :is(.card, .sidebar, .capture, dialog) {
+  background: radial-gradient(120% 55% at 28% 0%, var(--puff-sheen), transparent 70%), linear-gradient(165deg, var(--puff-hi) 0%, var(--puff-lo) 62%);
+  border-color: rgba(255, 255, 255, .055);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+:root[data-puff][data-skin="light"] :is(.card, .sidebar, .capture, dialog) { border-color: rgba(30, 50, 100, .06); }
+:root[data-puff] .card::before { display: none; }
+:root[data-puff][data-skin] :is(.card, .sidebar, .capture, dialog, .tile) {
+  box-shadow:
+    inset 0 1.5px 0 var(--puff-rim),
+    inset 0 -3px 8px var(--puff-lip),
+    0 2px 2px var(--puff-far),
+    0 14px 26px var(--puff-drop),
+    0 30px 60px var(--puff-far);
+}
+:root[data-puff] .card { transition: transform .25s var(--ease), box-shadow .25s; }
+@media (hover: hover) {
+  :root[data-puff] .card:hover { transform: translateY(-2px); }
+  :root[data-puff][data-skin] .tile:hover, :root[data-puff][data-skin] .tile:focus-visible { transform: translateY(-3px); box-shadow: inset 0 1.5px 0 var(--puff-rim), inset 0 -3px 8px var(--puff-lip), 0 4px 4px var(--puff-far), 0 22px 34px var(--puff-drop); }
+}
+/* Puffed accent pills and buttons: a shine on top, a darker lip below */
+:root[data-puff][data-skin] :is(.primary, .seg button.active, .chips button.active, .nav a.active, .chat-fab, .brand-mark, .top3 li:not(.done)::before, .cal-day.today .num) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 -2px 4px rgba(0, 0, 0, .22), 0 6px 14px rgba(0, 0, 0, .4);
+}
+:root[data-puff][data-skin="light"] :is(.primary, .seg button.active, .chips button.active, .chat-fab) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -2px 4px rgba(0, 0, 0, .12), 0 6px 14px rgba(30, 50, 100, .22); }
+/* Plain buttons and chips sit slightly raised */
+:root[data-puff][data-skin] :is(.chips button:not(.active), .ghost:not(.link), button:not(.primary):not(.link):not(.active):not(.ghost):not([role="tab"])) {
+  box-shadow: inset 0 1px 0 var(--puff-rim), 0 3px 8px var(--puff-far);
+}
+/* Text boxes are pressed into the card */
+:root[data-puff][data-skin] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea) {
+  background: var(--puff-well); border-color: transparent;
+  box-shadow: inset 0 3px 7px var(--puff-lip), inset 0 -1px 0 rgba(255, 255, 255, .05);
+}
+:root[data-puff][data-skin="light"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea) { box-shadow: inset 0 2px 5px rgba(30, 50, 100, .12), inset 0 -1px 0 #fff; }
+/* Tiles keep their theme colors; only glass goes */
+:root[data-puff] .tile { backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Boxes inside the solid accent cards (Focus timer, calendar side panel) stay readable */
+:root[data-puff][data-skin] :is(.today-focus, .cal-side, .ins-hours-card) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea) {
+  background: rgba(0, 0, 0, .16); color: inherit; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .25), inset 0 -1px 0 rgba(255, 255, 255, .18);
+}
+:root[data-puff] .lib-cover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 12px 24px rgba(0, 0, 0, .45); }
+@media (prefers-reduced-motion: reduce) { :root[data-puff] .card, :root[data-puff] .tile { transition: none; } :root[data-puff] .card:hover, :root[data-puff] .tile:hover { transform: none !important; } }
+@media (max-width: 760px) { :root[data-puff][data-skin] :is(.card, .capture, .tile) { box-shadow: inset 0 1.5px 0 var(--puff-rim), inset 0 -3px 8px var(--puff-lip), 0 10px 20px var(--puff-drop); } }
+
+/* The switch in the Theme window */
+.theme-dialog .puff-opt { display: flex; flex-direction: row; color: var(--text); font-size: .9rem; justify-content: flex-start; text-align: left; align-items: center; gap: .8rem; padding: .7rem .85rem; border-radius: var(--radius-sm); border: 1px solid var(--border); cursor: pointer; }
+.puff-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.puff-sw { flex: none; width: 42px; height: 24px; border-radius: 99px; background: var(--border-strong); position: relative; transition: background .2s; }
+.puff-sw i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .35); transition: transform .2s var(--ease); }
+.puff-opt input:checked + .puff-sw { background: var(--accent); }
+.puff-opt input:checked + .puff-sw i { transform: translateX(18px); }
+.puff-opt input:focus-visible + .puff-sw { box-shadow: var(--focus); }
+.puff-txt { display: flex; flex-direction: column; gap: .15rem; }
+@media (prefers-reduced-motion: reduce) { .puff-sw, .puff-sw i { transition: none; } }

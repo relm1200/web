@@ -579,12 +579,27 @@ function setAccent(a) {
   applyAccent();
 }
 
+/* ================= Puffed cards (this device only) ================= */
+// A card style that works with every theme: matte raised slabs, puffed buttons, pressed-in text boxes.
+function getPuff() { try { return localStorage.getItem('secondbrain.puff') === '1'; } catch { return false; } }
+function applyPuff() {
+  const on = getPuff();
+  document.documentElement.toggleAttribute('data-puff', on);
+  const t = $('#puff-toggle'); if (t) t.checked = on;
+}
+function setPuff(on) {
+  try { if (on) localStorage.setItem('secondbrain.puff', '1'); else localStorage.removeItem('secondbrain.puff'); } catch { /* storage unavailable */ }
+  applyPuff();
+}
+
 /* ================= Start ================= */
 function initPlan() {
   const acc = $('#accent-options');
   if (acc) acc.replaceChildren(...Object.entries(ACCENTS).map(([k, name]) => h('button', { type: 'button', role: 'radio', class: 'accent-opt acc-' + (k || 'theme'), dataset: { accent: k }, 'aria-checked': 'false', onclick: () => setAccent(k) },
     h('span', { class: 'acc-sw', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', {}, name))));
   applyAccent();
+  const pt = $('#puff-toggle'); if (pt) pt.addEventListener('change', () => setPuff(pt.checked));
+  applyPuff();
   $('#undo-btn').addEventListener('click', runUndo);
   $('#undo-close').addEventListener('click', hideUndo);
   $$('.search-open').forEach((b) => b.addEventListener('click', openSearch));

@@ -2595,7 +2595,7 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await tab.pg.getAttribute('html', 'data-skin'), 'noir', 'theme stays per device (tablet keeps the default, Noir)');
   await pc.pg.click('#theme-toggle');
   assert.ok(await pc.pg.isVisible('#theme-dialog'), 'theme picker opens');
-  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 7, 'seven themes (Liquid, Cherry and Console were removed; Dusk added)');
+  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 8, 'eight themes (Liquid, Cherry and Console were removed; Dusk and Flame added)');
   for (const gone of ['liquid', 'cherry', 'console']) assert.equal(await pc.pg.locator(`#theme-options [data-theme="${gone}"]`).count(), 0, `${gone} is not offered`);
   assert.equal(await pc.pg.getAttribute('#theme-options [data-theme="blaze"]', 'aria-checked'), 'true', 'current theme is marked');
   await pc.pg.click('#theme-options [data-theme="light"]');
@@ -2626,7 +2626,20 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#0b132b', 'Dusk sets the browser bar color');
   assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#d97706', 'Dusk burnt-orange accent');
   await pc.pg.keyboard.press('ArrowRight');
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'arrow key: Dusk to Light');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'flame', 'arrow key: Flame');
+  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#120f0d', 'Flame sets the browser bar color');
+  assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#ff7a1a', 'Flame orange accent');
+  // Puffed cards: a switch in the Theme window, saved on this device only
+  assert.equal(await pc.pg.getAttribute('html', 'data-puff'), null, 'puffed cards start off');
+  await pc.pg.click('#theme-dialog .puff-opt');
+  assert.equal(await pc.pg.getAttribute('html', 'data-puff'), '', 'switch turns puffed cards on');
+  assert.equal(await pc.pg.evaluate(() => localStorage.getItem('secondbrain.puff')), '1', 'saved on this device');
+  assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.querySelector('.card')).backdropFilter), 'none', 'no glass while puffed');
+  await pc.pg.click('#theme-dialog .puff-opt');
+  assert.equal(await pc.pg.getAttribute('html', 'data-puff'), null, 'and off again');
+  await pc.pg.focus('#theme-options [data-theme="flame"]');
+  await pc.pg.keyboard.press('ArrowRight');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'arrow key: Flame to Light');
   await pc.pg.click('#theme-dialog button[value="done"]');
   assert.ok(!(await pc.pg.isVisible('#theme-dialog')), 'Done closes the picker');
   await pc.pg.reload();

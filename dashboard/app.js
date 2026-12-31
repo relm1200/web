@@ -227,7 +227,7 @@ const scopeAreas = () => AREA_KEYS.filter((k) => inScope({ area: k }));
 const scopeArea = () => (scope === 'all' ? '' : scope); // area for new items added while a side is chosen
 const PROJECT_STATUS = { todo: 'Not started', doing: 'In progress', waiting: 'Waiting on someone', blocked: 'Blocked', done: 'Done' };
 const SINGLETONS = ['top3', 'focus', 'settings'];
-const THEMES = ['noir', 'volcano', 'ember', 'nebula', 'blaze', 'dusk', 'light'];
+const THEMES = ['noir', 'volcano', 'ember', 'nebula', 'blaze', 'dusk', 'flame', 'light'];
 // Version of the default-theme move below. Removed themes (Liquid, Cherry, Console) fall back to Noir in normalize().
 const SKIN_VERSION_KEY = 'secondbrain.skinv';
 const EQ_FREQS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
@@ -601,8 +601,8 @@ function renderHeader() {
 }
 
 // Skins live on data-skin (not data-theme: the Claude page sets data-theme on <html> itself).
-const THEME_NAMES = { ember: 'Ember', volcano: 'Volcano', nebula: 'Nebula', blaze: 'Blaze', noir: 'Noir', dusk: 'Dusk', light: 'Light' };
-const THEME_ICONS = { ember: '◆', volcano: '▲', nebula: '◉', blaze: '✺', noir: '■', dusk: '●', light: '☀' };
+const THEME_NAMES = { ember: 'Ember', volcano: 'Volcano', nebula: 'Nebula', blaze: 'Blaze', noir: 'Noir', dusk: 'Dusk', flame: 'Flame', light: 'Light' };
+const THEME_ICONS = { ember: '◆', volcano: '▲', nebula: '◉', blaze: '✺', noir: '■', dusk: '●', flame: '▴', light: '☀' };
 const THEME_INFO = {
   volcano: 'Midnight navy with gold outlines, cream and lava orange, and a bold title.',
   ember: 'Charcoal and orange, colors from an orange-and-black mech.',
@@ -610,6 +610,7 @@ const THEME_INFO = {
   blaze: 'Deep navy and bright orange: orange light from the corners, glossy orange pills and orange titles.',
   noir: 'Flat black and coral: solid cards with soft shadows, red sweeps and a glowing coral ring. The default.',
   dusk: 'Flat navy and slate with sky blue and burnt orange: solid cards, sand highlights and light from both sides.',
+  flame: 'Warm charcoal and flame orange: solid cards, amber highlights and a warm glow. Best with Puffed cards on.',
   light: 'Bright and clean, for daytime.',
 };
 function migrateDefaultSkin() {
@@ -633,7 +634,7 @@ function applyTheme() {
   btn.setAttribute('aria-label', btn.title);
   $$('#theme-options .theme-opt').forEach((o) => o.setAttribute('aria-checked', String(o.dataset.theme === t)));
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'ember' ? '#111215' : t === 'volcano' ? '#0d1a2c' : t === 'nebula' ? '#03060f' : t === 'blaze' ? '#0a0e2a' : t === 'noir' ? '#0e0e10' : t === 'dusk' ? '#0b132b' : '#0d1040';
+  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'ember' ? '#111215' : t === 'volcano' ? '#0d1a2c' : t === 'nebula' ? '#03060f' : t === 'blaze' ? '#0a0e2a' : t === 'noir' ? '#0e0e10' : t === 'dusk' ? '#0b132b' : t === 'flame' ? '#120f0d' : '#0d1040';
 }
 
 // Theme picker: one card per theme with a small preview; choosing applies at once.
