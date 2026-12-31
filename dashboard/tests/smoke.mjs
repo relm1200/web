@@ -2595,7 +2595,7 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await tab.pg.getAttribute('html', 'data-skin'), 'noir', 'theme stays per device (tablet keeps the default, Noir)');
   await pc.pg.click('#theme-toggle');
   assert.ok(await pc.pg.isVisible('#theme-dialog'), 'theme picker opens');
-  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 6, 'six themes (Liquid, Cherry and Console were removed)');
+  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 7, 'seven themes (Liquid, Cherry and Console were removed; Dusk added)');
   for (const gone of ['liquid', 'cherry', 'console']) assert.equal(await pc.pg.locator(`#theme-options [data-theme="${gone}"]`).count(), 0, `${gone} is not offered`);
   assert.equal(await pc.pg.getAttribute('#theme-options [data-theme="blaze"]', 'aria-checked'), 'true', 'current theme is marked');
   await pc.pg.click('#theme-options [data-theme="light"]');
@@ -2622,7 +2622,11 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#0a0e2a', 'Blaze sets the browser bar color');
   assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#ff7a1a', 'Blaze orange accent');
   await pc.pg.keyboard.press('ArrowRight');
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'arrow key: Blaze wraps to Light');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'dusk', 'arrow key: Dusk');
+  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#0b132b', 'Dusk sets the browser bar color');
+  assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#d97706', 'Dusk burnt-orange accent');
+  await pc.pg.keyboard.press('ArrowRight');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'arrow key: Dusk to Light');
   await pc.pg.click('#theme-dialog button[value="done"]');
   assert.ok(!(await pc.pg.isVisible('#theme-dialog')), 'Done closes the picker');
   await pc.pg.reload();
