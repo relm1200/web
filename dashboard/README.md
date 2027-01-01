@@ -384,12 +384,13 @@ Status, page and collections are saved with the rest of your dashboard data, so 
 
 ## Themes
 
-The eight themes are Noir, Volcano, Ember, Nebula, Blaze, Dusk, Flame and Light:
+The nine themes are Noir, Volcano, Ember, Nebula, Blaze, Dusk, Flame, Slate and Light:
 
 - **Noir** (the default): flat, not glass. Solid black and charcoal cards with soft drop shadows, solid coral cards between them (Focus timer, calendar side panel, Insights hours), flat red sweeps in card corners and a glowing coral ring in the top-right corner. Shortcut tiles alternate coral and charcoal.
 - **Blaze**: deep navy panels with bright orange, orange light pouring in from the corners, glossy orange pill buttons, orange card titles, bold titles and Nebula-style multi-color shortcut tiles (Calendar in orange).
 - **Dusk**: flat like Noir, in navy (#0B132B, #1C2541), slate (#3A506B), sky blue (#5BC0DE), sand (#F4D6B0) and burnt orange (#D97706). Solid navy cards, solid orange cards with navy text, flat orange sweeps, a sky-blue ring top-right and orange light from the bottom-left. Shortcut tiles alternate orange and slate.
 - **Flame**: flat like Noir, in warm charcoal and flame orange (#FF7A1A) with amber highlights. Orange cards and buttons carry dark text so they stay readable. Best with Puffed cards on.
+- **Slate**: soft and muted, in ink navy (#202332) and sand tan (#BC9876) with slate blue and a grey-blue ring. Tan cards and buttons carry navy text. Lovely with Puffed cards on.
 - **Light**: a bright version for daytime.
 
 **Puffed cards** (Theme → Card style) is an on/off switch that works with every theme: cards, tiles and the side rail become matte raised slabs lit from the top-left, accent buttons and pills get a soft shine and a darker lip, and text boxes sit pressed into the card. Glass themes (Nebula, Blaze) turn solid while it's on. It's saved on each device, like the theme and accent colour.
