@@ -402,7 +402,7 @@ Fonts: **Manrope** for text, **Outfit** for headings and **Geist Mono** for the 
 
 | Section | What it does |
 |---|---|
-| **Today** | Greeting (click **+ your name** to add your name), a **Your day** timeline, slim shortcut tiles, Top 3 priorities, focus timer (Pomodoro), tasks with due date, time, priority and reminder, today's schedule with a "Now" marker, upcoming reminders, Inbox |
+| **Today** | Greeting with your name ("Good Morning" until noon, "Good Afternoon" until 6 PM, then "Good Evening"; the name is built in and can be changed with **✎**), a **Your day** timeline, slim shortcut tiles, Top 3 priorities, focus timer (Pomodoro), tasks with due date, time, priority and reminder, today's schedule with a "Now" marker, upcoming reminders, Inbox |
 | **Calendar** | Month view of tasks and time blocks. Click a day to plan it, drag a task to another day to reschedule, schedule unscheduled tasks with one click |
 | **Brain** | Notes organized as Inbox, Projects, Areas, Resources and Archive, with tags, pinning and search |
 | **Insights** | How your days are going over the last 7 days, 4 weeks or 8 weeks: a stat row (tasks done, focus time, Top 3 days, events, notes captured) with the change from the period before, a daily trend with the previous period dashed behind it (tasks or focus minutes; hover for a day's numbers), when you get things done by hour, tasks by area, and a by-weekday table with your best day. Tasks, events and notes come from synced data; focus and Top 3 come from this device's 60-day log. The range is remembered on each device (`secondbrain.insightsRange`). |

@@ -92,8 +92,11 @@ assert.equal(await page.locator('#task-list li:not(.empty):not(.leaving)').count
 await page.click('#name-btn');
 await page.fill('.name-input', 'Keith');
 await page.press('.name-input', 'Enter');
-assert.match(await page.textContent('.greet h1'), /, Keith$/);
+assert.match(await page.textContent('.greet h1'), /^Good (Morning|Afternoon|Evening) Keith$/);
 assert.equal(await page.evaluate(() => state.settings.name), 'Keith');
+// The name survives a reload (normalize used to drop it), and an empty name falls back to the built-in one
+assert.equal(await page.evaluate(() => normalize(JSON.parse(JSON.stringify(state))).settings.name), 'Keith', 'greeting name kept through normalize');
+assert.equal(await page.evaluate(() => normalize({ settings: {} }).settings.name === GREET_NAME), true, 'built-in greeting name');
 // Your day timeline: add a block from the strip, see it as a pill with what's next
 await page.click('#dl-add');
 assert.ok(await page.isVisible('#dl-form'));

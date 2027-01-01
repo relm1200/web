@@ -13,6 +13,8 @@
 'use strict';
 
 const STORAGE_KEY = 'secondbrain.v1';
+// The name in the greeting ("Good Morning Reggie"); it can still be changed with the ✎ button
+const GREET_NAME = 'Reggie';
 /* Running as a page inside Claude (claude.ai / the Claude apps)? There, data is kept in the
    person's Claude account (which also syncs it between devices), and a few browser features
    (service workers, embedded players, calls to other websites, file downloads) aren't allowed. */
@@ -253,7 +255,7 @@ function defaults() {
     tasks: [], schedule: [], notes: [], watch: [], music: [], channels: [], videos: [], resources: [], projects: [], mapnodes: [], yttopics: [], journal: [], school: [], family: [], hs: [], books: [], shelves: [],
     top3: { date: today, items: ['', '', ''], done: [false, false, false] },
     focus: { date: today, sessions: 0, minutes: 0 },
-    settings: { theme: 'noir', work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq(), dayHours: 8, auto: normAuto() },
+    settings: { theme: 'noir', name: GREET_NAME, work: 25, brk: 5, remindTime: '09:00', remindSound: true, eq: normEq(), dayHours: 8, auto: normAuto() },
     deleted: {},
     stamps: { top3: 0, focus: 0, settings: 0 },
   };
@@ -391,6 +393,7 @@ function normalize(raw) {
     d.settings.eq = normEq(s.eq);
     d.settings.dayHours = clampInt(s.dayHours, 1, 16, 8);
     d.settings.auto = normAuto(s.auto); // automation rule switches (flow.js)
+    d.settings.name = str(s.name, 30).trim() || GREET_NAME; // the greeting name (was dropped here before, so it never survived a reload)
   }
   if (raw.deleted && typeof raw.deleted === 'object') {
     for (const [k, v] of Object.entries(raw.deleted)) if (typeof k === 'string' && k.length <= 64 && Number.isFinite(v)) d.deleted[k] = v;
@@ -589,9 +592,10 @@ function showView() {
 function renderHeader() {
   const now = new Date();
   const hr = now.getHours();
-  if (typeof greetTyping === 'undefined' || !greetTyping) $('#greeting').textContent = hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  // Morning until noon, afternoon until 6 PM, evening after that (and through the night)
+  if (typeof greetTyping === 'undefined' || !greetTyping) $('#greeting').textContent = hr >= 5 && hr < 12 ? 'Good Morning' : hr >= 12 && hr < 18 ? 'Good Afternoon' : 'Good Evening';
   const name = String(state.settings.name || '').trim();
-  $('#greet-name').textContent = name ? ', ' + name : '';
+  $('#greet-name').textContent = name ? ' ' + name : '';
   const nb = $('#name-btn');
   nb.textContent = name ? '✎' : '+ your name';
   nb.classList.toggle('set', !!name);
@@ -2898,7 +2902,7 @@ function init() {
     let done = false;
     const finish = (keep) => {
       if (done) return; done = true;
-      if (keep) { state.settings.name = inp.value.trim().slice(0, 30); save(); }
+      if (keep) { state.settings.name = inp.value.trim().slice(0, 30) || GREET_NAME; save(); }
       inp.replaceWith(btn); renderHeader(); btn.focus();
     };
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') finish(false); });
