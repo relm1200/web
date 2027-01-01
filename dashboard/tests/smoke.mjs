@@ -2595,7 +2595,7 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await tab.pg.getAttribute('html', 'data-skin'), 'noir', 'theme stays per device (tablet keeps the default, Noir)');
   await pc.pg.click('#theme-toggle');
   assert.ok(await pc.pg.isVisible('#theme-dialog'), 'theme picker opens');
-  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 9, 'nine themes (Liquid, Cherry and Console were removed; Dusk, Flame and Slate added)');
+  assert.equal(await pc.pg.locator('#theme-options .theme-opt').count(), 10, 'ten themes (Liquid, Cherry and Console were removed; Dusk, Flame, Slate and Prism added)');
   for (const gone of ['liquid', 'cherry', 'console']) assert.equal(await pc.pg.locator(`#theme-options [data-theme="${gone}"]`).count(), 0, `${gone} is not offered`);
   assert.equal(await pc.pg.getAttribute('#theme-options [data-theme="blaze"]', 'aria-checked'), 'true', 'current theme is marked');
   await pc.pg.click('#theme-options [data-theme="light"]');
@@ -2643,7 +2643,11 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#111219', 'Slate sets the browser bar color');
   assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#bc9876', 'Slate sand accent');
   await pc.pg.keyboard.press('ArrowRight');
-  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'arrow key: Slate to Light');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'prism', 'arrow key: Slate to Prism');
+  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#0c0c0e', 'Prism sets the browser bar color');
+  assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#a35cff', 'Prism violet accent');
+  await pc.pg.keyboard.press('ArrowRight');
+  assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'arrow key: Prism to Light');
   await pc.pg.click('#theme-dialog button[value="done"]');
   assert.ok(!(await pc.pg.isVisible('#theme-dialog')), 'Done closes the picker');
   await pc.pg.reload();

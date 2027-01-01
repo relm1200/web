@@ -5788,3 +5788,273 @@ body.kid-on { overflow: hidden; }
 :root[data-skin="slate"] .card.today-focus .ring { --text: #ecd9c4; --muted: rgba(236, 217, 196, .72); color: #ecd9c4; }
 :root[data-skin="slate"] .card.today-focus .timer-display { color: #ecd9c4; }
 :root[data-skin="slate"]   { --puff-hi: #20232d; --puff-lo: #191b24; --puff-well: #0f1016; }
+
+/* =====================================================================
+   Prism theme: near-black cards with bright gradient colours (pink to violet,
+   mint to blue, orange to pink), like a set of glowing charts; flat like Noir.
+   ===================================================================== */
+:root[data-skin="prism"] {
+  --bg0: #0a0a0b; --bg1: #121214; --bg2: #3a2466;
+  --glass: rgba(30, 30, 34, .38); --glass-2: rgba(255, 95, 162, .07); --glass-strong: rgba(14, 14, 16, .92);
+  --border: rgba(255, 255, 255, .12); --border-strong: rgba(255, 255, 255, .26);
+  --text: #f4f4f5; --muted: #a1a1aa;
+  --accent: #a35cff; --accent-2: #ff5fa2; --accent-soft: rgba(163, 92, 255, .2);
+  --prism-hot: #f3e6ff;
+  --prism-grad: linear-gradient(180deg, #c27bff 0%, #a35cff 45%, #7a3fd9 100%);
+  --ember-grad: var(--prism-grad);
+  --on-white: #121214; --ring-inner: #121214; --ring-2: #ffc2de; --ring-3: #f3e6ff;
+  --ok: #4fd08a; --warn: #ffbe3d; --danger: #ff5fa2;
+  --shadow: 0 20px 50px rgba(0, 0, 0, .55);
+  --focus: 0 0 0 2px #f3e6ff, 0 0 24px 4px rgba(163, 92, 255, .6);
+  --radius: 24px; --radius-sm: 14px;
+  --viz-a: #a35cff; --viz-b: #ff5fa2; --viz-c: #f3e6ff;
+  color-scheme: dark;
+}
+/* Backdrop: deep wine with red lights glowing in from the edges, breathing slowly */
+:root[data-skin="prism"] body { background: var(--bg0); }
+:root[data-skin="prism"] body::before {
+  inset: -6%;
+  background:
+    radial-gradient(45% 40% at 100% 0%, rgba(163, 92, 255, .30), transparent 72%),
+    radial-gradient(40% 35% at 0% 100%, rgba(163, 92, 255, .18), transparent 72%),
+    linear-gradient(160deg, #18181b 0%, #0c0c0e 55%, #070708 100%);
+  opacity: 1;
+  animation: prismGlow 14s ease-in-out infinite alternate;
+}
+:root[data-skin="prism"] body::after { opacity: .06; }
+@keyframes prismGlow { from { filter: brightness(.88) saturate(105%); } to { filter: brightness(1.1) saturate(120%); } }
+
+/* Glass panels with a faint top sheen */
+:root[data-skin="prism"] .card,
+:root[data-skin="prism"] .sidebar,
+:root[data-skin="prism"] .capture,
+:root[data-skin="prism"] dialog {
+  background: linear-gradient(172deg, rgba(32, 32, 36, .94) 0%, rgba(24, 24, 27, .94) 48%, rgba(70, 22, 22, .92) 82%, rgba(150, 40, 37, .9) 118%);
+  border-color: rgba(255, 255, 255, .13);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .12);
+  backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
+}
+:root[data-skin="prism"] dialog { background: linear-gradient(175deg, #1a1a1d 0%, #141416 70%, #24173a 100%); }
+:root[data-skin="prism"] .card::before { background: linear-gradient(180deg, rgba(255, 255, 255, .07), transparent 30%); }
+:root[data-skin="prism"] .card-head h3,
+:root[data-skin="prism"] .card > h3 { font-weight: 600; letter-spacing: .12em; color: #ffffff; }
+:root[data-skin="prism"] .ic.ttl { --ic-stroke: url(#ig-prism); --ic-accent: var(--prism-hot); }
+:root[data-skin="prism"] h1, :root[data-skin="prism"] .view-head h2 { font-family: var(--serif-title); font-weight: 600; letter-spacing: -.02em; color: #ffffff; text-shadow: 0 2px 18px rgba(163, 92, 255, .35); }
+:root[data-skin="prism"] .topbar p { color: var(--accent-2); letter-spacing: .14em; }
+
+/* Side menu: the active page is a glossy coral pill */
+:root[data-skin="prism"] .sidebar { background: linear-gradient(180deg, #1b1b1e 0%, #141416 55%, #24173a 85%, #4a2a80 100%); }
+:root[data-skin="prism"] .nav a { color: #d4d4d8; }
+:root[data-skin="prism"] .nav a:hover { background: rgba(255, 95, 162, .09); color: #fff; }
+:root[data-skin="prism"] .nav a.active { background: var(--prism-grad); color: #fff; box-shadow: 0 8px 24px rgba(163, 92, 255, .45), inset 0 1px 0 rgba(243, 230, 255, .45), inset 0 -2px 6px rgba(20, 20, 23, .35); }
+:root[data-skin="prism"] .nav a.active::after { display: none; }
+:root[data-skin="prism"] .nav a .ico { --ic-stroke: url(#ig-prism); --ic-accent: var(--prism-hot); }
+:root[data-skin="prism"] .nav a.active .ico { --ic-stroke: #fff; --ic-accent: #f3e6ff; }
+:root[data-skin="prism"] .badge { background: #f3e6ff; color: #3a2466; }
+:root[data-skin="prism"] .nav a.active .badge { background: #121214; color: #f3e6ff; }
+:root[data-skin="prism"] .brand-mark { background: var(--prism-grad); box-shadow: 0 0 18px rgba(163, 92, 255, .55); }
+@media (min-width: 1101px) { :root[data-skin="prism"] .sidebar-foot { border-top-color: rgba(255, 255, 255, .1); } }
+@media (max-width: 760px) { :root[data-skin="prism"] .sidebar { background: rgba(12, 12, 14, .95); } }
+
+/* Buttons: glossy pills like candy */
+:root[data-skin="prism"] .primary,
+:root[data-skin="prism"] .primary:hover { background: var(--prism-grad); color: #fff; border-color: transparent; box-shadow: 0 6px 18px rgba(163, 92, 255, .45), inset 0 1px 0 rgba(243, 230, 255, .5), inset 0 -3px 8px rgba(20, 20, 23, .3); }
+:root[data-skin="prism"] .primary:hover { filter: brightness(1.08); }
+:root[data-skin="prism"] .seg, :root[data-skin="prism"] .chips button { background: rgba(20, 20, 23, .6); border-color: rgba(255, 255, 255, .13); }
+:root[data-skin="prism"] .seg button.active,
+:root[data-skin="prism"] .chips button.active { background: var(--prism-grad); color: #fff; border-color: transparent; box-shadow: 0 4px 14px rgba(163, 92, 255, .45), inset 0 1px 0 rgba(243, 230, 255, .4); }
+:root[data-skin="prism"] input, :root[data-skin="prism"] select, :root[data-skin="prism"] textarea { background: rgba(10, 10, 12, .6); border-color: rgba(255, 255, 255, .15); color: var(--text); }
+
+/* Prism tiles (same as Nebula's): each shortcut keeps its own color (glassy gradients that glow in that color),
+   with a slow sheen of light sweeping across them one after another */
+:root[data-skin="prism"] .tile { --tc: 61, 130, 255; border: 1px solid rgba(255, 255, 255, .16); color: #fff; backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: 0 12px 30px rgba(var(--tc), .28), 0 0 0 1px rgba(var(--tc), .25), inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -14px 24px -14px rgba(0, 0, 0, .45); }
+:root[data-skin="prism"] .tile.t-cal      { --tc: 163, 92, 255;   background: linear-gradient(140deg, #ff8fc0 0%, #a35cff 50%, #4a2a80 100%); }
+:root[data-skin="prism"] .tile.t-brain    { --tc: 120, 90, 255;  background: linear-gradient(140deg, #8f73ff 0%, #5a4dff 50%, #2a1f9e 100%); }
+:root[data-skin="prism"] .tile.t-ent      { --tc: 220, 70, 200;  background: linear-gradient(140deg, #ff5e8a 0%, #b03cff 55%, #4b1fa8 100%); }
+:root[data-skin="prism"] .tile.t-music    { --tc: 24, 200, 200;  background: linear-gradient(140deg, #18e0b4 0%, #12a1e6 55%, #1546b8 100%); }
+:root[data-skin="prism"] .tile.t-yt       { --tc: 255, 120, 150; background: linear-gradient(140deg, #ffb3c0 0%, #f2566f 45%, #a3173a 100%); }
+:root[data-skin="prism"] .tile.t-research { --tc: 255, 150, 40;  background: linear-gradient(140deg, #ffcf4a 0%, #ff8a2b 55%, #c2410c 100%); }
+:root[data-skin="prism"] .tile.t-itlab    { --tc: 60, 210, 220;  background: linear-gradient(140deg, #5ef0d6 0%, #1fa6c9 55%, #14457f 100%); }
+:root[data-skin="prism"] .tile::after { display: block; background: linear-gradient(155deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, 0) 40%), radial-gradient(120% 90% at 100% 100%, rgba(0, 0, 20, .35), transparent 60%); }
+:root[data-skin="prism"] .tile::before {
+  content: ""; position: absolute; inset: -40% auto -40% -60%; width: 45%; pointer-events: none; z-index: 1;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .28), transparent);
+  transform: translateX(0) skewX(-18deg); animation: nebulaSheen 9s ease-in-out infinite;
+}
+:root[data-skin="prism"] .hub .tile:nth-child(2)::before { animation-delay: .35s; }
+:root[data-skin="prism"] .hub .tile:nth-child(3)::before { animation-delay: .7s; }
+:root[data-skin="prism"] .hub .tile:nth-child(4)::before { animation-delay: 1.05s; }
+:root[data-skin="prism"] .hub .tile:nth-child(5)::before { animation-delay: 1.4s; }
+:root[data-skin="prism"] .hub .tile:nth-child(6)::before { animation-delay: 1.75s; }
+:root[data-skin="prism"] .hub .tile:nth-child(7)::before { animation-delay: 2.1s; }
+:root[data-skin="prism"] .tile .tile-ico, :root[data-skin="prism"] .tile.t-cal .tile-ico { --ic-stroke: #fff; --ic-accent: rgba(255, 255, 255, .55); filter: drop-shadow(0 3px 8px rgba(0, 0, 20, .35)); }
+:root[data-skin="prism"] .tile .tile-sub, :root[data-skin="prism"] .tile.t-cal .tile-sub { color: rgba(255, 255, 255, .85); }
+:root[data-skin="prism"] .tile:hover,
+:root[data-skin="prism"] .tile:focus-visible { border-color: rgba(255, 255, 255, .4); box-shadow: 0 16px 38px rgba(var(--tc), .45), 0 0 28px rgba(var(--tc), .5), 0 0 0 1px rgba(var(--tc), .6), inset 0 1px 0 rgba(255, 255, 255, .45); }
+@media (hover: none) { :root[data-skin="prism"] .tile:hover { box-shadow: 0 12px 30px rgba(var(--tc), .28), 0 0 0 1px rgba(var(--tc), .25), inset 0 1px 0 rgba(255, 255, 255, .35); } }
+
+/* Today: timeline, Top 3, calendar day, rings */
+:root[data-skin="prism"] .dl-track { background: rgba(10, 10, 12, .5); border-color: rgba(255, 255, 255, .09); }
+:root[data-skin="prism"] .dl-item { background: linear-gradient(180deg, rgba(163, 92, 255, .34), rgba(163, 92, 255, .14)); border-color: rgba(255, 95, 162, .38); }
+:root[data-skin="prism"] .dl-item.task { background: rgba(255, 255, 255, .03); border-color: rgba(255, 255, 255, .25); }
+:root[data-skin="prism"] .dl-item.now { background: var(--prism-grad); box-shadow: 0 0 0 1px rgba(255, 95, 162, .6), 0 8px 26px rgba(163, 92, 255, .55); }
+:root[data-skin="prism"] .dl-now { background: #f3e6ff; box-shadow: 0 0 12px rgba(255, 95, 162, .9); }
+:root[data-skin="prism"] .top3 li:not(.done)::before { background: var(--prism-grad); color: #fff; box-shadow: 0 0 14px rgba(163, 92, 255, .55), inset 0 1px 0 rgba(243, 230, 255, .45); }
+:root[data-skin="prism"] .cal-day.today .num { background: var(--prism-grad); color: #fff; box-shadow: 0 0 14px rgba(163, 92, 255, .6); }
+:root[data-skin="prism"] .dring-fill { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ring-c) 65%, transparent)); }
+:root[data-skin="prism"] .dring-dial { background: radial-gradient(circle, rgba(163, 92, 255, .16), transparent 68%); border-radius: 50%; }
+
+/* Insights and odds and ends */
+:root[data-skin="prism"] .ins-bar.peak { fill: #f3e6ff; filter: drop-shadow(0 0 7px rgba(255, 95, 162, .7)); }
+:root[data-skin="prism"] .ins-line { stroke-width: 2.6; filter: drop-shadow(0 0 8px rgba(163, 92, 255, .7)); }
+:root[data-skin="prism"] .chat-fab { background: var(--prism-grad); color: #fff; border-color: transparent; box-shadow: 0 10px 28px rgba(163, 92, 255, .5), inset 0 1px 0 rgba(243, 230, 255, .45); }
+:root[data-skin="prism"] .mm-node.k-root rect { fill: #a35cff; stroke: #ff5fa2; }
+:root[data-skin="prism"] .mm-node.k-root text { fill: #fff; }
+:root[data-skin="prism"] .day-sky { --ridge-back: #3a2466; --ridge-front: #121214; --ridge-line: #ff5fa2; }
+:root[data-skin="prism"] .np-dock { background: rgba(16, 16, 18, .86); border-color: rgba(255, 255, 255, .16); }
+:root[data-skin="prism"] .today-focus.running .run-border { background: conic-gradient(from var(--run-ang), transparent 0 48%, #7a3fd9 62%, #ff5fa2 74%, #f3e6ff 84%, transparent 96%); }
+
+/* Theme picker preview */
+.sw-prism { background: radial-gradient(60% 60% at 100% 0%, rgba(163, 92, 255, .55), transparent 70%), linear-gradient(160deg, #1a1a1d, #070708); }
+.sw-prism .sw-rail { background: linear-gradient(180deg, #1b1b1e 55%, #4a2a80); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.sw-prism .sw-card { background: linear-gradient(180deg, #222226 40%, #4a2a80); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.sw-prism .sw-card:nth-child(2) { background: linear-gradient(180deg, #2a2a2e 0%, #a35cff 100%); }
+.sw-prism .sw-pill { background: #a35cff; }
+
+/* Phones: lighter blur so scrolling stays smooth */
+@media (max-width: 760px) {
+  :root[data-skin="prism"] .card,
+  :root[data-skin="prism"] .sidebar,
+  :root[data-skin="prism"] .capture { backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%); }
+}
+/* Prism, flat like Noir: solid near-black cards and soft drop shadows, with colour only in
+   gradients: pink-violet buttons, a mint-blue Focus card, orange-pink sweeps and tile underlines. */
+:root[data-skin="prism"] { --prism-violet: #a35cff; --prism-card: #1a1a1d; --prism-card-2: #1f1f23; --accent: #a35cff; --accent-2: #ff5fa2; }
+:root[data-skin="prism"] body::before {
+  inset: 0; animation: none; filter: none;
+  background:
+    radial-gradient(circle at calc(100% + 40px) -40px, transparent 0 130px, var(--prism-violet) 131px 175px, transparent 176px),
+    radial-gradient(circle at calc(100% + 40px) -40px, rgba(255, 96, 64, .55) 0, rgba(255, 96, 64, .22) 210px, transparent 420px),
+    radial-gradient(circle at -60px calc(100% + 60px), rgba(255, 96, 64, .3) 0, transparent 360px),
+    #0c0c0e;
+}
+@media (max-width: 760px) { :root[data-skin="prism"] body::before { background: radial-gradient(circle at calc(100% + 30px) -30px, transparent 0 80px, var(--prism-violet) 81px 108px, transparent 109px), radial-gradient(circle at calc(100% + 30px) -30px, rgba(255, 96, 64, .5) 0, transparent 260px), #0c0c0e; } }
+:root[data-skin="prism"] .card,
+:root[data-skin="prism"] .sidebar,
+:root[data-skin="prism"] .capture,
+:root[data-skin="prism"] dialog {
+  background: var(--prism-card); border-color: rgba(255, 255, 255, .05);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, .6), 0 2px 0 rgba(255, 255, 255, .03) inset;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+:root[data-skin="prism"] .card::before { display: none; }
+:root[data-skin="prism"] .sidebar { background: #141416; }
+:root[data-skin="prism"] dialog { background: var(--prism-card); }
+/* Flat red sweeps in the corner of the top and bottom Today cards, like the image */
+:root[data-skin="prism"] .card.today-top3 { background: radial-gradient(ellipse 30% 46% at 104% 108%, var(--prism-violet) 0 60%, transparent 60.5%), var(--prism-card); }
+:root[data-skin="prism"] .card.week-card { background: radial-gradient(ellipse 30% 140% at 104% -24%, var(--prism-violet) 0 60%, transparent 60.5%), var(--prism-card); }
+/* Solid coral cards between the black ones */
+:root[data-skin="prism"] .card.today-focus,
+:root[data-skin="prism"] .card.cal-side,
+:root[data-skin="prism"] .card.ins-hours-card {
+  background: var(--prism-violet); border-color: transparent; color: #fff;
+  --muted: rgba(255, 255, 255, .82); --border: rgba(0, 0, 0, .18); --accent: #141416; --accent-2: #fff; --accent-soft: rgba(0, 0, 0, .16);
+  box-shadow: 0 24px 46px rgba(0, 0, 0, .55), 0 10px 30px rgba(163, 92, 255, .25);
+}
+:root[data-skin="prism"] .card.today-focus .card-head h3, :root[data-skin="prism"] .card.cal-side h3, :root[data-skin="prism"] .card.ins-hours-card h3 { color: #fff; }
+:root[data-skin="prism"] .card.today-focus .ic.ttl, :root[data-skin="prism"] .card.cal-side .ic.ttl, :root[data-skin="prism"] .card.ins-hours-card .ic.ttl { --ic-stroke: #fff; --ic-accent: #141416; }
+:root[data-skin="prism"] .card.today-focus input, :root[data-skin="prism"] .card.cal-side input, :root[data-skin="prism"] .card.cal-side select, :root[data-skin="prism"] .card.cal-side textarea { background: rgba(0, 0, 0, .22); border-color: rgba(0, 0, 0, .15); color: #fff; }
+:root[data-skin="prism"] .card.today-focus .seg, :root[data-skin="prism"] .card.cal-side .chips button { background: rgba(0, 0, 0, .2); border-color: transparent; }
+:root[data-skin="prism"] .card.today-focus .primary, :root[data-skin="prism"] .card.cal-side .primary,
+:root[data-skin="prism"] .card.today-focus .seg button.active { background: #141416; color: #fff; box-shadow: 0 6px 14px rgba(0, 0, 0, .35); }
+:root[data-skin="prism"] .card.today-focus .run-border { display: none; }
+:root[data-skin="prism"] .card.today-focus button:not(.primary):not(.active), :root[data-skin="prism"] .card.cal-side button:not(.primary):not(.active),
+:root[data-skin="prism"] .card.today-focus .ghost, :root[data-skin="prism"] .card.cal-side .ghost { color: #fff !important; }
+/* Flat buttons, menu and pills */
+:root[data-skin="prism"] .primary,
+:root[data-skin="prism"] .primary:hover,
+:root[data-skin="prism"] .nav a.active,
+:root[data-skin="prism"] .seg button.active,
+:root[data-skin="prism"] .chips button.active,
+:root[data-skin="prism"] .chat-fab,
+:root[data-skin="prism"] .top3 li:not(.done)::before,
+:root[data-skin="prism"] .cal-day.today .num,
+:root[data-skin="prism"] .dl-item.now,
+:root[data-skin="prism"] .brand-mark { background: var(--prism-violet); filter: none; box-shadow: 0 8px 18px rgba(0, 0, 0, .4); }
+:root[data-skin="prism"] .primary:hover { background: #b272ff; }
+:root[data-skin="prism"] .seg, :root[data-skin="prism"] .chips button, :root[data-skin="prism"] input, :root[data-skin="prism"] select, :root[data-skin="prism"] textarea { background: #141416; border-color: rgba(255, 255, 255, .07); }
+:root[data-skin="prism"] h1, :root[data-skin="prism"] .view-head h2 { text-shadow: none; }
+/* Shortcut tiles: flat, alternating coral and charcoal */
+:root[data-skin="prism"] .tile, :root[data-skin="prism"] .tile.t-cal { background: var(--prism-card-2); border: 1px solid rgba(255, 255, 255, .05); color: #fff; box-shadow: 0 14px 28px rgba(0, 0, 0, .5); backdrop-filter: none; -webkit-backdrop-filter: none; }
+:root[data-skin="prism"] .hub .tile:nth-child(odd) { background: var(--prism-violet); border-color: transparent; }
+:root[data-skin="prism"] .hub .tile:nth-child(even) { background: var(--prism-card-2); }
+:root[data-skin="prism"] .tile::before, :root[data-skin="prism"] .tile::after { display: none; }
+:root[data-skin="prism"] .tile .tile-ico, :root[data-skin="prism"] .tile.t-cal .tile-ico { --ic-stroke: #fff; --ic-accent: var(--prism-violet); filter: none; }
+:root[data-skin="prism"] .hub .tile:nth-child(odd) .tile-ico { --ic-accent: #141416; }
+:root[data-skin="prism"] .tile .tile-sub { color: rgba(255, 255, 255, .8); }
+:root[data-skin="prism"] .tile:hover, :root[data-skin="prism"] .tile:focus-visible { transform: translateY(-2px); box-shadow: 0 20px 34px rgba(0, 0, 0, .55); border-color: rgba(255, 255, 255, .18); }
+:root[data-skin="prism"] .dring-fill { filter: none; }
+:root[data-skin="prism"] .dring-dial { background: none; }
+.sw-prism { background: radial-gradient(circle at 105% -10%, transparent 0 28%, #a35cff 29% 36%, transparent 37%), #0c0c0e; }
+.sw-prism .sw-rail { background: #141416; box-shadow: none; }
+.sw-prism .sw-card { background: #1a1a1d; box-shadow: 0 4px 8px rgba(0, 0, 0, .5); }
+.sw-prism .sw-card:nth-child(2) { background: #a35cff; }
+.sw-prism .sw-pill { background: #a35cff; }
+/* Prism: colour lives in gradients */
+:root[data-skin="prism"] { --prism-grad: linear-gradient(100deg, #ff5fa2 0%, #a35cff 100%); --prism-cool: linear-gradient(150deg, #7af5b8 0%, #4fc8ea 52%, #5b7cf5 100%); --prism-warm: linear-gradient(135deg, #c2407e 0%, #8a3fd1 55%, #5a3ab8 100%);
+  --text: #f4f4f6; --muted: #9a9aa6; }
+:root[data-skin="prism"] body::before {
+  background: radial-gradient(circle at calc(100% + 60px) -60px, rgba(79, 200, 234, .16) 0, transparent 420px),
+    radial-gradient(circle at -80px calc(100% + 80px), rgba(163, 92, 255, .18) 0, transparent 440px), #0c0c0e;
+}
+@media (max-width: 760px) { :root[data-skin="prism"] body::before { background: radial-gradient(circle at calc(100% + 40px) -40px, rgba(79, 200, 234, .16) 0, transparent 260px), #0c0c0e; } }
+:root[data-skin="prism"] .primary, :root[data-skin="prism"] .primary:hover, :root[data-skin="prism"] .nav a.active, :root[data-skin="prism"] .seg button.active,
+:root[data-skin="prism"] .chips button.active, :root[data-skin="prism"] .chat-fab, :root[data-skin="prism"] .top3 li:not(.done)::before,
+:root[data-skin="prism"] .cal-day.today .num, :root[data-skin="prism"] .dl-item.now, :root[data-skin="prism"] .brand-mark { background: var(--prism-grad); color: #fff; }
+:root[data-skin="prism"] .primary:hover { filter: brightness(1.08); }
+:root[data-skin="prism"] .nav a.active .ico { --ic-stroke: #fff; --ic-accent: #ffd6ea; }
+/* Sweeps: orange to pink, like a filled area chart */
+:root[data-skin="prism"] .card.today-top3 { background: radial-gradient(ellipse 30% 46% at 104% 108%, #ff5fa2 0 25%, #a35cff 60%, transparent 60.5%), var(--prism-card); }
+:root[data-skin="prism"] .card.week-card { background: radial-gradient(ellipse 30% 140% at 104% -24%, #ff5fa2 0 25%, #a35cff 60%, transparent 60.5%), var(--prism-card); }
+/* Focus timer: mint to blue; calendar side and hours: orange to pink. Dark ink text on both */
+:root[data-skin="prism"] .card.today-focus { background: var(--prism-cool); }
+:root[data-skin="prism"] .card.cal-side, :root[data-skin="prism"] .card.ins-hours-card { background: var(--prism-warm); }
+:root[data-skin="prism"] .card.today-focus, :root[data-skin="prism"] .card.cal-side, :root[data-skin="prism"] .card.ins-hours-card { color: #0d1020; --text: #0d1020; --muted: rgba(13, 16, 32, .72); --accent-2: #0d1020; box-shadow: 0 24px 46px rgba(0, 0, 0, .55); }
+:root[data-skin="prism"] .card.today-focus .card-head h3, :root[data-skin="prism"] .card.cal-side h3, :root[data-skin="prism"] .card.ins-hours-card h3 { color: #0d1020; }
+:root[data-skin="prism"] .card.today-focus .ic.ttl, :root[data-skin="prism"] .card.cal-side .ic.ttl, :root[data-skin="prism"] .card.ins-hours-card .ic.ttl { --ic-stroke: #0d1020; --ic-accent: #fff; }
+:root[data-skin="prism"] .card.today-focus .primary, :root[data-skin="prism"] .card.cal-side .primary, :root[data-skin="prism"] .card.today-focus .seg button.active { background: #0d1020; color: #fff; }
+:root[data-skin="prism"] .card.today-focus input, :root[data-skin="prism"] .card.cal-side input, :root[data-skin="prism"] .card.cal-side select, :root[data-skin="prism"] .card.cal-side textarea { color: #0d1020; background: rgba(255, 255, 255, .34); }
+:root[data-skin="prism"] .card.today-focus button:not(.primary):not(.active), :root[data-skin="prism"] .card.cal-side button:not(.primary):not(.active),
+:root[data-skin="prism"] .card.today-focus .ghost, :root[data-skin="prism"] .card.cal-side .ghost { color: #0d1020 !important; }
+:root[data-skin="prism"] .card.today-focus .ring { --text: #fff; --muted: rgba(255, 255, 255, .72); color: #fff; }
+:root[data-skin="prism"] .card.today-focus .timer-display { color: #fff; }
+/* Tiles: near-black, each with its own gradient underline and icon colour */
+:root[data-skin="prism"] .hub .tile, :root[data-skin="prism"] .hub .tile:nth-child(odd), :root[data-skin="prism"] .hub .tile:nth-child(even) {
+  --t1: #ff5fa2; --t2: #a35cff; color: #fff;
+  background: linear-gradient(90deg, var(--t1), var(--t2)) left bottom / 100% 3px no-repeat, var(--prism-card-2); border-color: rgba(255, 255, 255, .05); }
+:root[data-skin="prism"] .hub .tile:nth-child(6n+2) { --t1: #7af5b8; --t2: #4fc8ea; }
+:root[data-skin="prism"] .hub .tile:nth-child(6n+3) { --t1: #ff8fc0; --t2: #c27bff; }
+:root[data-skin="prism"] .hub .tile:nth-child(6n+4) { --t1: #4fc8ea; --t2: #5b7cf5; }
+:root[data-skin="prism"] .hub .tile:nth-child(6n+5) { --t1: #7af5b8; --t2: #a35cff; }
+:root[data-skin="prism"] .hub .tile:nth-child(6n) { --t1: #c27bff; --t2: #4fc8ea; }
+:root[data-skin="prism"] .hub .tile .tile-ico, :root[data-skin="prism"] .hub .tile:nth-child(odd) .tile-ico { --ic-stroke: var(--t1); --ic-accent: var(--t2); }
+:root[data-skin="prism"] .hub .tile .tile-sub { color: rgba(255, 255, 255, .7); }
+:root[data-skin="prism"] .badge { background: var(--prism-grad); color: #fff; }
+:root[data-skin="prism"] .brand-ver { color: #ffc2de; border-color: rgba(255, 95, 162, .5); background: rgba(255, 95, 162, .1); }
+:root[data-skin="prism"]   { --puff-hi: #242428; --puff-lo: #161618; --puff-well: #0a0a0c; }
+:root[data-puff][data-skin="prism"] .card.today-focus { background: var(--prism-cool); }
+:root[data-puff][data-skin="prism"] :is(.card.cal-side, .card.ins-hours-card) { background: var(--prism-warm); }
+:root[data-puff][data-skin="prism"] .card.today-top3 { background: radial-gradient(ellipse 30% 46% at 104% 108%, #ff5fa2 0 25%, #a35cff 60%, transparent 60.5%), linear-gradient(165deg, var(--puff-hi), var(--puff-lo) 62%); }
+:root[data-puff][data-skin="prism"] .card.week-card { background: radial-gradient(ellipse 30% 140% at 104% -24%, #ff5fa2 0 25%, #a35cff 60%, transparent 60.5%), linear-gradient(165deg, var(--puff-hi), var(--puff-lo) 62%); }
+.sw-prism { background: radial-gradient(60% 60% at 100% 0%, rgba(79, 200, 234, .3), transparent 70%), #0c0c0e !important; }
+.sw-prism .sw-card:nth-child(2) { background: linear-gradient(150deg, #7af5b8, #4fc8ea 52%, #5b7cf5) !important; }
+.sw-prism .sw-pill { background: linear-gradient(100deg, #ff5fa2, #a35cff) !important; }
+
+/* Prism: the calendar panel and hours card use a deep pink-violet gradient with white text (no bright orange) */
+:root[data-skin="prism"] .card.cal-side, :root[data-skin="prism"] .card.ins-hours-card { color: #fff; --text: #fff; --muted: rgba(255, 255, 255, .78); --accent-2: #fff; }
+:root[data-skin="prism"] .card.cal-side h3, :root[data-skin="prism"] .card.ins-hours-card h3 { color: #fff; }
+:root[data-skin="prism"] .card.cal-side .ic.ttl, :root[data-skin="prism"] .card.ins-hours-card .ic.ttl { --ic-stroke: #fff; --ic-accent: #ffc2de; }
+:root[data-skin="prism"] .card.cal-side input, :root[data-skin="prism"] .card.cal-side select, :root[data-skin="prism"] .card.cal-side textarea { color: #fff; background: rgba(0, 0, 0, .22); }
+:root[data-skin="prism"] .card.cal-side button:not(.primary):not(.active), :root[data-skin="prism"] .card.cal-side .ghost { color: #fff !important; }
+:root[data-puff][data-skin="prism"] .card.cal-side :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea) { color: #fff; }

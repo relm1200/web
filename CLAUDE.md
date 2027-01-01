@@ -13,4 +13,4 @@ Improvement.
   `dashboard/docs/time-management-research.md` (evidence, gap check, open questions).
   Review that file before proposing dashboard changes, and settle its open questions with Keith first.
 - Aesthetics and look are as important as practicality and functionality: every change must fit the
-  existing themes (Noir default, Volcano, Ember, Nebula, Blaze, Dusk, Flame, Slate, Light) and the Puffed cards switch, the custom icons and the motion style.
+  existing themes (Noir default, Volcano, Ember, Nebula, Blaze, Dusk, Flame, Slate, Prism, Light) and the Puffed cards switch, the custom icons and the motion style.
