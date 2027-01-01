@@ -3222,7 +3222,7 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 
 /* ---------------- Insights: stat row, trend, hours, areas, weekdays (all themes, tuned for Ember) ---------------- */
 .ins-head .ins-sub { margin: .3rem 0 0; }
-.ins-head .seg button.active, #ins-metric button.active { background: var(--accent); color: #fff; }
+.ins-head .seg button.active, #ins-metric button.active { background: var(--accent); color: var(--on-accent, #fff); }
 .ins-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
 .ins-stat { padding: 1rem 1.15rem .95rem; min-width: 0; }
 .ins-stat-label { margin: 0 0 .45rem; font-size: .8rem; font-weight: 600; color: var(--muted); }
@@ -4426,7 +4426,7 @@ body.chat-open .chat-fab { opacity: 0; pointer-events: none; }
 .ent-tabs a { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .9rem; border-radius: 999px; color: var(--muted); text-decoration: none; font-size: .88rem; font-weight: 600; white-space: nowrap; transition: background .2s ease, color .2s ease; }
 .ent-tabs a .ic { width: 1.15em; height: 1.15em; }
 .ent-tabs a:hover { color: var(--text); }
-.ent-tabs a.on { background: var(--accent); color: #fff; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent); }
+.ent-tabs a.on { background: var(--accent); color: var(--on-accent, #fff); box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent); }
 .ent-tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .cl-stage { position: relative; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 16 / 9; max-height: 62vh; display: grid; place-items: center; }
@@ -6058,3 +6058,11 @@ body.kid-on { overflow: hidden; }
 :root[data-skin="prism"] .card.cal-side input, :root[data-skin="prism"] .card.cal-side select, :root[data-skin="prism"] .card.cal-side textarea { color: #fff; background: rgba(0, 0, 0, .22); }
 :root[data-skin="prism"] .card.cal-side button:not(.primary):not(.active), :root[data-skin="prism"] .card.cal-side .ghost { color: #fff !important; }
 :root[data-puff][data-skin="prism"] .card.cal-side :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea) { color: #fff; }
+
+/* Text on the theme colour: dark where the accent is light (gold, orange, tan), so selected tabs stay readable */
+:root[data-skin="volcano"] { --on-accent: #0f1a2b; }
+:root[data-skin="ember"]   { --on-accent: #1b0c03; }
+:root[data-skin="blaze"]   { --on-accent: #0a0e2a; }
+:root[data-skin="dusk"]    { --on-accent: #0b132b; }
+:root[data-skin="flame"]   { --on-accent: #1a0f08; }
+:root[data-skin="slate"]   { --on-accent: #1c1f2e; }

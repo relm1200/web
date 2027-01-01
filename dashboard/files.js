@@ -109,7 +109,7 @@ async function playVideo(path) {
     if (FX.videoUrl) URL.revokeObjectURL(FX.videoUrl);
     FX.videoUrl = URL.createObjectURL(blob);
     v.src = FX.videoUrl;
-    $('#video-title').textContent = baseName(path);
+    $('#video-player-title').textContent = baseName(path);
     if (!MP.audio.paused) MP.audio.pause();
     $('#video-dialog').showModal();
     v.play().catch(() => { /* the person can press play */ });
