@@ -635,7 +635,7 @@ function applyTheme() {
   btn.setAttribute('aria-label', btn.title);
   $$('#theme-options .theme-opt').forEach((o) => o.setAttribute('aria-checked', String(o.dataset.theme === t)));
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'ember' ? '#111215' : t === 'volcano' ? '#0d1a2c' : t === 'nebula' ? '#03060f' : t === 'blaze' ? '#0a0e2a' : t === 'noir' ? '#0e0e10' : t === 'dusk' ? '#0b132b' : t === 'flame' ? '#120f0d' : t === 'slate' ? '#14161f' : '#0d1040';
+  if (meta) meta.content = t === 'light' ? '#eef2fb' : t === 'ember' ? '#111215' : t === 'volcano' ? '#0d1a2c' : t === 'nebula' ? '#03060f' : t === 'blaze' ? '#0a0e2a' : t === 'noir' ? '#0e0e10' : t === 'dusk' ? '#0b132b' : t === 'flame' ? '#120f0d' : t === 'slate' ? '#111219' : '#0d1040';
 }
 
 // Theme picker: one card per theme with a small preview; choosing applies at once.

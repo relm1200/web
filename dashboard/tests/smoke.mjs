@@ -2640,7 +2640,7 @@ for (const [name, width, height] of [['galaxy-s24', 360, 780], ['galaxy-large', 
   await pc.pg.focus('#theme-options [data-theme="flame"]');
   await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'slate', 'arrow key: Flame to Slate');
-  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#14161f', 'Slate sets the browser bar color');
+  assert.equal(await pc.pg.getAttribute('meta[name="theme-color"]', 'content'), '#111219', 'Slate sets the browser bar color');
   assert.equal(await pc.pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#bc9876', 'Slate sand accent');
   await pc.pg.keyboard.press('ArrowRight');
   assert.equal(await pc.pg.getAttribute('html', 'data-skin'), 'light', 'arrow key: Slate to Light');
