@@ -387,6 +387,9 @@ Status, page and collections are saved with the rest of your dashboard data, so 
 The ten themes are Noir, Volcano, Ember, Nebula, Blaze, Dusk, Flame, Slate, Prism and Light:
 
 - **Noir** (the default): flat, not glass. Solid black and charcoal cards with soft drop shadows, solid coral cards between them (Focus timer, calendar side panel, Insights hours), flat red sweeps in card corners and a glowing coral ring in the top-right corner. Shortcut tiles alternate coral and charcoal.
+- **Volcano**: midnight navy with gold outlines, cream and lava orange, and a bold title (more detail above).
+- **Ember**: charcoal and orange, in colours taken from an orange-and-black mech.
+- **Nebula**: black-navy with a glowing blue swirl, frosted glass cards and electric-blue accents.
 - **Blaze**: deep navy panels with bright orange, orange light pouring in from the corners, glossy orange pill buttons, orange card titles, bold titles and Nebula-style multi-color shortcut tiles (Calendar in orange).
 - **Dusk**: flat like Noir, in navy (#0B132B, #1C2541), slate (#3A506B), sky blue (#5BC0DE), sand (#F4D6B0) and burnt orange (#D97706). Solid navy cards, solid orange cards with navy text, flat orange sweeps, a sky-blue ring top-right and orange light from the bottom-left. Shortcut tiles alternate orange and slate.
 - **Flame**: flat like Noir, in warm charcoal and flame orange (#FF7A1A) with amber highlights. Orange cards and buttons carry dark text so they stay readable. Best with Puffed cards on.
@@ -397,6 +400,10 @@ The ten themes are Noir, Volcano, Ember, Nebula, Blaze, Dusk, Flame, Slate, Pris
 **Puffed cards** (Theme → Card style) is an on/off switch that works with every theme: cards, tiles and the side rail become matte raised slabs lit from the top-left, accent buttons and pills get a soft shine and a darker lip, and text boxes sit pressed into the card. Glass themes (Nebula, Blaze) turn solid while it's on. It's saved on each device, like the theme and accent colour.
 
 Fonts: **Manrope** for text, **Outfit** for headings and **Geist Mono** for the clock and timer, all under the SIL Open Font License (see `fonts/OFL-*.txt`) and bundled locally so they work offline. The background (`img/liquid-bg.jpg`) is generated for this project.
+
+## Dashboard Overseer (AI change review)
+
+`.claude/agents/dashboard-overseer.md` is a Claude Code subagent that reviews any change to the dashboard before it ships. It reads `CLAUDE.md`, runs `tests/audit.mjs` (every page × every theme × Puffed on/off × desktop, phone and tablet: errors, missing files, sideways scrolling, unnamed buttons, hard-to-read text, the offline file list and the theme lists in the docs) and `tests/smoke.mjs`, then checks the change against a yes/no list (themes, Puffed cards, reduced motion, cache bump, privacy, CSP, docs). It reports **Ready to ship** or **Not ready** with suggested fixes, and never changes code itself. In Claude Code, ask something like "review my dashboard changes"; start a new session after adding it so Claude picks it up.
 
 ## Sections
 
