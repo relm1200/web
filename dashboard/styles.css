@@ -6066,3 +6066,245 @@ body.kid-on { overflow: hidden; }
 :root[data-skin="dusk"]    { --on-accent: #0b132b; }
 :root[data-skin="flame"]   { --on-accent: #1a0f08; }
 :root[data-skin="slate"]   { --on-accent: #1c1f2e; }
+
+/* =====================================================================
+   Tiger theme: black panels with deep-brown sweeps, tiger-orange cards and
+   buttons, amber highlights and cream text; flat like Noir.
+   ===================================================================== */
+:root[data-skin="tiger"] {
+  --bg0: #0a0908; --bg1: #100d0b; --bg2: #4a2309;
+  --glass: rgba(40, 28, 20, .38); --glass-2: rgba(255, 193, 7, .07); --glass-strong: rgba(16, 13, 11, .92);
+  --border: rgba(255, 255, 255, .12); --border-strong: rgba(255, 255, 255, .26);
+  --text: #f4f4f5; --muted: #a1a1aa;
+  --accent: #f97300; --accent-2: #ffc107; --accent-soft: rgba(249, 115, 0, .2);
+  --tiger-hot: #fff3d6;
+  --tiger-grad: linear-gradient(180deg, #ff9a2e 0%, #f97300 45%, #c25a00 100%);
+  --ember-grad: var(--tiger-grad);
+  --on-white: #100d0b; --ring-inner: #100d0b; --ring-2: #fff3d6; --ring-3: #fff3d6;
+  --ok: #4fd08a; --warn: #ffbe3d; --danger: #ffc107;
+  --shadow: 0 20px 50px rgba(0, 0, 0, .55);
+  --focus: 0 0 0 2px #fff3d6, 0 0 24px 4px rgba(249, 115, 0, .6);
+  --radius: 24px; --radius-sm: 14px;
+  --viz-a: #f97300; --viz-b: #ffc107; --viz-c: #fff3d6;
+  color-scheme: dark;
+}
+/* Backdrop: deep wine with red lights glowing in from the edges, breathing slowly */
+:root[data-skin="tiger"] body { background: var(--bg0); }
+:root[data-skin="tiger"] body::before {
+  inset: -6%;
+  background:
+    radial-gradient(45% 40% at 100% 0%, rgba(249, 115, 0, .30), transparent 72%),
+    radial-gradient(40% 35% at 0% 100%, rgba(249, 115, 0, .18), transparent 72%),
+    linear-gradient(160deg, #16120f 0%, #0d0d0d 55%, #060505 100%);
+  opacity: 1;
+  animation: tigerGlow 14s ease-in-out infinite alternate;
+}
+:root[data-skin="tiger"] body::after { opacity: .06; }
+@keyframes tigerGlow { from { filter: brightness(.88) saturate(105%); } to { filter: brightness(1.1) saturate(120%); } }
+
+/* Glass panels with a faint top sheen */
+:root[data-skin="tiger"] .card,
+:root[data-skin="tiger"] .sidebar,
+:root[data-skin="tiger"] .capture,
+:root[data-skin="tiger"] dialog {
+  background: linear-gradient(172deg, rgba(32, 32, 36, .94) 0%, rgba(24, 24, 27, .94) 48%, rgba(70, 22, 22, .92) 82%, rgba(150, 40, 37, .9) 118%);
+  border-color: rgba(255, 255, 255, .13);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .12);
+  backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
+}
+:root[data-skin="tiger"] dialog { background: linear-gradient(175deg, #1a1512 0%, #120f0d 70%, #2e1606 100%); }
+:root[data-skin="tiger"] .card::before { background: linear-gradient(180deg, rgba(255, 255, 255, .07), transparent 30%); }
+:root[data-skin="tiger"] .card-head h3,
+:root[data-skin="tiger"] .card > h3 { font-weight: 600; letter-spacing: .12em; color: #ffffff; }
+:root[data-skin="tiger"] .ic.ttl { --ic-stroke: url(#ig-tiger); --ic-accent: var(--tiger-hot); }
+:root[data-skin="tiger"] h1, :root[data-skin="tiger"] .view-head h2 { font-family: var(--serif-title); font-weight: 600; letter-spacing: -.02em; color: #ffffff; text-shadow: 0 2px 18px rgba(249, 115, 0, .35); }
+:root[data-skin="tiger"] .topbar p { color: var(--accent-2); letter-spacing: .14em; }
+
+/* Side menu: the active page is a glossy coral pill */
+:root[data-skin="tiger"] .sidebar { background: linear-gradient(180deg, #191411 0%, #120f0d 55%, #2e1606 85%, #5a2b0b 100%); }
+:root[data-skin="tiger"] .nav a { color: #d4d4d8; }
+:root[data-skin="tiger"] .nav a:hover { background: rgba(255, 193, 7, .09); color: #fff; }
+:root[data-skin="tiger"] .nav a.active { background: var(--tiger-grad); color: #fff; box-shadow: 0 8px 24px rgba(249, 115, 0, .45), inset 0 1px 0 rgba(255, 243, 214, .45), inset 0 -2px 6px rgba(22, 17, 13, .35); }
+:root[data-skin="tiger"] .nav a.active::after { display: none; }
+:root[data-skin="tiger"] .nav a .ico { --ic-stroke: url(#ig-tiger); --ic-accent: var(--tiger-hot); }
+:root[data-skin="tiger"] .nav a.active .ico { --ic-stroke: #fff; --ic-accent: #fff3d6; }
+:root[data-skin="tiger"] .badge { background: #fff3d6; color: #4a2309; }
+:root[data-skin="tiger"] .nav a.active .badge { background: #100d0b; color: #fff3d6; }
+:root[data-skin="tiger"] .brand-mark { background: var(--tiger-grad); box-shadow: 0 0 18px rgba(249, 115, 0, .55); }
+@media (min-width: 1101px) { :root[data-skin="tiger"] .sidebar-foot { border-top-color: rgba(255, 255, 255, .1); } }
+@media (max-width: 760px) { :root[data-skin="tiger"] .sidebar { background: rgba(13, 11, 9, .95); } }
+
+/* Buttons: glossy pills like candy */
+:root[data-skin="tiger"] .primary,
+:root[data-skin="tiger"] .primary:hover { background: var(--tiger-grad); color: #fff; border-color: transparent; box-shadow: 0 6px 18px rgba(249, 115, 0, .45), inset 0 1px 0 rgba(255, 243, 214, .5), inset 0 -3px 8px rgba(22, 17, 13, .3); }
+:root[data-skin="tiger"] .primary:hover { filter: brightness(1.08); }
+:root[data-skin="tiger"] .seg, :root[data-skin="tiger"] .chips button { background: rgba(22, 17, 13, .6); border-color: rgba(255, 255, 255, .13); }
+:root[data-skin="tiger"] .seg button.active,
+:root[data-skin="tiger"] .chips button.active { background: var(--tiger-grad); color: #fff; border-color: transparent; box-shadow: 0 4px 14px rgba(249, 115, 0, .45), inset 0 1px 0 rgba(255, 243, 214, .4); }
+:root[data-skin="tiger"] input, :root[data-skin="tiger"] select, :root[data-skin="tiger"] textarea { background: rgba(11, 9, 8, .6); border-color: rgba(255, 255, 255, .15); color: var(--text); }
+
+/* Tiger tiles (same as Nebula's): each shortcut keeps its own color (glassy gradients that glow in that color),
+   with a slow sheen of light sweeping across them one after another */
+:root[data-skin="tiger"] .tile { --tc: 61, 130, 255; border: 1px solid rgba(255, 255, 255, .16); color: #fff; backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: 0 12px 30px rgba(var(--tc), .28), 0 0 0 1px rgba(var(--tc), .25), inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -14px 24px -14px rgba(0, 0, 0, .45); }
+:root[data-skin="tiger"] .tile.t-cal      { --tc: 255, 193, 7;   background: linear-gradient(140deg, #fff3d6 0%, #ffc107 50%, #c25a00 100%); }
+:root[data-skin="tiger"] .tile.t-brain    { --tc: 120, 90, 255;  background: linear-gradient(140deg, #8f73ff 0%, #5a4dff 50%, #2a1f9e 100%); }
+:root[data-skin="tiger"] .tile.t-ent      { --tc: 220, 70, 200;  background: linear-gradient(140deg, #ff5e8a 0%, #b03cff 55%, #4b1fa8 100%); }
+:root[data-skin="tiger"] .tile.t-music    { --tc: 24, 200, 200;  background: linear-gradient(140deg, #18e0b4 0%, #12a1e6 55%, #1546b8 100%); }
+:root[data-skin="tiger"] .tile.t-yt       { --tc: 255, 120, 150; background: linear-gradient(140deg, #ffb3c0 0%, #f2566f 45%, #a3173a 100%); }
+:root[data-skin="tiger"] .tile.t-research { --tc: 255, 150, 40;  background: linear-gradient(140deg, #ffcf4a 0%, #ff8a2b 55%, #c2410c 100%); }
+:root[data-skin="tiger"] .tile.t-itlab    { --tc: 60, 210, 220;  background: linear-gradient(140deg, #5ef0d6 0%, #1fa6c9 55%, #14457f 100%); }
+:root[data-skin="tiger"] .tile::after { display: block; background: linear-gradient(155deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, 0) 40%), radial-gradient(120% 90% at 100% 100%, rgba(0, 0, 20, .35), transparent 60%); }
+:root[data-skin="tiger"] .tile::before {
+  content: ""; position: absolute; inset: -40% auto -40% -60%; width: 45%; pointer-events: none; z-index: 1;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .28), transparent);
+  transform: translateX(0) skewX(-18deg); animation: nebulaSheen 9s ease-in-out infinite;
+}
+:root[data-skin="tiger"] .hub .tile:nth-child(2)::before { animation-delay: .35s; }
+:root[data-skin="tiger"] .hub .tile:nth-child(3)::before { animation-delay: .7s; }
+:root[data-skin="tiger"] .hub .tile:nth-child(4)::before { animation-delay: 1.05s; }
+:root[data-skin="tiger"] .hub .tile:nth-child(5)::before { animation-delay: 1.4s; }
+:root[data-skin="tiger"] .hub .tile:nth-child(6)::before { animation-delay: 1.75s; }
+:root[data-skin="tiger"] .hub .tile:nth-child(7)::before { animation-delay: 2.1s; }
+:root[data-skin="tiger"] .tile .tile-ico, :root[data-skin="tiger"] .tile.t-cal .tile-ico { --ic-stroke: #fff; --ic-accent: rgba(255, 255, 255, .55); filter: drop-shadow(0 3px 8px rgba(0, 0, 20, .35)); }
+:root[data-skin="tiger"] .tile .tile-sub, :root[data-skin="tiger"] .tile.t-cal .tile-sub { color: rgba(255, 255, 255, .85); }
+:root[data-skin="tiger"] .tile:hover,
+:root[data-skin="tiger"] .tile:focus-visible { border-color: rgba(255, 255, 255, .4); box-shadow: 0 16px 38px rgba(var(--tc), .45), 0 0 28px rgba(var(--tc), .5), 0 0 0 1px rgba(var(--tc), .6), inset 0 1px 0 rgba(255, 255, 255, .45); }
+@media (hover: none) { :root[data-skin="tiger"] .tile:hover { box-shadow: 0 12px 30px rgba(var(--tc), .28), 0 0 0 1px rgba(var(--tc), .25), inset 0 1px 0 rgba(255, 255, 255, .35); } }
+
+/* Today: timeline, Top 3, calendar day, rings */
+:root[data-skin="tiger"] .dl-track { background: rgba(11, 9, 8, .5); border-color: rgba(255, 255, 255, .09); }
+:root[data-skin="tiger"] .dl-item { background: linear-gradient(180deg, rgba(249, 115, 0, .34), rgba(249, 115, 0, .14)); border-color: rgba(255, 193, 7, .38); }
+:root[data-skin="tiger"] .dl-item.task { background: rgba(255, 255, 255, .03); border-color: rgba(255, 255, 255, .25); }
+:root[data-skin="tiger"] .dl-item.now { background: var(--tiger-grad); box-shadow: 0 0 0 1px rgba(255, 193, 7, .6), 0 8px 26px rgba(249, 115, 0, .55); }
+:root[data-skin="tiger"] .dl-now { background: #fff3d6; box-shadow: 0 0 12px rgba(255, 193, 7, .9); }
+:root[data-skin="tiger"] .top3 li:not(.done)::before { background: var(--tiger-grad); color: #fff; box-shadow: 0 0 14px rgba(249, 115, 0, .55), inset 0 1px 0 rgba(255, 243, 214, .45); }
+:root[data-skin="tiger"] .cal-day.today .num { background: var(--tiger-grad); color: #fff; box-shadow: 0 0 14px rgba(249, 115, 0, .6); }
+:root[data-skin="tiger"] .dring-fill { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ring-c) 65%, transparent)); }
+:root[data-skin="tiger"] .dring-dial { background: radial-gradient(circle, rgba(249, 115, 0, .16), transparent 68%); border-radius: 50%; }
+
+/* Insights and odds and ends */
+:root[data-skin="tiger"] .ins-bar.peak { fill: #fff3d6; filter: drop-shadow(0 0 7px rgba(255, 193, 7, .7)); }
+:root[data-skin="tiger"] .ins-line { stroke-width: 2.6; filter: drop-shadow(0 0 8px rgba(249, 115, 0, .7)); }
+:root[data-skin="tiger"] .chat-fab { background: var(--tiger-grad); color: #fff; border-color: transparent; box-shadow: 0 10px 28px rgba(249, 115, 0, .5), inset 0 1px 0 rgba(255, 243, 214, .45); }
+:root[data-skin="tiger"] .mm-node.k-root rect { fill: #f97300; stroke: #ffc107; }
+:root[data-skin="tiger"] .mm-node.k-root text { fill: #fff; }
+:root[data-skin="tiger"] .day-sky { --ridge-back: #4a2309; --ridge-front: #100d0b; --ridge-line: #ffc107; }
+:root[data-skin="tiger"] .np-dock { background: rgba(16, 16, 18, .86); border-color: rgba(255, 255, 255, .16); }
+:root[data-skin="tiger"] .today-focus.running .run-border { background: conic-gradient(from var(--run-ang), transparent 0 48%, #c25a00 62%, #ffc107 74%, #fff3d6 84%, transparent 96%); }
+
+/* Theme picker preview */
+.sw-tiger { background: radial-gradient(60% 60% at 100% 0%, rgba(249, 115, 0, .55), transparent 70%), linear-gradient(160deg, #1a1512, #060505); }
+.sw-tiger .sw-rail { background: linear-gradient(180deg, #191411 55%, #5a2b0b); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.sw-tiger .sw-card { background: linear-gradient(180deg, #241b15 40%, #5a2b0b); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.sw-tiger .sw-card:nth-child(2) { background: linear-gradient(180deg, #2a2a2e 0%, #f97300 100%); }
+.sw-tiger .sw-pill { background: #f97300; }
+
+/* Phones: lighter blur so scrolling stays smooth */
+@media (max-width: 760px) {
+  :root[data-skin="tiger"] .card,
+  :root[data-skin="tiger"] .sidebar,
+  :root[data-skin="tiger"] .capture { backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%); }
+}
+/* Tiger, flat like Noir: solid black surfaces and soft drop shadows. Black, brown and orange stay
+   separate, as alternating solid cards and flat sweeps, with a glowing amber ring in the corner. */
+:root[data-skin="tiger"] { --tiger-orange: #f97300; --tiger-card: #1a1512; --tiger-card-2: #2a1a0e; --accent: #f97300; --accent-2: #ffc107; }
+:root[data-skin="tiger"] body::before {
+  inset: 0; animation: none; filter: none;
+  background:
+    radial-gradient(circle at calc(100% + 40px) -40px, transparent 0 130px, #ffc107 131px 175px, transparent 176px),
+    radial-gradient(circle at calc(100% + 40px) -40px, rgba(255, 170, 20, .45) 0, rgba(249, 115, 0, .18) 210px, transparent 420px),
+    radial-gradient(circle at -60px calc(100% + 60px), rgba(90, 43, 11, .55) 0, transparent 380px),
+    #0d0d0d;
+}
+@media (max-width: 760px) { :root[data-skin="tiger"] body::before { background: radial-gradient(circle at calc(100% + 30px) -30px, transparent 0 80px, #ffc107 81px 108px, transparent 109px), radial-gradient(circle at calc(100% + 30px) -30px, rgba(255, 170, 20, .4) 0, transparent 260px), #0d0d0d; } }
+:root[data-skin="tiger"] .card,
+:root[data-skin="tiger"] .sidebar,
+:root[data-skin="tiger"] .capture,
+:root[data-skin="tiger"] dialog {
+  background: var(--tiger-card); border-color: rgba(255, 255, 255, .05);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, .6), 0 2px 0 rgba(255, 255, 255, .03) inset;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+:root[data-skin="tiger"] .card::before { display: none; }
+:root[data-skin="tiger"] .sidebar { background: #13100d; }
+:root[data-skin="tiger"] dialog { background: var(--tiger-card); }
+/* Flat red sweeps in the corner of the top and bottom Today cards, like the image */
+:root[data-skin="tiger"] .card.today-top3 { background: radial-gradient(ellipse 30% 46% at 104% 108%, var(--tiger-orange) 0 60%, transparent 60.5%), var(--tiger-card); }
+:root[data-skin="tiger"] .card.week-card { background: radial-gradient(ellipse 30% 140% at 104% -24%, var(--tiger-orange) 0 60%, transparent 60.5%), var(--tiger-card); }
+/* Solid coral cards between the black ones */
+:root[data-skin="tiger"] .card.today-focus,
+:root[data-skin="tiger"] .card.cal-side,
+:root[data-skin="tiger"] .card.ins-hours-card {
+  background: var(--tiger-orange); border-color: transparent; color: #fff;
+  --muted: rgba(255, 255, 255, .82); --border: rgba(0, 0, 0, .18); --accent: #120f0d; --accent-2: #fff; --accent-soft: rgba(0, 0, 0, .16);
+  box-shadow: 0 24px 46px rgba(0, 0, 0, .55), 0 10px 30px rgba(249, 115, 0, .25);
+}
+:root[data-skin="tiger"] .card.today-focus .card-head h3, :root[data-skin="tiger"] .card.cal-side h3, :root[data-skin="tiger"] .card.ins-hours-card h3 { color: #fff; }
+:root[data-skin="tiger"] .card.today-focus .ic.ttl, :root[data-skin="tiger"] .card.cal-side .ic.ttl, :root[data-skin="tiger"] .card.ins-hours-card .ic.ttl { --ic-stroke: #fff; --ic-accent: #120f0d; }
+:root[data-skin="tiger"] .card.today-focus input, :root[data-skin="tiger"] .card.cal-side input, :root[data-skin="tiger"] .card.cal-side select, :root[data-skin="tiger"] .card.cal-side textarea { background: rgba(0, 0, 0, .22); border-color: rgba(0, 0, 0, .15); color: #fff; }
+:root[data-skin="tiger"] .card.today-focus .seg, :root[data-skin="tiger"] .card.cal-side .chips button { background: rgba(0, 0, 0, .2); border-color: transparent; }
+:root[data-skin="tiger"] .card.today-focus .primary, :root[data-skin="tiger"] .card.cal-side .primary,
+:root[data-skin="tiger"] .card.today-focus .seg button.active { background: #120f0d; color: #fff; box-shadow: 0 6px 14px rgba(0, 0, 0, .35); }
+:root[data-skin="tiger"] .card.today-focus .run-border { display: none; }
+:root[data-skin="tiger"] .card.today-focus button:not(.primary):not(.active), :root[data-skin="tiger"] .card.cal-side button:not(.primary):not(.active),
+:root[data-skin="tiger"] .card.today-focus .ghost, :root[data-skin="tiger"] .card.cal-side .ghost { color: #fff !important; }
+/* Flat buttons, menu and pills */
+:root[data-skin="tiger"] .primary,
+:root[data-skin="tiger"] .primary:hover,
+:root[data-skin="tiger"] .nav a.active,
+:root[data-skin="tiger"] .seg button.active,
+:root[data-skin="tiger"] .chips button.active,
+:root[data-skin="tiger"] .chat-fab,
+:root[data-skin="tiger"] .top3 li:not(.done)::before,
+:root[data-skin="tiger"] .cal-day.today .num,
+:root[data-skin="tiger"] .dl-item.now,
+:root[data-skin="tiger"] .brand-mark { background: var(--tiger-orange); filter: none; box-shadow: 0 8px 18px rgba(0, 0, 0, .4); }
+:root[data-skin="tiger"] .primary:hover { background: #ff8a1f; }
+:root[data-skin="tiger"] .seg, :root[data-skin="tiger"] .chips button, :root[data-skin="tiger"] input, :root[data-skin="tiger"] select, :root[data-skin="tiger"] textarea { background: #120f0d; border-color: rgba(255, 255, 255, .07); }
+:root[data-skin="tiger"] h1, :root[data-skin="tiger"] .view-head h2 { text-shadow: none; }
+/* Shortcut tiles: flat, alternating coral and charcoal */
+:root[data-skin="tiger"] .tile, :root[data-skin="tiger"] .tile.t-cal { background: var(--tiger-card-2); border: 1px solid rgba(255, 255, 255, .05); color: #fff; box-shadow: 0 14px 28px rgba(0, 0, 0, .5); backdrop-filter: none; -webkit-backdrop-filter: none; }
+:root[data-skin="tiger"] .hub .tile:nth-child(odd) { background: var(--tiger-orange); border-color: transparent; }
+:root[data-skin="tiger"] .hub .tile:nth-child(even) { background: var(--tiger-card-2); }
+:root[data-skin="tiger"] .tile::before, :root[data-skin="tiger"] .tile::after { display: none; }
+:root[data-skin="tiger"] .tile .tile-ico, :root[data-skin="tiger"] .tile.t-cal .tile-ico { --ic-stroke: #fff; --ic-accent: var(--tiger-orange); filter: none; }
+:root[data-skin="tiger"] .hub .tile:nth-child(odd) .tile-ico { --ic-accent: #120f0d; }
+:root[data-skin="tiger"] .tile .tile-sub { color: rgba(255, 255, 255, .8); }
+:root[data-skin="tiger"] .tile:hover, :root[data-skin="tiger"] .tile:focus-visible { transform: translateY(-2px); box-shadow: 0 20px 34px rgba(0, 0, 0, .55); border-color: rgba(255, 255, 255, .18); }
+:root[data-skin="tiger"] .dring-fill { filter: none; }
+:root[data-skin="tiger"] .dring-dial { background: none; }
+.sw-tiger { background: radial-gradient(circle at 105% -10%, transparent 0 28%, #f97300 29% 36%, transparent 37%), #0d0d0d; }
+.sw-tiger .sw-rail { background: #13100d; box-shadow: none; }
+.sw-tiger .sw-card { background: #1a1512; box-shadow: 0 4px 8px rgba(0, 0, 0, .5); }
+.sw-tiger .sw-card:nth-child(2) { background: #f97300; }
+.sw-tiger .sw-pill { background: #f97300; }
+/* Tiger: black text on tiger orange and amber (white on #f97300 is too faint to read) */
+:root[data-skin="tiger"] .card.today-focus, :root[data-skin="tiger"] .card.cal-side, :root[data-skin="tiger"] .card.ins-hours-card { color: #0d0d0d; --text: #0d0d0d; --muted: rgba(13, 13, 13, .74); --accent-2: #0d0d0d; }
+:root[data-skin="tiger"] .card.today-focus .card-head h3, :root[data-skin="tiger"] .card.cal-side h3, :root[data-skin="tiger"] .card.ins-hours-card h3 { color: #0d0d0d; }
+:root[data-skin="tiger"] .card.today-focus .ic.ttl, :root[data-skin="tiger"] .card.cal-side .ic.ttl, :root[data-skin="tiger"] .card.ins-hours-card .ic.ttl { --ic-stroke: #0d0d0d; --ic-accent: #fff3d6; }
+:root[data-skin="tiger"] .card.today-focus .primary, :root[data-skin="tiger"] .card.cal-side .primary, :root[data-skin="tiger"] .card.today-focus .seg button.active { background: #0d0d0d; color: #fff3d6; }
+:root[data-skin="tiger"] .card.today-focus input, :root[data-skin="tiger"] .card.cal-side input, :root[data-skin="tiger"] .card.cal-side select, :root[data-skin="tiger"] .card.cal-side textarea { color: #0d0d0d; background: rgba(255, 255, 255, .28); }
+:root[data-skin="tiger"] .card.today-focus button:not(.primary):not(.active), :root[data-skin="tiger"] .card.cal-side button:not(.primary):not(.active),
+:root[data-skin="tiger"] .card.today-focus .ghost, :root[data-skin="tiger"] .card.cal-side .ghost { color: #0d0d0d !important; }
+:root[data-skin="tiger"] .primary, :root[data-skin="tiger"] .primary:hover, :root[data-skin="tiger"] .nav a.active, :root[data-skin="tiger"] .seg button.active,
+:root[data-skin="tiger"] .chips button.active, :root[data-skin="tiger"] .chat-fab, :root[data-skin="tiger"] .dl-item.now { color: #0d0d0d; }
+:root[data-skin="tiger"] .nav a.active .ico { --ic-stroke: #0d0d0d; --ic-accent: #fff3d6; }
+:root[data-skin="tiger"] .nav a.active .badge { background: #0d0d0d; color: #fff3d6; }
+:root[data-skin="tiger"] .cal-day.today .num { color: #0d0d0d; }
+:root[data-skin="tiger"] .hub .tile:nth-child(odd) { color: #0d0d0d; }
+:root[data-skin="tiger"] .hub .tile:nth-child(odd) .tile-ico { --ic-stroke: #0d0d0d; --ic-accent: #fff3d6; }
+:root[data-skin="tiger"] .hub .tile:nth-child(odd) .tile-sub { color: rgba(13, 13, 13, .78); }
+:root[data-skin="tiger"] .badge { background: #fff3d6; color: #0d0d0d; }
+:root[data-skin="tiger"] .brand-ver { color: #fff3d6; border-color: rgba(255, 243, 214, .5); background: rgba(255, 243, 214, .1); }
+
+:root[data-skin="tiger"] .card.today-focus .ring { --text: #fff3d6; --muted: rgba(255, 243, 214, .72); color: #fff3d6; }
+:root[data-skin="tiger"] .card.today-focus .timer-display { color: #fff3d6; }
+/* Tiger: the calendar panel and hours card in amber, tiles alternate orange and deep brown, cream text */
+:root[data-skin="tiger"] { --text: #fff3d6; --muted: #b8a78f; --on-accent: #0d0d0d; --puff-hi: #2a2019; --puff-lo: #17120e; --puff-well: #0b0908; }
+:root[data-skin="tiger"] .card.cal-side, :root[data-skin="tiger"] .card.ins-hours-card { background: #ffc107; }
+:root[data-skin="tiger"] .hub .tile:nth-child(even) { background: #5a2b0b; }
+:root[data-skin="tiger"] .card.today-top3 { background: radial-gradient(ellipse 30% 46% at 104% 108%, #5a2b0b 0 60%, transparent 60.5%), var(--tiger-card); }
+:root[data-skin="tiger"] .card.week-card { background: radial-gradient(ellipse 30% 140% at 104% -24%, #5a2b0b 0 60%, transparent 60.5%), var(--tiger-card); }
+:root[data-puff][data-skin="tiger"] .card.today-top3 { background: radial-gradient(ellipse 30% 46% at 104% 108%, #5a2b0b 0 60%, transparent 60.5%), linear-gradient(165deg, var(--puff-hi), var(--puff-lo) 62%); }
+.sw-tiger .sw-card:nth-child(2) { background: #f97300; }

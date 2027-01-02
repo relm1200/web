@@ -384,7 +384,7 @@ Status, page and collections are saved with the rest of your dashboard data, so 
 
 ## Themes
 
-The ten themes are Noir, Volcano, Ember, Nebula, Blaze, Dusk, Flame, Slate, Prism and Light:
+The eleven themes are Noir, Volcano, Ember, Nebula, Blaze, Dusk, Flame, Slate, Prism, Tiger and Light:
 
 - **Noir** (the default): flat, not glass. Solid black and charcoal cards with soft drop shadows, solid coral cards between them (Focus timer, calendar side panel, Insights hours), flat red sweeps in card corners and a glowing coral ring in the top-right corner. Shortcut tiles alternate coral and charcoal.
 - **Volcano**: midnight navy with gold outlines, cream and lava orange, and a bold title (more detail above).
@@ -395,6 +395,7 @@ The ten themes are Noir, Volcano, Ember, Nebula, Blaze, Dusk, Flame, Slate, Pris
 - **Flame**: flat like Noir, in warm charcoal and flame orange (#FF7A1A) with amber highlights. Orange cards and buttons carry dark text so they stay readable. Best with Puffed cards on.
 - **Slate**: soft and muted, in ink navy (#202332) and sand tan (#BC9876) with slate blue and a grey-blue ring. Tan cards and buttons carry navy text. Lovely with Puffed cards on.
 - **Prism**: near-black cards with colour only in bright gradients, like a set of glowing charts: pink-to-violet buttons and pills, a mint-to-blue Focus card with dark text, pink-to-violet sweeps and calendar panel, and shortcut tiles that each get their own gradient underline and icon colour.
+- **Tiger**: flat like Noir, in black (#0D0D0D), deep brown (#5A2B0B), tiger orange (#F97300), amber (#FFC107) and cream (#FFF3D6). An orange Focus card and an amber calendar panel with black text, shortcut tiles alternating orange and brown, brown sweeps, cream text and an amber ring.
 - **Light**: a bright version for daytime.
 
 **Puffed cards** (Theme → Card style) is an on/off switch that works with every theme: cards, tiles and the side rail become matte raised slabs lit from the top-left, accent buttons and pills get a soft shine and a darker lip, and text boxes sit pressed into the card. Glass themes (Nebula, Blaze) turn solid while it's on. It's saved on each device, like the theme and accent colour.
