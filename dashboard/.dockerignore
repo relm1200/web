@@ -1,0 +1,10 @@
+# Files the web server doesn't need: tests, build tools, notes and the Docker files themselves
+tests
+tools
+dist
+docs
+node_modules
+*.md
+Dockerfile
+compose.yaml
+.dockerignore
